@@ -1,0 +1,168 @@
+name: AI review
+
+# Reviews every pull request opened by the AI issue workflow (branch `ai/issue-<n>`) before it can
+# auto-merge. "AI review" is a required check on main: a blocking finding turns it red, so
+# auto-merge waits and the "AI fix" workflow addresses the findings. Pull requests from other
+# branches skip the job, which counts as a pass, so people's and release PRs are not affected.
+#
+# The reviewer gets no GitHub token: it writes a verdict file, and a separate step posts it.
+# Needs the DEEPSEEK_API_KEY secret. Optional variable: AI_REVIEW_MODEL (default
+# deepseek/deepseek-v4-pro).
+
+on:
+  pull_request:
+    # Not `labeled`: a skipped run on a label event would report the check as passed.
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: AI review
+    if: >-
+      startsWith(github.head_ref, 'ai/issue-') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+
+      - name: Prepare the diff and the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          mkdir -p .ai
+          printf '.ai/\n.opencode/\n' >> .git/info/exclude
+          base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          git diff "$base" "$HEAD_SHA" > .ai/diff.patch
+          git diff --stat "$base" "$HEAD_SHA" > .ai/diffstat.txt
+          issue=$(gh pr view "$PR" --json body --jq '.body' | grep -oiE 'closes #[0-9]+' | head -n 1 | grep -oE '[0-9]+' || true)
+          if [ -n "$issue" ]; then
+            gh issue view "$issue" --json title,body,comments | jq -r --arg owner "$OWNER" \
+              '"# Issue: \(.title)\n\n\(.body)\n\n## Comments by the maintainer\n\n\([.comments[] | select(.author.login == $owner) | .body] | join("\n\n---\n\n"))"' \
+              > .ai/issue.md
+          else
+            echo "(The pull request names no issue.)" > .ai/issue.md
+          fi
+
+      - name: Install the agent (opencode)
+        run: npm install --global --no-audit --no-fund opencode-ai@1.19.5
+
+      - name: The AI reviews the pull request
+        id: agent
+        continue-on-error: true
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MODEL: ${{ vars.AI_REVIEW_MODEL || 'deepseek/deepseek-v4-pro' }}
+          OPENCODE_CONFIG_CONTENT: >-
+            {"$schema": "https://opencode.ai/config.json", "autoupdate": false,
+            "share": "disabled", "permission": {"edit": "allow", "bash": "allow",
+            "webfetch": "deny"}}
+          OPENCODE_DISABLE_AUTOUPDATE: "true"
+        run: |
+          cat > .ai/prompt.md <<'EOF'
+          You are a strict senior reviewer for the Fairhour repository. An AI agent wrote this pull
+          request to implement the issue in .ai/issue.md; it merges automatically if you approve,
+          and nobody else reviews it. Read GEMINI.md, CLAUDE.md and AGENTS.md (and
+          packages/tax-core/CLAUDE.md and docs/design/tax-engine.md when packages/tax-* or
+          packages/money change), then the diff in .ai/diff.patch (summary in .ai/diffstat.txt).
+          Open any file of the repository you need for context. Do not change any file except
+          .ai/review.json.
+
+          Report a finding as "blocker" when the pull request must not merge as it is:
+          - it does not do what the issue asks, or misses an acceptance criterion;
+          - a bug, a wrong calculation, a tax rule without a cited source or contradicting
+            docs/tax-packs, floating point money, a broken tenant boundary, a security problem;
+          - tests that are missing for new behavior, weakened, skipped or that assert nothing;
+          - changes far outside the issue's "Files:" line, or hand edits to pnpm-lock.yaml,
+            .github/workflows or CHANGELOG/version fields;
+          - a hard rule of CLAUDE.md broken (hard-coded UI strings, PII in logs, `any`, ...).
+          Everything else (style, naming, small improvements) is "minor" and does not block.
+          Do not report problems that `pnpm lint`, `pnpm typecheck` and `pnpm test` would catch:
+          CI runs them. Be concrete: every finding names a file, a line and what to change.
+
+          Write .ai/review.json and nothing else, exactly in this shape (valid JSON):
+          {"verdict": "approve" | "changes",
+           "summary": "two or three sentences on the pull request",
+           "findings": [{"severity": "blocker" | "minor", "file": "path", "line": 0,
+                         "message": "what is wrong and what to change"}]}
+          "verdict" is "changes" if and only if there is at least one blocker.
+          EOF
+          set -o pipefail
+          for attempt in 1 2; do
+            rm -f .ai/review.json
+            timeout 25m opencode run --auto --model "$MODEL" "$(cat .ai/prompt.md)" \
+              2> >(tee -a .ai/agent-errors.log >&2) > /dev/null || true
+            if jq -e '(.verdict == "approve" or .verdict == "changes") and (.findings | type == "array")' \
+              .ai/review.json > /dev/null 2>&1; then
+              exit 0
+            fi
+            echo "::warning::Attempt $attempt produced no valid .ai/review.json."
+          done
+          exit 1
+
+      - name: Post the review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AGENT_OUTCOME: ${{ steps.agent.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$AGENT_OUTCOME" = "success" ]; then
+            # A blocker always means "changes", whatever the model wrote as verdict.
+            verdict=$(jq -r 'if any(.findings[]; .severity == "blocker") then "changes" else "approve" end' .ai/review.json)
+          else
+            verdict=none
+          fi
+          {
+            echo "<!-- ai-review sha=$HEAD_SHA verdict=$verdict -->"
+            case "$verdict" in
+              approve) echo "## 🤖 AI review: approved" ;;
+              changes) echo "## 🤖 AI review: changes needed" ;;
+              *) echo "## 🤖 AI review: no verdict"
+                 echo
+                 echo "The reviewer did not produce a verdict (provider error or invalid output). The \"AI fix\" workflow re-runs the review; \`/ai-fix\` forces a new attempt." ;;
+            esac
+            if [ "$verdict" != none ]; then
+              echo
+              jq -r '.summary' .ai/review.json
+              jq -r 'if (.findings | length) > 0 then "\n| Severity | Where | Finding |\n| --- | --- | --- |\n" + ([.findings[] | "| \(.severity) | `\(.file):\(.line)` | \(.message | gsub("\\|"; "\\\\|") | gsub("\n"; " ")) |"] | join("\n")) else "" end' .ai/review.json
+              if [ "$verdict" = changes ]; then
+                echo
+                echo "The \"AI fix\" workflow will address the blockers (at most 2 rounds)."
+              fi
+            fi
+            echo
+            echo "<sub>Commit \`${HEAD_SHA:0:7}\`, [run]($RUN_URL)</sub>"
+          } > .ai/comment.md
+          # One review comment per pull request, updated in place.
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate \
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ai-review ")))] | last | .id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@.ai/comment.md > /dev/null
+          else
+            gh pr comment "$PR" --body-file .ai/comment.md
+          fi
+          echo "Verdict: $verdict"
+          [ "$verdict" = approve ]

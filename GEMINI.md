@@ -77,6 +77,10 @@ Never copy AGPL code into an MIT package (ADR-0002, enforced by `pnpm license:ch
 - If a dependency in the issue's "Depends on" list is not done yet, or the requirement is unclear,
   a tax or legal question has no cited source, or you cannot make the checks pass: change nothing
   and explain why in `.ai/summary.md`. Never guess on tax rules.
+- Never edit `pnpm-lock.yaml` by hand: add dependencies with `pnpm add` (or edit `package.json`
+  and run `pnpm install`). The workflow regenerates the lockfile anyway.
+- After you, a stricter AI reviewer reads the diff against the issue and these rules; blocking
+  findings send the pull request back for fixes. Get it right the first time.
 - Mark the backlog item done: in `.github/backlog/*.yml`, set `state: done` on the item whose
   `id` the issue names, and change nothing else in that file.
 - Docs: update `apps/docs` / `docs/` when behavior changes.

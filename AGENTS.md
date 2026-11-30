@@ -116,7 +116,9 @@ secrets, disable a check, touch another claimed issue's files, or work on an iss
   with opencode and DeepSeek (instructions in `GEMINI.md`), claims them with `status: in-progress`,
   skips issues labeled `agent: claude` / `agent: human` or referenced by an open PR, and opens
   `ai-pr` pull requests that auto-merge on green checks (an exception to §7 decided by the
-  maintainer).
+  maintainer). `.github/workflows/ai-review.yml` reviews them (required check `AI review`) and
+  `.github/workflows/ai-fix.yml` resolves conflicts, CI failures and review findings (`/ai-fix`
+  in a PR comment by the owner forces an attempt).
 - **Copilot coding agent, Codex and others**: read this file; Copilot also reads
   `.github/copilot-instructions.md`.
 

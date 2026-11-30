@@ -1,0 +1,382 @@
+name: AI fix
+
+# Keeps the AI pull requests (branch `ai/issue-<n>`) mergeable without a human:
+# - merges main into a conflicting branch and regenerates pnpm-lock.yaml (no AI needed);
+# - when other files conflict, CI fails or "AI review" asks for changes, the AI agent fixes them;
+# - `/ai-fix <optional instructions>` in a pull request comment by the owner forces an attempt.
+# A round is one AI attempt; after AI_FIX_MAX_ROUNDS (default 2) the pull request is closed and
+# its issue labeled `ai-fallito` (remove the label to have the issue implemented again).
+#
+# Every run checks all open AI pull requests, so an event replaced in the queue is never lost.
+# Needs the GH_PAT and DEEPSEEK_API_KEY secrets and the GIT_NAME / GIT_EMAIL variables. Optional
+# variables: AI_MODEL (default deepseek/deepseek-flash), AI_FIX_MAX_ROUNDS.
+
+on:
+  workflow_run:
+    workflows: [CI, AI review]
+    types: [completed]
+  push:
+    branches: [main]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ai-fix
+  cancel-in-progress: false
+
+jobs:
+  select:
+    name: Find AI pull requests to fix
+    if: >-
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'failure' &&
+         startsWith(github.event.workflow_run.head_branch, 'ai/issue-'))) &&
+      (github.event_name != 'issue_comment' ||
+        (github.event.issue.pull_request && startsWith(github.event.comment.body, '/ai-fix') &&
+         github.event.comment.user.login == github.repository_owner))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write # re-run a review that produced no verdict
+      checks: read
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      prs: ${{ steps.select.outputs.prs }}
+    steps:
+      - name: Select
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FORCED_PR: ${{ github.event_name == 'issue_comment' && github.event.issue.number || '' }}
+          COMMENT_ID: ${{ github.event_name == 'issue_comment' && github.event.comment.id || '' }}
+          HAS_SECRETS: ${{ secrets.GH_PAT != '' && secrets.DEEPSEEK_API_KEY != '' }}
+        run: |
+          if [ "$HAS_SECRETS" != "true" ]; then
+            echo "::error::The GH_PAT and DEEPSEEK_API_KEY secrets are required."
+            exit 1
+          fi
+          result='[]'
+          for pr in $(gh pr list --state open --limit 100 --json number,headRefName \
+              --jq '.[] | select(.headRefName | startswith("ai/issue-")) | .number'); do
+            # GitHub computes mergeability lazily: wait for an answer.
+            for _ in 1 2 3 4 5 6; do
+              info=$(gh pr view "$pr" --json headRefName,headRefOid,mergeable,statusCheckRollup)
+              [ "$(jq -r .mergeable <<< "$info")" != "UNKNOWN" ] && break
+              sleep 10
+            done
+            branch=$(jq -r .headRefName <<< "$info")
+            head=$(jq -r .headRefOid <<< "$info")
+            conflict=$(jq -r '.mergeable == "CONFLICTING"' <<< "$info")
+            check() { jq -r --arg n "$1" '[.statusCheckRollup[] | select(.name == $n)] | last | if . == null then "MISSING" elif .status != "COMPLETED" then "PENDING" else .conclusion end' <<< "$info"; }
+            ci=$(check "CI OK")
+            review=$(check "AI review")
+            # The review comment says which commit it judged and with what verdict.
+            marker=$(gh api "repos/$GH_REPO/issues/$pr/comments" --paginate \
+              --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ai-review "))) | .body] | last // "" | split("\n")[0]')
+            review_changes=false
+            if [ "$review" = "FAILURE" ]; then
+              if [ "$marker" = "<!-- ai-review sha=$head verdict=changes -->" ]; then
+                review_changes=true
+              else
+                # No verdict for this commit (provider error): re-run the review, at most 3 times.
+                url=$(jq -r '[.statusCheckRollup[] | select(.name == "AI review")] | last | .detailsUrl' <<< "$info")
+                run=$(grep -oE 'runs/[0-9]+' <<< "$url" | cut -d/ -f2 || true)
+                if [ -n "$run" ] && [ "$(gh run view "$run" --json attempt --jq .attempt)" -lt 3 ]; then
+                  echo "Re-running the review of #$pr (run $run)."
+                  gh run rerun "$run" || true
+                fi
+              fi
+            fi
+            reasons=()
+            [ "$conflict" = true ] && reasons+=(conflict)
+            [ "$ci" = FAILURE ] && reasons+=(ci)
+            [ "$review_changes" = true ] && reasons+=(review)
+            [ "$pr" = "$FORCED_PR" ] && reasons+=(command)
+            echo "#$pr: conflict=$conflict ci=$ci review=$review -> ${reasons[*]:-nothing to do}"
+            if [ ${#reasons[@]} -gt 0 ]; then
+              comment=""
+              [ "$pr" = "$FORCED_PR" ] && comment=$COMMENT_ID
+              result=$(jq -c --argjson pr "$pr" --arg branch "$branch" --arg reasons "${reasons[*]}" \
+                --arg comment "$comment" '. + [{pr: $pr, branch: $branch, reasons: $reasons, comment: $comment}]' <<< "$result")
+            fi
+          done
+          echo "prs=$result" >> "$GITHUB_OUTPUT"
+
+  fix:
+    name: Fix #${{ matrix.item.pr }} (${{ matrix.item.reasons }})
+    needs: select
+    if: needs.select.outputs.prs != '[]' && needs.select.outputs.prs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      actions: read # CI logs
+      contents: read
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(needs.select.outputs.prs) }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fairhour
+          POSTGRES_PASSWORD: fairhour
+          POSTGRES_DB: fairhour_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fairhour"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://fairhour:fairhour@localhost:5432/fairhour_test
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ matrix.item.pr }}
+      BRANCH: ${{ matrix.item.branch }}
+      REASONS: ${{ matrix.item.reasons }}
+      COMMENT_ID: ${{ matrix.item.comment }}
+      MAX_ROUNDS: ${{ vars.AI_FIX_MAX_ROUNDS || '2' }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # No token kept in the checkout: GH_PAT only reaches the steps that write to GitHub.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.item.branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+
+      - name: Count the rounds
+        id: rounds
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          rounds=$(gh pr view "$PR" --json labels --jq '[.labels[].name | select(startswith("ai-fix:"))] | length')
+          echo "rounds=$rounds" >> "$GITHUB_OUTPUT"
+          issue=$(gh pr view "$PR" --json body --jq .body | grep -oiE 'closes #[0-9]+' | head -n 1 | grep -oE '[0-9]+' || true)
+          echo "issue=$issue" >> "$GITHUB_OUTPUT"
+          # The owner's /ai-fix always gets an attempt.
+          if [ "$rounds" -ge "$MAX_ROUNDS" ] && [ -z "$COMMENT_ID" ]; then
+            echo "giveup=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge main and regenerate the lockfile
+        id: merge
+        if: steps.rounds.outputs.giveup != 'true'
+        env:
+          GIT_NAME: ${{ vars.GIT_NAME }}
+          GIT_EMAIL: ${{ vars.GIT_EMAIL }}
+        run: |
+          mkdir -p .ai
+          printf '.ai/\n.opencode/\n' >> .git/info/exclude
+          git config user.name "$GIT_NAME"
+          git config user.email "$GIT_EMAIL"
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git fetch -q origin main
+          git merge --no-ff --no-commit origin/main > /dev/null 2>&1 || true
+          # Never merge lockfiles by hand: take main's and let pnpm add this branch's dependencies.
+          git checkout origin/main -- pnpm-lock.yaml
+          git diff --name-only --diff-filter=U | grep -vx 'pnpm-lock.yaml' > .ai/conflicts.txt || true
+          if [ -s .ai/conflicts.txt ]; then
+            echo "Conflicts left for the AI:"; cat .ai/conflicts.txt
+          else
+            CI=1 pnpm install --no-frozen-lockfile > .ai/install.log 2>&1 || echo "::warning::pnpm install failed"
+          fi
+
+      - name: Collect what to fix
+        id: context
+        if: steps.rounds.outputs.giveup != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAT: ${{ secrets.GH_PAT }}
+          OWNER: ${{ github.repository_owner }}
+          HEAD_SHA: ${{ steps.merge.outputs.head }}
+          ISSUE: ${{ steps.rounds.outputs.issue }}
+        run: |
+          need_ai=false
+          {
+            echo "# What to fix in pull request #$PR"
+            if [ -s .ai/conflicts.txt ]; then
+              need_ai=true
+              echo
+              echo "## Merge conflicts with main"
+              echo
+              echo "main is being merged into this branch. Resolve every conflict marker in these files,"
+              echo "keeping the intent of both sides (main's changes and this pull request's):"
+              echo
+              sed 's/^/- /' .ai/conflicts.txt
+            fi
+            if [[ " $REASONS " == *" ci "* ]]; then
+              need_ai=true
+              run=$(gh run list --workflow CI --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+              echo
+              echo "## CI fails"
+              if [ -n "$run" ]; then
+                echo
+                echo "Last lines of the failed CI jobs (commit ${HEAD_SHA:0:7}):"
+                echo
+                echo '```'
+                gh run view "$run" --log-failed 2>/dev/null | sed -E 's/^[^\t]*\t[^\t]*\t[0-9TZ:.-]+ //' | tail -n 200
+                echo '```'
+              fi
+            fi
+            if [[ " $REASONS " == *" review "* ]]; then
+              need_ai=true
+              echo
+              echo "## Blocking findings of the AI review"
+              echo
+              GH_TOKEN=$PAT gh api "repos/$GH_REPO/issues/$PR/comments" --paginate \
+                --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ai-review "))) | .body] | last'
+            fi
+            if [ -n "$COMMENT_ID" ]; then
+              need_ai=true
+              echo
+              echo "## Instructions from the maintainer"
+              echo
+              GH_TOKEN=$PAT gh api "repos/$GH_REPO/issues/comments/$COMMENT_ID" --jq '.body | sub("^/ai-fix"; "")'
+              echo
+              echo "(If there are no instructions above, check the pull request against the issue and fix what is wrong.)"
+            fi
+          } > .ai/fix.md
+          if [ -n "$ISSUE" ]; then
+            GH_TOKEN=$PAT gh issue view "$ISSUE" --json title,body,comments | jq -r --arg owner "$OWNER" \
+              '"# Issue: \(.title)\n\n\(.body)\n\n## Comments by the maintainer\n\n\([.comments[] | select(.author.login == $owner) | .body] | join("\n\n---\n\n"))"' \
+              > .ai/issue.md
+          fi
+          echo "need_ai=$need_ai" >> "$GITHUB_OUTPUT"
+          cat .ai/fix.md
+
+      - name: Install the agent (opencode)
+        if: steps.context.outputs.need_ai == 'true'
+        run: npm install --global --no-audit --no-fund opencode-ai@1.19.5
+
+      - name: The AI fixes the pull request
+        id: agent
+        if: steps.context.outputs.need_ai == 'true'
+        continue-on-error: true
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MODEL: ${{ vars.AI_MODEL || 'deepseek/deepseek-flash' }}
+          OPENCODE_CONFIG_CONTENT: >-
+            {"$schema": "https://opencode.ai/config.json", "autoupdate": false,
+            "share": "disabled", "permission": {"edit": "allow", "bash": "allow",
+            "webfetch": "deny"}}
+          OPENCODE_DISABLE_AUTOUPDATE: "true"
+        run: |
+          cat > .ai/prompt.md <<'EOF'
+          You are an unattended developer on the Fairhour repository, fixing an AI pull request so
+          it can merge. Read GEMINI.md and follow it exactly, then .ai/fix.md (what is wrong:
+          merge conflicts, CI failures, review findings, maintainer instructions) and .ai/issue.md
+          (the issue the pull request implements). Dependencies are installed and Postgres runs.
+
+          - Fix exactly what .ai/fix.md lists; keep the pull request's purpose and scope.
+          - Never edit pnpm-lock.yaml by hand: change package.json and run `pnpm install`.
+          - Never skip, weaken or delete a test to get green; fix the code instead.
+          - Run `pnpm format`, `pnpm lint`, `pnpm typecheck` and `pnpm test` until they pass.
+          - Do not run git commit, git push or any gh command; the workflow does it.
+          EOF
+          set -o pipefail
+          timeout 50m opencode run --auto --model "$MODEL" "$(cat .ai/prompt.md)" \
+            2> >(tee .ai/agent-errors.log >&2)
+
+      - name: Check the result
+        id: check
+        if: steps.rounds.outputs.giveup != 'true'
+        run: |
+          git checkout -- .github/workflows 2>/dev/null || true
+          git clean -fdq -- .github/workflows
+          changed=$( (git diff --name-only HEAD; git ls-files --others --exclude-standard) | sort -u)
+          if git diff --name-only --diff-filter=U | grep -q . ||
+            { [ -n "$changed" ] && xargs -r grep -lE '^(<<<<<<<|>>>>>>>)( |$)' -- <<< "$changed" 2> /dev/null | grep -q .; }; then
+            echo "reason=Merge conflicts are still unresolved." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          set -o pipefail
+          if ! (CI=1 pnpm install --no-frozen-lockfile && pnpm install --frozen-lockfile && pnpm format \
+              && pnpm lint && pnpm typecheck && pnpm test) 2>&1 | tee .ai/checks.log; then
+            echo "reason=The checks (install, lint, typecheck, test) still fail." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          git add -A
+          if git diff --cached --quiet && [ ! -f .git/MERGE_HEAD ]; then
+            echo "reason=Nothing changed." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Push the fix
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          NEED_AI: ${{ steps.context.outputs.need_ai }}
+          ROUNDS: ${{ steps.rounds.outputs.rounds }}
+        run: |
+          if [ "$NEED_AI" = true ]; then
+            git commit -s -q -m "fix: address CI, review and merge feedback" -m "Refs #$PR"
+          else
+            git commit -s -q -m "chore: merge main and regenerate pnpm-lock.yaml"
+          fi
+          gh auth setup-git
+          git push origin "HEAD:$BRANCH"
+          if [ "$NEED_AI" = true ]; then
+            round=$((ROUNDS + 1))
+            gh label create "ai-fix:$round" --color BFD4F2 --description "AI fix round $round" --force > /dev/null
+            gh pr edit "$PR" --add-label "ai-fix:$round"
+          fi
+
+      - name: Report a failed round
+        id: report
+        if: >-
+          always() && steps.rounds.outputs.giveup != 'true' && steps.check.outcome == 'failure' &&
+          steps.context.outputs.need_ai == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          ROUNDS: ${{ steps.rounds.outputs.rounds }}
+          REASON: ${{ steps.check.outputs.reason }}
+        run: |
+          # Provider trouble is not a failed round: the next run tries again.
+          if [ -f .ai/agent-errors.log ] &&
+            grep -qiE '\b(402|429|500|502|503)\b|Insufficient Balance|rate limit|overload|server is busy|quota' .ai/agent-errors.log; then
+            echo "::warning::The AI provider is unavailable or out of credit; #$PR will be retried."
+            exit 0
+          fi
+          round=$((ROUNDS + 1))
+          gh label create "ai-fix:$round" --color BFD4F2 --description "AI fix round $round" --force > /dev/null
+          gh pr edit "$PR" --add-label "ai-fix:$round"
+          {
+            echo "🤖 AI fix round $round of $MAX_ROUNDS did not succeed: $REASON ([run]($RUN_URL))"
+            if [ -s .ai/checks.log ]; then
+              echo; echo '<details><summary>Last lines of the checks</summary>'; echo; echo '```'
+              tail -n 40 .ai/checks.log; echo '```'; echo '</details>'
+            fi
+          } > .ai/comment.md
+          gh pr comment "$PR" --body-file .ai/comment.md
+          if [ "$round" -ge "$MAX_ROUNDS" ] && [ -z "$COMMENT_ID" ]; then
+            echo "exhausted=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Give up
+        if: >-
+          always() && (steps.rounds.outputs.giveup == 'true' || steps.report.outputs.exhausted == 'true')
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          ISSUE: ${{ steps.rounds.outputs.issue }}
+        run: |
+          gh pr close "$PR" --delete-branch --comment "🤖 The AI could not make this pull request mergeable in $MAX_ROUNDS rounds ([run]($RUN_URL)). Closed; the issue is labeled \`ai-fallito\`."
+          if [ -n "$ISSUE" ]; then
+            gh issue edit "$ISSUE" --remove-label ai-pr --remove-label "status: in-progress" \
+              --add-label "status: ready" --add-label ai-fallito
+            gh issue comment "$ISSUE" --body "🤖 The AI pull request #$PR was closed after $MAX_ROUNDS failed fix rounds. Remove the \`ai-fallito\` label to have this issue implemented again from scratch."
+          fi

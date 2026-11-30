@@ -198,9 +198,12 @@ jobs:
             echo "reason=The AI made no changes." >> "$GITHUB_OUTPUT"
             exit 1
           fi
+          # Never trust a hand-edited lockfile: regenerate it from the package.json files.
+          git checkout HEAD -- pnpm-lock.yaml
           pnpm format > /dev/null
           set -o pipefail
-          if ! (pnpm lint && pnpm typecheck && pnpm test) 2>&1 | tee .ai/checks.log; then
+          if ! (CI=1 pnpm install --no-frozen-lockfile && pnpm install --frozen-lockfile \
+              && pnpm lint && pnpm typecheck && pnpm test) 2>&1 | tee .ai/checks.log; then
             echo "reason=The checks (lint, typecheck, test) fail after the AI's changes." >> "$GITHUB_OUTPUT"
             exit 1
           fi
