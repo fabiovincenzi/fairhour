@@ -126,16 +126,17 @@ your ISO 3166-1 alpha-2 code in three spellings:
 cc=de Cc=De CC=DE
 cp -R packages/tax-pack-template "packages/tax-pack-$cc"
 cd "packages/tax-pack-$cc"
-rm -rf node_modules dist coverage src/__snapshots__
+rm -rf node_modules dist coverage src/__snapshots__ CHANGELOG.md
 perl -pi -e "s/tax-pack-template/tax-pack-$cc/g" package.json
 grep -rlE 'xx|Xx|XX' src test fixtures | xargs perl -pi -e "s/xx/$cc/g; s/Xx/$Cc/g; s/XX/$CC/g"
 cd ../.. && pnpm install
-pnpm --filter "@fairhour/tax-pack-$cc" test
+pnpm --filter "@fairhour/tax-pack-$cc" exec vitest run -u
 ```
 
 The tests pass except `src/template.test.ts`, which lists what is left to do: every `TEMPLATE:`
-marker and every mention of Exampleland. Replace them one by one, following the comment at each
-marker, and rename `src/messages/eo.ts` after your country's language.
+marker and every mention of Exampleland in the sources, tests, fixtures, README and CLAUDE.md.
+Replace them one by one, following the comment at each marker, and rename `src/messages/eo.ts`
+after your country's language.
 
 ## License
 

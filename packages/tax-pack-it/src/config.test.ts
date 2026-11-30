@@ -87,6 +87,14 @@ describe("configSchema: refusals", () => {
     },
     {
       config: {
+        regime: "ordinario",
+        socialSecurity: { kind: "none" },
+        withholding: { rate: "0.0000" },
+      },
+      path: "withholding.rate",
+    },
+    {
+      config: {
         regime: "forfettario",
         socialSecurity: { kind: "none" },
         wording: { noWithholding: "          " },

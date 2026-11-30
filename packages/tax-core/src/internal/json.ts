@@ -11,7 +11,7 @@ import {
   priceToJson,
   type Decimal,
 } from "@fairhour/money";
-import { isPlainObject, setOwn } from "./records";
+import { setOwn } from "./records";
 import type { JsonValue } from "../primitives";
 
 /** A deep copy of plain JSON data (fresh arrays and objects, same key order). */
@@ -101,18 +101,25 @@ export interface JsonLimits {
   readonly maxEntries?: number;
 }
 
-/** The entries of an array or a plain object; undefined for anything else (a leaf). */
+/**
+ * The entries of an array or any other object; undefined for anything else (a leaf). Arrays are
+ * walked by index so that holes count as `undefined` items; every non-null, non-array object is a
+ * container, because zod's object schemas also recurse into class instances and objects with an
+ * own `constructor`.
+ */
 function childrenOf(value: unknown): readonly (readonly [string | number, unknown])[] | undefined {
-  if (Array.isArray(value)) return value.map((item: unknown, index) => [index, item] as const);
-  if (isPlainObject(value)) return Object.entries(value);
+  if (Array.isArray(value)) {
+    return Array.from({ length: value.length }, (_, index) => [index, value[index]] as const);
+  }
+  if (typeof value === "object" && value !== null) return Object.entries(value);
   return undefined;
 }
 
 /**
  * Checks the depth and the size of a JSON-like value with an explicit stack, without recursion,
  * so that zod (whose schemas for recursive data recurse) only ever sees bounded values: a
- * 20,000-level document is an issue, not a stack overflow. Arrays and plain objects are
- * containers; everything else is a leaf whose type the schema checks afterwards. A cyclic value
+ * 20,000-level document is an issue, not a stack overflow. Arrays and every non-null object are
+ * containers; primitives are leaves whose type the schema checks afterwards. A cyclic value
  * nests forever, so it is reported as too deep. Returns the first problem found, or undefined.
  */
 export function jsonLimitProblem(value: unknown, limits: JsonLimits): JsonLimitProblem | undefined {

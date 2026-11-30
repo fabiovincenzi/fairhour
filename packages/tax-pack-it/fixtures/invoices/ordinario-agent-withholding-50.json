@@ -1,6 +1,6 @@
 {
   "name": "ordinario-agent-withholding-50",
-  "description": "Commercial agent (art. 25-bis DPR 600/1973): withholding rate 23 % on 50 % of the commissions, no social security, Italian business client (withholding agent). Commissions €1,000.00; VAT 22 % = €220.00; total €1,220.00; withholding base 50 % × 1,000.00 = €500.00; withholding 23 % × 500.00 = €115.00; net payable 1,220.00 − 115.00 = €1,105.00.",
+  "description": "Commercial agent (art. 25-bis DPR 600/1973): withholding rate 23 % on 50 % of the commissions, CausalePagamento R, no social security, Italian business client (withholding agent). Commissions €1,000.00; VAT 22 % = €220.00; total €1,220.00; withholding base 50 % × 1,000.00 = €500.00; withholding 23 % × 500.00 = €115.00; net payable 1,220.00 − 115.00 = €1,105.00.",
   "pack": "it",
   "sources": [
     {
@@ -19,7 +19,8 @@
     },
     "withholding": {
       "rate": "23",
-      "baseShare": "50"
+      "baseShare": "50",
+      "causalePagamento": "R"
     }
   },
   "input": {
@@ -65,7 +66,11 @@
         "effect": "deducted-from-payable",
         "base": "500.00",
         "rate": "23",
-        "amount": "115.00"
+        "amount": "115.00",
+        "exportCodes": {
+          "fatturapa.TipoRitenuta": "RT01",
+          "fatturapa.CausalePagamento": "R"
+        }
       }
     ],
     "subtotal": "1000.00",

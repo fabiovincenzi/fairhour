@@ -336,6 +336,32 @@ describe("parseInvoiceInput (JSON form)", () => {
     expect(issues[0]?.path).toEqual(["options", ...Array<string>(MAX_OPTIONS_DEPTH).fill("k")]);
   });
 
+  it("rejects deep options whose objects are not plain", () => {
+    let created: unknown = 1;
+    for (let level = 0; level < 20_000; level += 1) {
+      created = Object.assign(Object.create({}), { k: created });
+    }
+    expect(codes(() => parseInvoiceInput({ ...baseJson(), options: created }))).toEqual([
+      "too-deep",
+    ]);
+  });
+
+  it("rejects deep options whose objects override their own constructor", () => {
+    let value: unknown = 1;
+    for (let level = 0; level < MAX_OPTIONS_DEPTH + 13; level += 1) {
+      value = { k: value, constructor: "own" };
+    }
+    expect(codes(() => parseInvoiceInput({ ...baseJson(), options: value }))).toEqual(["too-deep"]);
+  });
+
+  it("counts holes in a sparse options array", () => {
+    const sparse: unknown[] = [];
+    sparse.length = MAX_OPTIONS_ENTRIES;
+    expect(codes(() => parseInvoiceInput({ ...baseJson(), options: { list: sparse } }))).toEqual([
+      "too-large",
+    ]);
+  });
+
   it("leaves inputs that are not objects to the schema", () => {
     for (const value of [null, [], "input", 1]) {
       expect(codes(() => parseInvoiceInput(value))).toEqual(["invalid_type"]);

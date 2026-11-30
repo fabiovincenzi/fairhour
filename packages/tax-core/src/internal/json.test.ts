@@ -8,6 +8,22 @@ function nested(levels: number, leaf: unknown = 1): unknown {
   return value;
 }
 
+/** Like `nested`, but every object has a non-plain prototype (`Object.create({})`). */
+function nestedPrototype(levels: number, leaf: unknown = 1): unknown {
+  let value: unknown = leaf;
+  for (let level = 0; level < levels; level += 1) {
+    value = Object.assign(Object.create({}), { a: value });
+  }
+  return value;
+}
+
+/** Like `nested`, but every object has an own `constructor` property. */
+function nestedOwnConstructor(levels: number, leaf: unknown = 1): unknown {
+  let value: unknown = leaf;
+  for (let level = 0; level < levels; level += 1) value = { a: value, constructor: "own" };
+  return value;
+}
+
 describe("jsonLimitProblem", () => {
   it("accepts values within the limits, and leaves of any type", () => {
     expect(jsonLimitProblem(nested(8), { maxDepth: 8 })).toBeUndefined();
@@ -44,11 +60,31 @@ describe("jsonLimitProblem", () => {
     });
   });
 
-  it("treats objects that are not plain as leaves", () => {
+  it("walks non-plain objects without recursion", () => {
+    expect(jsonLimitProblem(nestedPrototype(20_000), { maxDepth: 32 })?.code).toBe("too-deep");
+    expect(jsonLimitProblem(nestedPrototype(9), { maxDepth: 8 })?.path).toEqual(
+      Array<string>(8).fill("a"),
+    );
+  });
+
+  it("walks objects that override their own constructor", () => {
+    expect(jsonLimitProblem(nestedOwnConstructor(20_000), { maxDepth: 32 })?.code).toBe("too-deep");
+    expect(jsonLimitProblem(nestedOwnConstructor(9), { maxDepth: 8 })?.code).toBe("too-deep");
+  });
+
+  it("walks arrays by index, counting holes as undefined items", () => {
+    const sparse: unknown[] = [];
+    sparse.length = 3;
+    expect(jsonLimitProblem(sparse, { maxDepth: 8, maxEntries: 10 })).toBeUndefined();
+    expect(jsonLimitProblem(sparse, { maxDepth: 8, maxEntries: 2 })?.code).toBe("too-large");
+    expect(jsonLimitProblem([sparse], { maxDepth: 2, maxEntries: 6 })).toBeUndefined();
+  });
+
+  it("treats every non-null object as a container", () => {
     class Box {
       readonly inner = nested(50);
     }
-    expect(jsonLimitProblem({ box: new Box() }, { maxDepth: 2 })).toBeUndefined();
+    expect(jsonLimitProblem({ box: new Box() }, { maxDepth: 2 })?.path).toEqual(["box", "inner"]);
     const bare = Object.assign(Object.create(null) as object, { k: nested(3) });
     expect(jsonLimitProblem(bare, { maxDepth: 3 })?.path).toEqual(["k", "a", "a"]);
   });

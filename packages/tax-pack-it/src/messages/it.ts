@@ -39,7 +39,7 @@ export const it: Readonly<Record<ItMessageKey, string>> = {
   "it.group.reference.art15": "DPR 633/1972, art. 15",
 
   "it.reason.forfettario": "nessuna IVA nel regime forfettario",
-  "it.reason.vat": "soggetta a IVA al {rate}",
+  "it.reason.vat": "soggetta a IVA con aliquota {rate}",
   "it.reason.art15":
     "spese anticipate in nome e per conto del cliente, fuori dalla base imponibile IVA",
   "it.reason.exempt": "esente da IVA",
@@ -77,13 +77,13 @@ export const it: Readonly<Record<ItMessageKey, string>> = {
 
   "it.trace.classify.none": "Nessuna riga da classificare",
   "it.trace.classify.group": "{group}: {amount} ({reason})",
-  "it.trace.general-expenses": "Spese generali forfettarie del {rate} del compenso",
+  "it.trace.general-expenses": "Spese generali forfettarie pari a {rate} del compenso",
   "it.trace.general-expenses.none": "Nessuna spesa generale: la fattura non ha compensi",
-  "it.trace.cassa": "Contributo integrativo {name} del {rate} su compensi e spese generali",
+  "it.trace.cassa": "Contributo integrativo {name} pari a {rate} su compensi e spese generali",
   "it.trace.cassa.none": "Nessun contributo integrativo {name}: la fattura non ha compensi",
-  "it.trace.inps-rivalsa": "Rivalsa INPS del {rate} sui compensi",
+  "it.trace.inps-rivalsa": "Rivalsa INPS pari a {rate} sui compensi",
   "it.trace.inps-rivalsa.none": "Nessuna rivalsa INPS: la fattura non ha compensi",
-  "it.trace.vat": "IVA al {rate} sull'imponibile",
+  "it.trace.vat": "IVA con aliquota {rate} sull'imponibile",
   "it.trace.vat.none": "Nessuna IVA: nessuna parte della fattura è soggetta a IVA in Italia",
   "it.trace.withholding.not-agent": "Nessuna ritenuta: il cliente non è sostituto d'imposta",
   "it.trace.withholding.no-base": "Nessuna ritenuta: la fattura non ha compensi",
@@ -91,7 +91,7 @@ export const it: Readonly<Record<ItMessageKey, string>> = {
     "Importo soggetto a ritenuta: compensi, spese generali e rivalsa INPS (esclusi contributo integrativo, IVA, spese anticipate, beni e imposta di bollo)",
   "it.trace.withholding.share": "Base della ritenuta: {share} di tale importo",
   "it.trace.withholding":
-    "Ritenuta d'acconto del {rate}, trattenuta dal cliente e versata all'Erario",
+    "Ritenuta d'acconto pari a {rate}, trattenuta dal cliente e versata all'Erario",
   "it.trace.forfettario.no-vat":
     "Nessuna IVA: nel regime forfettario non si addebita l'IVA (L. 190/2014, art. 1, c. 58)",
   "it.trace.forfettario.no-withholding.note":
@@ -112,27 +112,32 @@ export const it: Readonly<Record<ItMessageKey, string>> = {
     "Imposta di bollo di {amount} su una nota di credito, indicata a titolo informativo e non aggiunta al totale: l'importo non soggetto a IVA, {base}, supera {threshold}",
   "it.trace.split-payment.withholding":
     "Nessuna scissione dei pagamenti: esclusa per i compensi soggetti a ritenuta (art. 17-ter, c. 1-sexies, DPR 633/1972)",
+  "it.trace.split-payment.not-applicable":
+    "Nessuna scissione dei pagamenti: il regime forfettario non addebita IVA",
   "it.trace.split-payment.expired":
-    "Nessuna scissione dei pagamenti: l'autorizzazione UE è scaduta il {date}",
+    "Nessuna scissione dei pagamenti: l'autorizzazione UE è scaduta in data {date}",
   "it.trace.split-payment.no-vat": "Nessuna scissione dei pagamenti: la fattura non ha IVA",
   "it.trace.split-payment":
     "Scissione dei pagamenti: il cliente versa direttamente all'Erario l'IVA di {amount}",
   "it.trace.revenue.not-applicable":
     "Il limite di ricavi e compensi riguarda solo il regime forfettario",
   "it.trace.revenue.total":
-    "Compensi incassati nel {year} fino al {asOf}: {total} (incassi: {count})",
+    "Compensi incassati per l'anno {year}, fino a {asOf}: {total} (incassi: {count})",
   "it.trace.revenue.prorated":
-    "Primo anno di attività, iniziata il {start}: il limite è ragguagliato a {days} giorni",
-  "it.trace.revenue.ceiling.ok": "{total} è il {ratio} del limite di {limit}: entro il limite",
+    "Primo anno di attività, iniziata in data {start}: il limite è ragguagliato su {days} giorni",
+  "it.trace.revenue.full-year":
+    "Primo anno di attività, iniziata in data {start}: si applica il limite intero di {limit}, senza ragguaglio",
+  "it.trace.revenue.ceiling.ok":
+    "{total} corrisponde a {ratio} del limite di {limit}: entro il limite",
   "it.trace.revenue.ceiling.approaching":
-    "{total} è il {ratio} del limite di {limit}, pari o oltre la soglia di avviso del {warningRatio}",
+    "{total} corrisponde a {ratio} del limite di {limit}, pari o oltre la soglia di avviso pari a {warningRatio}",
   "it.trace.revenue.ceiling.exceeded":
-    "{total} supera il limite di {limit} (dal {date}, il {ratio} del limite): il regime forfettario cessa il 31 dicembre e dal {nextYear} si applica il regime ordinario",
+    "{total} supera il limite di {limit} (in data {date}, pari a {ratio} del limite): il regime forfettario cessa a fine anno e a partire da {nextYear} si applica il regime ordinario",
   "it.trace.revenue.immediate-exit.ok":
     "{total} non supera il limite di uscita immediata di {limit}",
   "it.trace.revenue.immediate-exit.exceeded":
-    "{total} supera {limit} (il {date}): il regime forfettario cessa subito e l'IVA è dovuta dall'operazione che ha superato il limite",
-  "it.trace.revenue.immediate-exit.none": "Nessun limite di uscita immediata prima del 2023",
+    "{total} supera {limit} (in data {date}): il regime forfettario cessa subito e l'IVA è dovuta dall'operazione che ha superato il limite",
+  "it.trace.revenue.immediate-exit.none": "Nessun limite di uscita immediata prima dell'anno 2023",
 
   "it.formula.percentage": "{rate} × {base} = {amount}",
   "it.formula.withholding-gross": "{fees} + {generalExpenses} + {rivalsa} = {gross}",
@@ -151,15 +156,19 @@ export const it: Readonly<Record<ItMessageKey, string>> = {
   "it.warning.goods-lines":
     "I beni non sono compensi: sono esclusi dal contributo integrativo, dalla rivalsa INPS e dalla base della ritenuta.",
   "it.warning.cassa.rate-to-be-verified":
-    "L'aliquota del {rate} di {name} è ancora da verificare: controllala con la cassa o indicala nelle impostazioni.",
+    "L'aliquota {rate} di {name} è ancora da verificare: controllala con la cassa o indicala nelle impostazioni.",
   "it.warning.withholding.foreign-agent":
     "Un cliente fuori dall'Italia è indicato come sostituto d'imposta: la ritenuta viene applicata, ma verifica che lo sia davvero.",
+  "it.warning.client.pa-not-withholding-agent":
+    "Il cliente è una pubblica amministrazione italiana ma non è indicato come sostituto d'imposta: la ritenuta non viene applicata. Le pubbliche amministrazioni sono sostituti d'imposta per i compensi dei fornitori.",
   "it.warning.stamp-duty.override":
     "Imposta di bollo indicata come non dovuta per questa fattura: verifica che si applichi un'esenzione.",
   "it.warning.stamp-duty.credit-note-absorbed":
     "L'imposta di bollo su una nota di credito è indicata a titolo informativo e non è aggiunta al totale.",
   "it.warning.split-payment.authorisation-expired":
-    "L'autorizzazione UE alla scissione dei pagamenti è scaduta il {date}: la scissione non viene applicata.",
+    "L'autorizzazione UE alla scissione dei pagamenti è scaduta in data {date}: la scissione non viene applicata.",
+  "it.warning.split-payment.not-applicable":
+    "La scissione dei pagamenti è stata richiesta per questa fattura, ma il regime forfettario non addebita IVA.",
   "it.warning.revenue.approaching": "I compensi si avvicinano al limite del regime forfettario.",
   "it.warning.revenue.exceeded":
     "I compensi superano il limite del regime forfettario: dal prossimo anno si applica il regime ordinario.",
@@ -170,6 +179,8 @@ export const it: Readonly<Record<ItMessageKey, string>> = {
 
   "it.issue.currency-not-eur":
     "Il pacchetto italiano calcola fatture in euro e questa è in {currency}: converti prima i prezzi in EUR.",
+  "it.issue.receipt-currency-not-eur":
+    "Il pacchetto italiano conta incassi in euro e questo è in {currency}: convertilo prima in EUR.",
   "it.issue.forfettario.rate-not-allowed":
     "Nel regime forfettario non si applica alcuna aliquota IVA ({rate}).",
   "it.issue.ordinario.unknown-vat-rate":
