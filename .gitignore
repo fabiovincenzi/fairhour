@@ -17,6 +17,7 @@ next-env.d.ts
 apps/docs/src/content/docs/adr/
 apps/docs/src/content/docs/contributing/
 apps/docs/src/content/docs/design/
+apps/docs/src/content/docs/faq/
 apps/docs/src/content/docs/maintainers/
 apps/docs/src/content/docs/self-hosting/*
 !apps/docs/src/content/docs/self-hosting/index.md

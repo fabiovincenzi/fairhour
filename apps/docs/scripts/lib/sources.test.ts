@@ -93,6 +93,7 @@ describe("the repository's own documents", () => {
     expect(outputs).toContain("adr/index.md");
     expect(outputs).toContain("adr/0001-technology-stack.md");
     expect(outputs).toContain("adr/0002-licensing.md");
+    expect(outputs).toContain("faq/index.md");
     expect(outputs).toContain("maintainers/index.md");
     expect(outputs).toContain("contributing/guide.md");
     expect(outputs).toContain("contributing/governance.md");

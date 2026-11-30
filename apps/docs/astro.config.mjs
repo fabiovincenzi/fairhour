@@ -85,6 +85,7 @@ export default defineConfig({
           collapsed: true,
           items: [{ autogenerate: { directory: "maintainers" } }],
         },
+        { label: "FAQ", translations: { it: "Domande frequenti" }, slug: "faq" },
         { slug: "license", translations: { it: "Licenza" } },
       ],
     }),

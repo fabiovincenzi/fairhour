@@ -42,6 +42,7 @@ export const DIRECTORIES: readonly DirectorySource[] = [
 ];
 
 export const FILES: readonly FileSource[] = [
+  { file: "docs/faq.md", route: "faq/index" },
   { file: "CONTRIBUTING.md", route: "contributing/guide", order: 1 },
   { file: "GOVERNANCE.md", route: "contributing/governance", order: 90 },
   { file: "SECURITY.md", route: "contributing/security", order: 91 },

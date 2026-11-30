@@ -1,6 +1,6 @@
 /**
  * Copies the repository's Markdown (ADRs, design docs, tax pack docs, contributing and
- * maintainer guides, CONTRIBUTING.md, GOVERNANCE.md, SECURITY.md) into the docs content
+ * maintainer guides, the FAQ, CONTRIBUTING.md, GOVERNANCE.md, SECURITY.md) into the docs content
  * collection, so that the repository stays the single source of truth, and derives the
  * environment variable reference from .env.example.
  *
