@@ -83,6 +83,7 @@ items:
     priority: P2
     size: S
     status: ready
+    state: done
     body: |
       The tax(group) ≈ base × rate check runs only on generated inputs (`property.rounding-bounds`),
       not on `samples.compute` or `fixtures.golden`. Separately, a pack that ignores a line's explicit
