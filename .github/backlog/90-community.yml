@@ -332,6 +332,7 @@ items:
     priority: P3
     size: S
     status: ready
+    state: done
     labels: ["good first issue"]
     body: |
       Explain terms like *regime forfettario*, *ritenuta d'acconto*, *rivalsa INPS*, *cassa

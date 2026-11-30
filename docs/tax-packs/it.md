@@ -87,6 +87,9 @@ for every [S] and [TBV] item and upgrade the marks (a metadata change, see the e
 | _Split payment_ (_scissione dei pagamenti_) | For certain public-sector clients the VAT is paid by the client directly to the State.                                                                                                                                          |
 | _Natura_                                    | FatturaPA code explaining why a line has no VAT (N1, N2.1, N2.2, N4...).                                                                                                                                                        |
 
+For plain-English explanations of these terms and the rest of the Italian invoice vocabulary, see
+the [glossary of Italian tax terms](it-glossary.md).
+
 ---
 
 ## 4. Configuration
