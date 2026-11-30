@@ -1,6 +1,6 @@
 {
   "name": "small-business-exemption",
-  "description": "Small-business exemption (vatRegistered false) on 2026-03-16: no VAT, the statutory note, and the withholding still applies because the client is a withholding agent (income tax does not depend on VAT). Web design 20 h × €50.00 = €1,000.00 in the small-business group. Withholding 15% × €1,000.00 = €150.00. Total €1,000.00; net payable €1,000.00 − €150.00 = €850.00.",
+  "description": "TEMPLATE: replace this fixture with one for your country. Small-business exemption (vatRegistered false) on 2026-03-16: no VAT, the statutory note, and the withholding still applies because the client is a withholding agent (income tax does not depend on VAT). Web design 20 h × €50.00 = €1,000.00 in the small-business group. Withholding 15% × €1,000.00 = €150.00. Total €1,000.00; net payable €1,000.00 − €150.00 = €850.00.",
   "pack": "xx",
   "sources": [
     {
