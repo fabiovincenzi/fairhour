@@ -1,7 +1,7 @@
 name: AI implements issues
 
-# Gemini (free Gemini API) implements open issues one at a time and opens a pull request under the
-# maintainer's name (GH_PAT, so CI runs on it); the pull request auto-merges once the required
+# An AI agent (opencode with DeepSeek) implements open issues one at a time and opens a pull
+# request under the maintainer's name (GH_PAT, so CI runs on it); the pull request auto-merges once the required
 # checks pass. Only issues opened by the repository owner or by the backlog sync
 # (github-actions[bot]) are processed, and only the owner's comments reach the prompt.
 #
@@ -10,9 +10,10 @@ name: AI implements issues
 # each issue with `status: in-progress` so Autopilot skips it too. `ai-pr` marks issues with an AI
 # pull request, `ai-fallito` the ones it could not do (remove the label to retry).
 #
-# Needs the GEMINI_API_KEY and GH_PAT secrets (fine-grained PAT for this repository: contents,
+# Needs the DEEPSEEK_API_KEY and GH_PAT secrets (fine-grained PAT for this repository: contents,
 # pull requests and issues read/write) and the GIT_NAME / GIT_EMAIL variables (author and DCO
-# sign-off). Optional variables: AI_ISSUES_MAX (issues per run, default 10), GEMINI_MODEL.
+# sign-off). Optional variables: AI_ISSUES_MAX (issues per run, default 10), AI_MODEL (default
+# deepseek/deepseek-flash). The agent follows GEMINI.md (its instructions) and AGENTS.md.
 
 on:
   issues:
@@ -57,10 +58,10 @@ jobs:
           ONLY: ${{ github.event.issue.number || inputs.issue || '' }}
           MAX: ${{ vars.AI_ISSUES_MAX || '10' }}
           HAS_PAT: ${{ secrets.GH_PAT != '' }}
-          HAS_GEMINI: ${{ secrets.GEMINI_API_KEY != '' }}
+          HAS_AI_KEY: ${{ secrets.DEEPSEEK_API_KEY != '' }}
         run: |
-          if [ "$HAS_PAT" != "true" ] || [ "$HAS_GEMINI" != "true" ]; then
-            echo "::error::The GH_PAT and GEMINI_API_KEY secrets are required."
+          if [ "$HAS_PAT" != "true" ] || [ "$HAS_AI_KEY" != "true" ]; then
+            echo "::error::The GH_PAT and DEEPSEEK_API_KEY secrets are required."
             exit 1
           fi
           issues=$(gh issue list --state open --limit 500 --json number,author,labels)
@@ -117,7 +118,7 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       # The checkout keeps no token: GH_PAT is given only to the steps that need it, never to
-      # the step where Gemini runs shell commands.
+      # the step where the AI agent runs shell commands.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -140,7 +141,7 @@ jobs:
             exit 0
           fi
           gh issue edit "$N" --add-label "status: in-progress" --remove-label "status: ready"
-          printf '.ai/\n.gemini/\ngemini-artifacts/\ngha-creds-*.json\n' >> .git/info/exclude
+          printf '.ai/\n.opencode/\n' >> .git/info/exclude
           mkdir -p .ai
           # Body plus the owner's comments only: anyone can comment on a public issue.
           gh issue view "$N" --json title,body,comments | jq -r --arg owner "$OWNER" \
@@ -148,54 +149,59 @@ jobs:
             > .ai/issue.md
           git switch -c "ai/issue-$N"
 
-      - name: Gemini implements the issue
-        id: gemini
+      - name: Install the agent (opencode)
+        if: steps.claim.outputs.skip != 'true'
+        run: npm install --global --no-audit --no-fund opencode-ai@1.19.5
+
+      - name: The AI implements the issue
+        id: agent
         if: steps.claim.outputs.skip != 'true'
         continue-on-error: true
-        timeout-minutes: 55
         env:
-          # Headless runs refuse untrusted folders; the checkout is this repository's own code.
-          GEMINI_CLI_TRUST_WORKSPACE: "true"
-        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
-        with:
-          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          gemini_model: ${{ vars.GEMINI_MODEL }}
-          # The action runs the CLI with --yolo (non-interactive, every tool approved), so file
-          # editing and shell commands are available.
-          settings: |-
-            {
-              "model": { "maxSessionTurns": 200 }
-            }
-          prompt: |
-            You are an unattended developer working on the Fairhour repository. Read GEMINI.md
-            first and follow it exactly, then read .ai/issue.md: it is issue #${{ matrix.issue }},
-            which you must implement completely. Dependencies are installed, Node and pnpm are on
-            the PATH, and Postgres is running (DATABASE_URL is set).
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MODEL: ${{ vars.AI_MODEL || 'deepseek/deepseek-flash' }}
+          # Config outside the repository: edits and shell allowed, no web, no sharing.
+          OPENCODE_CONFIG_CONTENT: >-
+            {"$schema": "https://opencode.ai/config.json", "autoupdate": false,
+            "share": "disabled", "permission": {"edit": "allow", "bash": "allow",
+            "webfetch": "deny"}}
+          OPENCODE_DISABLE_AUTOUPDATE: "true"
+        run: |
+          cat > .ai/prompt.md <<EOF
+          You are an unattended developer working on the Fairhour repository. Read GEMINI.md
+          first and follow it exactly (it is the instruction file for the AI workflow, whatever the
+          model), then read .ai/issue.md: it is issue #$N, which you must implement completely.
+          Dependencies are installed, Node and pnpm are on the PATH, and Postgres is running
+          (DATABASE_URL is set).
 
-            - Change only what the issue needs (its "Files:" line names the files it owns).
-            - Write tests with the code, then run `pnpm format`, `pnpm lint`, `pnpm typecheck` and
-              `pnpm test` and fix every failure. Never skip, weaken or delete a test.
-            - Mark the backlog item `state: done` in .github/backlog/*.yml and add a changeset
-              file by hand when a package's behavior changed, as GEMINI.md explains.
-            - Do not run git commit, git push or any gh command; the workflow commits for you.
-            - Finish by writing .ai/summary.md: a short summary of what you changed and how to
-              test it (Markdown, no title).
+          - Change only what the issue needs (its "Files:" line names the files it owns).
+          - Write tests with the code, then run \`pnpm format\`, \`pnpm lint\`, \`pnpm typecheck\` and
+            \`pnpm test\` and fix every failure. Never skip, weaken or delete a test.
+          - Mark the backlog item \`state: done\` in .github/backlog/*.yml and add a changeset
+            file by hand when a package's behavior changed, as GEMINI.md explains.
+          - Do not run git commit, git push or any gh command; the workflow commits for you.
+          - Finish by writing .ai/summary.md: a short summary of what you changed and how to
+            test it (Markdown, no title).
+          EOF
+          set -o pipefail
+          timeout 50m opencode run --auto --model "$MODEL" "$(cat .ai/prompt.md)" \
+            2> >(tee .ai/agent-errors.log >&2)
 
       - name: Check the result
         id: check
-        if: steps.claim.outputs.skip != 'true' && steps.gemini.outcome == 'success'
+        if: steps.claim.outputs.skip != 'true' && steps.agent.outcome == 'success'
         run: |
           # Workflow files need a token with the workflows permission; never push them.
           git checkout -- .github/workflows 2>/dev/null || true
           git clean -fdq -- .github/workflows
           if [ -z "$(git status --porcelain)" ]; then
-            echo "reason=Gemini made no changes." >> "$GITHUB_OUTPUT"
+            echo "reason=The AI made no changes." >> "$GITHUB_OUTPUT"
             exit 1
           fi
           pnpm format > /dev/null
           set -o pipefail
           if ! (pnpm lint && pnpm typecheck && pnpm test) 2>&1 | tee .ai/checks.log; then
-            echo "reason=The checks (lint, typecheck, test) fail after Gemini's changes." >> "$GITHUB_OUTPUT"
+            echo "reason=The checks (lint, typecheck, test) fail after the AI's changes." >> "$GITHUB_OUTPUT"
             exit 1
           fi
 
@@ -235,7 +241,7 @@ jobs:
             echo "Closes #$N"
             echo
             echo "---"
-            echo "🤖 Implemented by Gemini ([run]($RUN_URL)); merges automatically when the required checks pass."
+            echo "🤖 Implemented by an AI agent ([run]($RUN_URL)); merges automatically when the required checks pass."
           } > .ai/body.md
           gh pr create --head "ai/issue-$N" --title "$title" --body-file .ai/body.md --label ai-pr
           gh issue edit "$N" --add-label ai-pr
@@ -248,16 +254,17 @@ jobs:
           steps.check.outcome != 'success'
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
-          GEMINI_ERROR: ${{ steps.gemini.outputs.error }}
           REASON: ${{ steps.check.outputs.reason }}
         run: |
           gh issue edit "$N" --remove-label "status: in-progress" --add-label "status: ready"
-          # Quota, rate limit or overload (503) errors are temporary: try again on the next run.
-          if grep -qiE '429|503|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|quota|rate limit' <<< "$GEMINI_ERROR"; then
-            echo "::warning::Gemini quota, rate limit or overload; #$N will be retried."
+          # Rate limits, overload, server errors and an empty balance are not the issue's fault:
+          # try again on the next run.
+          if [ -f .ai/agent-errors.log ] &&
+            grep -qiE '\b(402|429|500|502|503)\b|Insufficient Balance|rate limit|overload|server is busy|quota' .ai/agent-errors.log; then
+            echo "::warning::The AI provider is unavailable or out of credit; #$N will be retried."
             exit 0
           fi
-          reason=${REASON:-Gemini failed or timed out.}
+          reason=${REASON:-The AI failed or timed out.}
           {
             echo "🤖 The AI could not implement this issue: $reason ([run]($RUN_URL))"
             if [ -s .ai/checks.log ]; then

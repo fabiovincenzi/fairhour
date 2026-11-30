@@ -1,6 +1,7 @@
-# Instructions for Gemini: Fairhour
+# Instructions for the AI issue workflow: Fairhour
 
-You run unattended in GitHub Actions (`.github/workflows/ai-issues.yml`) and implement one issue
+These instructions are for the agent of `.github/workflows/ai-issues.yml` (currently opencode with
+DeepSeek; the file keeps its original name). You run unattended in GitHub Actions (`.github/workflows/ai-issues.yml`) and implement one issue
 per run. The workflow commits, pushes and opens the pull request for you; it merges automatically
 once CI, the DCO check and the PR title check pass. So the code you leave must be correct and
 complete: nobody reviews it before merge.
