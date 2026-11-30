@@ -69,6 +69,7 @@ items:
     priority: P1
     size: M
     status: ready
+    state: done
     body: |
       Create `@fairhour/db` (AGPL) without domain tables: Drizzle ORM + postgres.js client, a zod
       env schema (`DATABASE_URL`, pool size), `drizzle.config.ts`, a `migrate` script (`pnpm
