@@ -113,6 +113,14 @@ export const invalidConfigs: readonly { readonly config: unknown; readonly reaso
     config: {
       regime: "ordinario",
       socialSecurity: { kind: "none" },
+      withholding: { rate: "0" },
+    },
+    reason: "the withholding rate must be greater than 0 (use enabled: false)",
+  },
+  {
+    config: {
+      regime: "ordinario",
+      socialSecurity: { kind: "none" },
       withholding: { causalePagamento: "a" },
     },
     reason: "CausalePagamento is upper case",

@@ -61,8 +61,22 @@ export const withholding: ItRule = {
     const settings = withholdingSettings(ctx.config, ctx.params);
     if (settings === undefined) return {};
     const { client } = ctx.input;
-    if (!client.isWithholdingAgent)
-      return { trace: [{ message: message("it.trace.withholding.not-agent") }] };
+    if (!client.isWithholdingAgent) {
+      const warnings: WarningDraft[] =
+        client.kind === "public-administration" && client.country === "IT"
+          ? [
+              {
+                code: "it.client.pa-not-withholding-agent",
+                severity: "warning",
+                message: message("it.warning.client.pa-not-withholding-agent"),
+              },
+            ]
+          : [];
+      return {
+        ...(warnings.length === 0 ? {} : { warnings }),
+        trace: [{ message: message("it.trace.withholding.not-agent") }],
+      };
+    }
     const warnings: WarningDraft[] =
       client.country === "IT"
         ? []

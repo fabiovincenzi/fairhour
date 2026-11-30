@@ -140,6 +140,17 @@ describe("it.ordinario.withholding: settings and outcomes", () => {
     ]);
   });
 
+  test("an Italian PA not flagged as a withholding agent warns", () => {
+    const c = compute(ORDINARIO, {
+      client: { country: "IT", kind: "public-administration", isWithholdingAgent: false },
+    });
+    expect(componentIds(c)).not.toContain("it.withholding");
+    expect(warningCodes(c)).toEqual(["it.client.pa-not-withholding-agent"]);
+    expect(ruleTrace(c, RULE)).toEqual([
+      "No withholding: the client is not a withholding agent (sostituto d'imposta)",
+    ]);
+  });
+
   test("a foreign client flagged as an agent: withholding applies, with a warning", () => {
     const c = compute(ORDINARIO, {
       client: { country: "CH", kind: "individual", isWithholdingAgent: true },

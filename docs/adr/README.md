@@ -71,12 +71,13 @@ Rules:
 
 ## Index
 
-| ADR                                     | Title                                                                 | Status   | Date       |
-| --------------------------------------- | --------------------------------------------------------------------- | -------- | ---------- |
-| [0001](0001-technology-stack.md)        | Technology stack                                                      | Accepted | 2026-10-09 |
-| [0002](0002-licensing.md)               | Licensing: AGPL-3.0 for the product, MIT for the libraries            | Accepted | 2026-10-09 |
-| [0003](0003-money-representation.md)    | Money representation: bigint minor units and exact decimals           | Accepted | 2026-10-09 |
-| [0004](0004-tax-engine-architecture.md) | Tax engine architecture: pure rule pipeline with versioned parameters | Accepted | 2026-10-09 |
-| [0005](0005-time-zones-and-dates.md)    | Time zones and dates: UTC instants, local dates in the user's zone    | Accepted | 2026-10-09 |
+| ADR                                     | Title                                                                      | Status   | Date       |
+| --------------------------------------- | -------------------------------------------------------------------------- | -------- | ---------- |
+| [0001](0001-technology-stack.md)        | Technology stack                                                           | Accepted | 2026-10-09 |
+| [0002](0002-licensing.md)               | Licensing: AGPL-3.0 for the product, MIT for the libraries                 | Accepted | 2026-10-09 |
+| [0003](0003-money-representation.md)    | Money representation: bigint minor units and exact decimals                | Accepted | 2026-10-09 |
+| [0004](0004-tax-engine-architecture.md) | Tax engine architecture: pure rule pipeline with versioned parameters      | Accepted | 2026-10-09 |
+| [0005](0005-time-zones-and-dates.md)    | Time zones and dates: UTC instants, local dates in the user's zone         | Accepted | 2026-10-09 |
+| [0006](0006-data-model-and-tenancy.md)  | Data model and tenancy: UUID ids, workspace-scoped rows, gapless numbering | Accepted | 2026-11-30 |
 
 Planned: the zod to OpenAPI generator for the public REST API (phase 7, API-002).

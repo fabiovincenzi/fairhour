@@ -83,7 +83,7 @@ const examples: Record<string, ItConfigInput> = {
   commercialAgent: {
     regime: "ordinario",
     socialSecurity: { kind: "none" },
-    withholding: { rate: "23", baseShare: "50" },
+    withholding: { rate: "23", baseShare: "50", causalePagamento: "R" },
   },
   noWithholding: {
     regime: "ordinario",

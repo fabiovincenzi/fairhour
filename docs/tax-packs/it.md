@@ -148,10 +148,10 @@ type ItConfig =
       generalExpenses?: GeneralExpenses;
       withholding: {
         enabled: boolean; // default true
-        rate?: Percent; // default: parameter (20)
+        rate?: Percent; // default: parameter (20); must be > 0 (use enabled: false)
         baseShare: Percent; // default "100" (agents: "50" or "20")
         tipoRitenuta: "RT01" | "RT02"; // default "RT01" (natural person)
-        causalePagamento: string; // default "A", /^[A-Z][0-9A-Z]?$/
+        causalePagamento: string; // default "A" for professionals; agents use "R" or "Q"
       };
       stampDuty: StampDuty;
       splitPayment: "auto" | "never"; // default "auto"
@@ -171,6 +171,11 @@ type ItConfig =
 | `withholding.baseShare`  | `"100"`                    | Professionals: full base. Commercial agents (art. 25-bis, 23 % on 50 % or 20 %) set rate and share.                                                                    |
 | `splitPayment`           | `"auto"`                   | Applies the law when its conditions hold; `"never"` for users who know their PA clients are excluded.                                                                  |
 
+`withholding.rate` must be greater than zero: a zero rate would emit a €0.00 ritenuta with the
+FatturaPA codes and would still exclude the split payment. To turn withholding off, set
+`withholding: { enabled: false }`. Commercial agents set `causalePagamento` to `R` or `Q`
+(art. 25-bis DPR 600/1973), not the professional default `A`.
+
 ---
 
 ## 5. Per-invoice options and input checks
@@ -186,10 +191,13 @@ type ItOptions = {
 
 - `stampDuty: 'not-due'` is an escape hatch for documents exempt for reasons the pack does not
   model (for example disbursements that are themselves taxes, Risposta 491/2021). It emits the
-  warning `it.stamp-duty.override` and the trace says the user overrode the rule.
+  warning `it.stamp-duty.override` (only when a duty would otherwise be due) and the trace says
+  the user overrode the rule.
 - `splitPayment: 'apply'` covers clients subject to split payment that are not public
   administrations in the input model (companies controlled by the State, FTSE MIB listed
-  companies; see [limitations](#15-known-limitations)); `'skip'` the opposite.
+  companies; see [limitations](#15-known-limitations)); `'skip'` the opposite. Under the
+  forfettario regime the option is refused with an info warning `it.split-payment.not-applicable`
+  and a trace step: the regime charges no VAT to split.
 
 `validateInput` refusals (`UnsupportedInputError`):
 
@@ -243,7 +251,7 @@ Assigns every line to a group:
 
 | Regime      | Line treatment       | Client                             | Group                                                                                                           |
 | ----------- | -------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| forfettario | `excluded`           | any                                | `n1`                                                                                                            |
+| forfettario | `excluded`           | any                                | `n1` + note `it.note.art15`                                                                                     |
 | forfettario | anything else        | any                                | `n2.2` (warning `it.forfettario.treatment-ignored` for `exempt`/`out-of-scope`: the regime already removes VAT) |
 | ordinario   | `excluded`           | any                                | `n1` + note `it.note.art15`                                                                                     |
 | ordinario   | `exempt`             | any                                | `n4` + note `it.note.exempt` (reference from the line, default "art. 10 del DPR n. 633/1972")                   |
@@ -367,14 +375,18 @@ when approved, it becomes a new parameter version. Reduced rates towards public 
 
 - **Applies** when the client is a withholding agent (`client.isWithholdingAgent`). Otherwise the
   trace says "no withholding: the client is not a withholding agent (sostituto d'imposta)".
-  Warning `it.withholding.foreign-agent` when a client outside Italy is flagged as an agent.
+  Warning `it.withholding.foreign-agent` when a client outside Italy is flagged as an agent, and
+  warning `it.client.pa-not-withholding-agent` when an Italian public administration is not
+  flagged as an agent while withholding is enabled (public administrations are sostituti
+  d'imposta for their suppliers' fees).
 - **Base:** lines of kind `service`, `expense`, `mileage` in any non-`excluded` group (exempt and
   non-subject fees are still fees) + `it.general-expenses` + `it.inps-rivalsa`; **not** the cassa
   contribution, VAT, art. 15 disbursements, goods or stamp duty. Then `baseShare` (default 100 %):
   `base = multiply(gross, baseShare / 100, halfUp)`.
 - **Amount:** `percentage(base, rate, halfUp)` with `rate` from the config or the parameter (20 %).
   Kind `withholding`, effect `deducted-from-payable`,
-  `exportCodes: { "fatturapa.TipoRitenuta": "RT01" | "RT02", "fatturapa.CausalePagamento": "A" }`.
+  `exportCodes: { "fatturapa.TipoRitenuta": "RT01" | "RT02", "fatturapa.CausalePagamento": "A" }`;
+  commercial agents use `R` or `Q` (art. 25-bis DPR 600/1973), set in the configuration.
   Sets the fact `withholdingApplied = true`.
 - **Sources:** 20 % on the taxable part of fees for _lavoro autonomo_ paid by withholding agents,
   **DPR 600/1973, art. 25, c. 1** [O] (the Agenzia's F24 page states 20 % for residents); base
@@ -414,6 +426,13 @@ when approved, it becomes a new parameter version. Reduced rates towards public 
   Not part of any contribution or withholding base.
 - **Absorbed** (`charge: 'absorbed'`, option `absorb`, and always for **credit notes**, warning
   `it.stamp-duty.credit-note-absorbed`): informational component, the total is unchanged.
+- **Not due** (option `not-due`): no component and no group; the warning `it.stamp-duty.override`
+  is emitted only when the duty would otherwise be due (VAT-free amount above €77.47). Below the
+  threshold the normal "not due" trace step is shown instead.
+- **Credit-note gap.** A credit note is treated as absorbed even above the threshold: the duty is
+  shown for information only and never reduces the total. The pack does not model whether or how
+  the stamp duty paid on the original invoice is reversed (see
+  [open point 8](#14-open-legal-points)).
 - In both cases the legal note `it.note.stamp-duty` (virtual payment) and
   `exportCodes: { "fatturapa.BolloVirtuale": "SI", "fatturapa.ImportoBollo": "2.00" }`.
 - **Sources:**
@@ -437,7 +456,9 @@ when approved, it becomes a new parameter version. Reduced rates towards public 
 
 - **Runs** (`appliesTo`) in ordinario when the per-invoice option is not `skip` and either the
   option is `apply` or `splitPayment` is `auto` and the client is a `public-administration` with
-  `country === 'IT'`. For any other client it is skipped silently.
+  `country === 'IT'`. For any other client it is skipped silently. Under forfettario, option
+  `apply` runs the rule only to explain that the regime charges no VAT: info warning
+  `it.split-payment.not-applicable` and a trace step, no component and no note.
 - **Charges** the split payment when there is VAT (`taxTotal > 0`), withholding was **not**
   applied (`withholdingApplied = false`), and the issue date is on or before the parameter
   `splitPayment.authorisedUntil`; otherwise it adds a trace step explaining which condition failed.
@@ -613,7 +634,9 @@ countable revenue zero).
 - **Cash basis:** receipts are counted by collection date. For the €100,000 limit the Agenzia
   confirmed the cash criterion (**Circolare 32/E del 5 dicembre 2023**, § 3.2) [O]. For
   businesses (not professionals) the €85,000 test may follow other criteria; the pack targets
-  professionals [TBV for businesses].
+  professionals [TBV for businesses]. Receipts must be in EUR: a foreign receipt is refused
+  (`it.currency-not-eur`) at `receipts.<index>.amount` with the receipt's own currency in the
+  message.
 - **Thresholds for year `Y`:**
   - `it.forfettario.ceiling`: €85,000 (from the parameter version in force on 1 January of
     `Y + 1`, because the test decides access for the following year); €65,000 for revenue years
@@ -624,10 +647,12 @@ countable revenue zero).
     ends the regime **in the same year**, and VAT is due from the operation that makes the
     revenue exceed the limit. Source: **L. 190/2014, art. 1, c. 71**, second and third periods,
     added by **L. 197/2022** [O via Circolare 32/E/2023].
-- **First year:** if `activityStartDate` falls in `Y`, the €85,000 ceiling is pro-rated:
-  `85,000 × days / 365` (days from the start date to 31 December inclusive, `halfUp` to the cent),
-  as in the Circolare's example (1 March 2023 -> 306 days -> about €71,260) [S]. The €100,000
-  limit is **not** pro-rated [S]. Whether leap years use 366 is [TBV].
+- **First year:** if `activityStartDate` falls in `Y` after 1 January, the €85,000 ceiling is
+  pro-rated: `85,000 × days / 365` (days from the start date to 31 December inclusive, `halfUp`
+  to the cent), as in the Circolare's example (1 March 2023 -> 306 days -> about €71,260) [S].
+  When the activity starts on 1 January the full ceiling applies with no pro-rating and no
+  formula (trace `it.trace.revenue.full-year`); a pro-rated ceiling never exceeds the full one.
+  The €100,000 limit is **not** pro-rated [S]. Whether leap years use 366 is [TBV].
 - **Status:** `immediate-exit` if above €100,000 (with `crossedOn` = the date of the receipt that
   crossed it); else `exceeded` if above the ceiling; else `approaching` if at or above
   `warningRatio` (default 80 %) of the ceiling; else `ok`. Each status comes with an explanation
@@ -725,7 +750,7 @@ specification in phase 10.
 | INPS rivalsa       | `DatiCassaPrevidenziale/TipoCassa` | `TC22` [S], `Ritenuta` = `SI` in ordinario with withholding                                                                                                                                                                                                                                                                                                                               |
 | Cassa              | `TipoCassa`                        | TC01 Cassa Forense [S] · TC02 CNPADC · TC03 CIPAG · TC04 Inarcassa · TC05 Notariato · TC06 CNPR · TC07 ENASARCO · TC08 ENPACL · TC09 ENPAM · TC10 ENPAF · TC11 ENPAV · TC12 ENPAIA · TC13 Fondo spedizionieri e agenzie marittime · TC14 INPGI · TC15 ONAOSI · TC16 CASAGIT · TC17 EPPI [S] · TC18 EPAP [S] · TC19 ENPAB · TC20 ENPAPI · TC21 ENPAP [S] · TC22 INPS [S] (unmarked: [TBV]) |
 | Withholding        | `DatiRitenuta/TipoRitenuta`        | `RT01` natural persons, `RT02` legal persons [S] (RT03-RT06 are social-security withholdings, not used)                                                                                                                                                                                                                                                                                   |
-| Withholding reason | `CausalePagamento`                 | `A` (habitual self-employed professional services) [S]                                                                                                                                                                                                                                                                                                                                    |
+| Withholding reason | `CausalePagamento`                 | `A` (habitual self-employed professional services); commercial agents use `R` or `Q` (art. 25-bis) [S]                                                                                                                                                                                                                                                                                    |
 | Stamp duty         | `DatiBollo`                        | `BolloVirtuale` = `SI`, `ImportoBollo` = `2.00` [S]                                                                                                                                                                                                                                                                                                                                       |
 | Split payment      | `EsigibilitaIVA`                   | `S` [TBV]                                                                                                                                                                                                                                                                                                                                                                                 |
 | Credit note        | `TipoDocumento`                    | `TD04` [TBV]                                                                                                                                                                                                                                                                                                                                                                              |
@@ -754,8 +779,10 @@ code (`to-be-verified` sources, warnings).
    "inversione contabile") are also required is [TBV].
 7. **Cassa rates and codes** marked [TBV] in 7.3 and 13 (EPPI 5 %, EPAP 4 %, ENPAB 4 %; TC02-TC16,
    TC19, TC20).
-8. **Credit notes and stamp duty.** The duty is due on credit notes above the threshold (they are
-   "note" under art. 13 [S]); always treating it as absorbed is a modelling choice [TBV].
+8. **Credit notes and stamp duty (gap).** The duty is due on credit notes above the threshold
+   (they are "note" under art. 13 [S]); the pack always treats it as absorbed and only shows it
+   for information, so the total is unchanged. Whether and how a credit note reverses the duty
+   paid on the original invoice is not modelled [TBV].
 9. **Pro-rating in leap years** (365 or 366 days) [TBV].
 10. **Exact FatturaPA tolerances** for `Imposta` and `ImponibileImporto` [TBV, phase 10].
 11. **Split payment end date in the 2019 version** (2026-06-30 under Decision (EU) 2023/1552,
@@ -867,16 +894,41 @@ are unchanged; these are additions where the text above was silent.
   `it.common.classify-lines` follow the same order.
 - **Revenue tracker warnings** (section 10): `it.forfettario.ceiling-approaching` (info),
   `it.forfettario.ceiling-exceeded` and `it.forfettario.immediate-exit` (warning), and the info
-  warning `it.forfettario.prorating-leap-year` when the pro-rated year is a leap year (open point
-  9). A pro-rated ceiling never exceeds the full ceiling (366 days from 1 January). `crossedOn` is
-  reported only when the year's total is still above the limit (refunds are negative receipts).
+  warning `it.forfettario.prorating-leap-year` when a start date after 1 January is pro-rated in a
+  leap year (open point 9). Pro-rating is skipped when the activity starts on 1 January. `crossedOn`
+  is reported only when the year's total is still above the limit (refunds are negative receipts).
   The ratio in messages is shown in percent with at most two decimals.
 - **Revenue tracker refusals**: non-EUR receipts throw `UnsupportedInputError`
-  (`it.currency-not-eur`), years before 2019 `ParameterNotFoundError`, like invoices.
+  (`it.currency-not-eur`, path `receipts.<index>.amount` with the receipt's currency), years before
+  2019 `ParameterNotFoundError`, like invoices.
 - **Split payment**: the conditions are checked in the order withholding, authorisation, VAT; a
   withholding component excludes the split payment even when its amount rounds to zero.
 - **Reserved line ids** (`__proto__`, `constructor`, `prototype`) are refused by `tax-core`
   (`invalid-line-id`); the pack never writes `record[line.id]` anyway.
+
+### Review follow-ups (REV-005)
+
+The review of commit 99fa844 found these points; every one is fixed as follows.
+
+1. **Zero withholding rate refused.** `withholding.rate` must be greater than 0; the schema points
+   to `withholding: { enabled: false }`. Before, `"0"` emitted a €0.00 ritenuta with FatturaPA codes
+   and excluded the split payment.
+2. **Split payment in forfettario.** `splitPayment: 'apply'` now emits the info warning
+   `it.split-payment.not-applicable` and a trace step instead of being ignored.
+3. **Italian wording.** Trace copy no longer puts an article directly before a number or a date
+   (`pari a 4%`, `in data 1 gennaio`, `soglia di avviso pari a 80%`); a formatting test and a
+   catalog check enforce it.
+4. **Revenue tracker first year.** A start on 1 January applies the full ceiling with no
+   pro-rating and no formula (`it.trace.revenue.full-year`); a pro-rated ceiling that would exceed
+   the full one uses the same message instead of `ceiling × 366 / 365`.
+5. **Italian PA not flagged as agent.** With withholding enabled, the rule warns
+   `it.client.pa-not-withholding-agent`.
+6. **Commercial agents.** The README example and both agent fixtures set `causalePagamento: "R"`
+   (art. 25-bis), keeping `A` for professionals.
+7. **Nits.** The tracker reports the offending receipt's currency and path; `stampDuty: 'not-due'`
+   warns `it.stamp-duty.override` only when a duty would be due; the credit-note stamp-duty gap is
+   documented (section 7.8 and open point 8); forfettario invoices now print the art. 15 note for
+   disbursements, as ordinario does.
 
 ---
 

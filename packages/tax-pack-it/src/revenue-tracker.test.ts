@@ -149,8 +149,8 @@ describe("evaluate: first year of activity", () => {
     { start: "2023-03-01", year: 2023, ceiling: "71260.27", leap: false },
     // Leap year: 184 days from 1 July 2024; 85,000 × 184 / 365 = 42,849.315 -> 42,849.32.
     { start: "2024-07-01", year: 2024, ceiling: "42849.32", leap: true },
-    // 366 days would exceed the full ceiling: capped at 85,000.00.
-    { start: "2024-01-01", year: 2024, ceiling: "85000.00", leap: true },
+    // A start on 1 January is not pro-rated (the full ceiling already applies).
+    { start: "2024-01-01", year: 2024, ceiling: "85000.00", leap: false },
     // A start date in another year does not pro-rate.
     { start: "2022-05-01", year: 2023, ceiling: "85000.00", leap: false },
     // Gregorian century rule: 2100 is not a leap year, 2400 is (184 days from 1 July either way).
@@ -171,6 +171,22 @@ describe("evaluate: first year of activity", () => {
     expect(result.status).toBe("exceeded");
     expect(eur(result.thresholds[1]?.limit ?? result.total)).toBe("100000.00");
   });
+
+  test("activity starting on 1 January applies the full ceiling without a pro-rating formula", () => {
+    const catalogs = mergeCatalogs(coreMessages, itMessages);
+    const result = evaluate(2024, [], { activityStartDate: isoDate("2024-01-01") });
+    expect(eur(result.thresholds[0]?.limit ?? result.total)).toBe("85000.00");
+    expect(result.warnings).toEqual([]);
+    expect(
+      result.explanation.map((step) => plainSpaces(formatMessage(step.message, catalogs, "en"))),
+    ).toEqual([
+      "Fees collected in 2024 up to December 31, 2024: €0.00 (receipts: 0)",
+      "First year of activity, started on January 1, 2024: the full ceiling of €85,000.00 applies, without pro-rating",
+      "€0.00 is 0% of the €85,000.00 ceiling: within the limit",
+      "€0.00 does not exceed the immediate exit limit of €100,000.00",
+    ]);
+    expect(result.explanation.every((step) => step.formula === undefined)).toBe(true);
+  });
 });
 
 describe("evaluate: explanation, regimes and refusals", () => {
@@ -189,6 +205,19 @@ describe("evaluate: explanation, regimes and refusals", () => {
       "€90,000.00 exceeds the €71,260.27 ceiling (since November 1, 2023, 126.3% of it): the flat-rate scheme ends on 31 December and the ordinary regime applies from 2024",
       "€90,000.00 does not exceed the immediate exit limit of €100,000.00",
     ]);
+    const it = result.explanation.map((step) =>
+      plainSpaces(formatMessage(step.message, catalogs, "it")),
+    );
+    expect(it).toEqual([
+      "Compensi incassati per l'anno 2023, fino a 31 dicembre 2023: 90.000,00 € (incassi: 1)",
+      "Primo anno di attività, iniziata in data 1 marzo 2023: il limite è ragguagliato su 306 giorni",
+      "90.000,00 € supera il limite di 71.260,27 € (in data 1 novembre 2023, pari a 126,3% del limite): il regime forfettario cessa a fine anno e a partire da 2024 si applica il regime ordinario",
+      "90.000,00 € non supera il limite di uscita immediata di 100.000,00 €",
+    ]);
+    for (const text of it)
+      expect(text).not.toMatch(
+        /\b(?:il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|al|allo|alla|ai|agli|alle|dal|dallo|dalla|dai|dagli|dalle|nel|nello|nella|nei|negli|nelle)\s+\d|\bl'\d/,
+      );
     for (const step of result.explanation) {
       expect(formatMessage(step.message, catalogs, "it")).not.toBe("");
       if (step.formula !== undefined)
@@ -206,23 +235,44 @@ describe("evaluate: explanation, regimes and refusals", () => {
     expect(result.explanation).toHaveLength(1);
   });
 
-  test("non-EUR amounts are refused", () => {
-    expect(() =>
+  test("non-EUR amounts are refused with the right path and message", () => {
+    try {
       evaluateRevenue(forfettario, {
         year: 2024,
         currency: "USD",
         receipts: [],
         asOf: isoDate("2024-12-31"),
-      }),
-    ).toThrow(UnsupportedInputError);
-    expect(() =>
+      });
+      expect.unreachable("a non-EUR tracker currency must be refused");
+    } catch (error) {
+      expect(error).toBeInstanceOf(UnsupportedInputError);
+      const issues = (error as UnsupportedInputError).issues;
+      expect(issues.map((issue) => [issue.path, issue.code])).toEqual([
+        [["currency"], "it.currency-not-eur"],
+      ]);
+    }
+    try {
       evaluateRevenue(forfettario, {
         year: 2024,
         currency: "EUR",
-        receipts: [{ date: isoDate("2024-01-02"), amount: parseMoney("10", "USD") }],
+        receipts: [
+          { date: isoDate("2024-01-02"), amount: parseMoney("10", "USD") },
+          { date: isoDate("2024-01-03"), amount: parseMoney("20", "GBP") },
+        ],
         asOf: isoDate("2024-12-31"),
-      }),
-    ).toThrow(UnsupportedInputError);
+      });
+      expect.unreachable("a non-EUR receipt must be refused");
+    } catch (error) {
+      expect(error).toBeInstanceOf(UnsupportedInputError);
+      const issues = (error as UnsupportedInputError).issues;
+      expect(issues.map((issue) => [issue.path, issue.code])).toEqual([
+        [["receipts", 0, "amount"], "it.currency-not-eur"],
+      ]);
+      const catalogs = mergeCatalogs(coreMessages, itMessages);
+      const message =
+        issues[0] === undefined ? "" : formatMessage(issues[0].message, catalogs, "en");
+      expect(message).toContain("USD");
+    }
   });
 
   test("years before 2019 are not modelled", () => {

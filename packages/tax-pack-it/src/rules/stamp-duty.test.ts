@@ -189,6 +189,19 @@ describe("it.common.stamp-duty: who pays", () => {
     },
   );
 
+  test("not-due below the threshold: no override warning, the rule is simply not due", () => {
+    const c = compute(FORFETTARIO, {
+      client: IT_PRIVATE,
+      lines: [line("l1", "77.47")],
+      options: { stampDuty: "not-due" },
+    });
+    expect(findComponent(c, "it.stamp-duty")).toBeUndefined();
+    expect(warningCodes(c)).toEqual([]);
+    expect(ruleTrace(c, RULE)).toEqual([
+      "No stamp duty: the amount not subject to VAT, €77.47, does not exceed €77.47 (€77.47 ≤ €77.47)",
+    ]);
+  });
+
   test("the note says the duty is paid virtually", () => {
     const c = compute(FORFETTARIO, { client: IT_PRIVATE });
     expect(documentNotes(c).at(-1)).toBe(

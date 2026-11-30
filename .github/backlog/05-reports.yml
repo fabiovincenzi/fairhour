@@ -52,6 +52,7 @@ items:
     priority: P1
     size: M
     status: ready
+    state: done
     body: |
       Create `@fairhour/pdf` (AGPL): render a timesheet for a client and period from plain data
       (entries, totals already computed, client, workspace name, locale and time zone) so it does

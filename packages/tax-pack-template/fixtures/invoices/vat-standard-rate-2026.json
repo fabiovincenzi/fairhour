@@ -1,6 +1,6 @@
 {
   "name": "vat-standard-rate-2026",
-  "description": "The invoice of vat-standard-rate-2025 dated 2026-01-01, the first day of parameters xx-2026-01-01 (standard rate 21%). Design 12.5 h × €80.00 = €1,000.00; courier disbursement €16.00 outside the taxable amount. VAT 21% × €1,000.00 = €210.00. Total €1,016.00 + €210.00 = €1,226.00; net payable €1,226.00.",
+  "description": "TEMPLATE: replace this fixture with one for your country. The invoice of vat-standard-rate-2025 dated 2026-01-01, the first day of parameters xx-2026-01-01 (standard rate 21%). Design 12.5 h × €80.00 = €1,000.00; courier disbursement €16.00 outside the taxable amount. VAT 21% × €1,000.00 = €210.00. Total €1,016.00 + €210.00 = €1,226.00; net payable €1,226.00.",
   "pack": "xx",
   "sources": [
     {

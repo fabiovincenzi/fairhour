@@ -128,7 +128,7 @@ function configArbitrary(integer: boolean): fc.Arbitrary<ItConfig> {
       withholding: fc.record(
         {
           enabled: fc.boolean(),
-          rate: percentArbitrary("0", "50", integer),
+          rate: percentArbitrary("1", "50", integer),
           baseShare: percentArbitrary("1", "100", integer),
           tipoRitenuta: fc.constantFrom("RT01" as const, "RT02" as const),
           causalePagamento: fc.constantFrom("A", "R", "ZO"),

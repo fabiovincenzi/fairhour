@@ -107,6 +107,8 @@ export const en = {
     "Stamp duty of {amount} on a credit note, shown for information and not added to the total: the amount not subject to VAT, {base}, exceeds {threshold}",
   "it.trace.split-payment.withholding":
     "No split payment: fees subject to withholding are excluded (art. 17-ter, para. 1-sexies, Presidential Decree no. 633/1972)",
+  "it.trace.split-payment.not-applicable":
+    "No split payment: the flat-rate scheme (regime forfettario) does not charge VAT",
   "it.trace.split-payment.expired": "No split payment: the EU authorisation ended on {date}",
   "it.trace.split-payment.no-vat": "No split payment: the invoice has no VAT",
   "it.trace.split-payment":
@@ -116,6 +118,8 @@ export const en = {
   "it.trace.revenue.total": "Fees collected in {year} up to {asOf}: {total} (receipts: {count})",
   "it.trace.revenue.prorated":
     "First year of activity, started on {start}: the ceiling is pro-rated to {days} days",
+  "it.trace.revenue.full-year":
+    "First year of activity, started on {start}: the full ceiling of {limit} applies, without pro-rating",
   "it.trace.revenue.ceiling.ok": "{total} is {ratio} of the {limit} ceiling: within the limit",
   "it.trace.revenue.ceiling.approaching":
     "{total} is {ratio} of the {limit} ceiling, at or above the warning level of {warningRatio}",
@@ -147,12 +151,16 @@ export const en = {
     "The {rate} rate of {name} is still to be verified: check it with the fund or set the rate in the settings.",
   "it.warning.withholding.foreign-agent":
     "A client outside Italy is marked as a withholding agent: withholding is applied, but check that the client really is an Italian sostituto d'imposta.",
+  "it.warning.client.pa-not-withholding-agent":
+    "The client is an Italian public administration but is not marked as a withholding agent: withholding is not applied. Public administrations are withholding agents (sostituti d'imposta) for their suppliers' fees.",
   "it.warning.stamp-duty.override":
     "Stamp duty marked as not due for this invoice: make sure an exemption applies.",
   "it.warning.stamp-duty.credit-note-absorbed":
     "Stamp duty on a credit note is shown for information and is not added to the total.",
   "it.warning.split-payment.authorisation-expired":
     "The EU authorisation of the split payment ended on {date}: split payment is not applied.",
+  "it.warning.split-payment.not-applicable":
+    "Split payment was requested for this invoice, but the flat-rate scheme (regime forfettario) does not charge VAT.",
   "it.warning.revenue.approaching": "Revenue is approaching the flat-rate scheme ceiling.",
   "it.warning.revenue.exceeded":
     "Revenue exceeds the flat-rate scheme ceiling: the ordinary regime applies from next year.",
@@ -163,6 +171,8 @@ export const en = {
 
   "it.issue.currency-not-eur":
     "The Italian pack computes invoices in euro, and this one is in {currency}: convert the prices to EUR first.",
+  "it.issue.receipt-currency-not-eur":
+    "The Italian pack counts receipts in euro, and this one is in {currency}: convert it to EUR first.",
   "it.issue.forfettario.rate-not-allowed":
     "A VAT rate ({rate}) cannot be applied under the flat-rate scheme, which charges no VAT.",
   "it.issue.ordinario.unknown-vat-rate":

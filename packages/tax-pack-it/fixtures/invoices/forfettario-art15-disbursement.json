@@ -1,6 +1,6 @@
 {
   "name": "forfettario-art15-disbursement",
-  "description": "Forfettario, private client: fee 10 h × €50.00 = €500.00 (N2.2) and a €50.00 court fee paid in the client's name (reimbursement, default treatment excluded -> N1). The disbursement counts for the stamp duty threshold (Risposta 491/2021): 500.00 + 50.00 = 550.00 > 77.47, €2.00 charged and allocated to N2.2 (part of the fee, Risposta 428/2022). Total 500.00 + 50.00 + 2.00 = €552.00; taxable base 500.00.",
+  "description": "Forfettario, private client: fee 10 h × €50.00 = €500.00 (N2.2) and a €50.00 court fee paid in the client's name (reimbursement, default treatment excluded -> N1, with the art. 15 note). The disbursement counts for the stamp duty threshold (Risposta 491/2021): 500.00 + 50.00 = 550.00 > 77.47, €2.00 charged and allocated to N2.2 (part of the fee, Risposta 428/2022). Total 500.00 + 50.00 + 2.00 = €552.00; taxable base 500.00.",
   "pack": "it",
   "sources": [
     {
@@ -106,7 +106,7 @@
     "total": "552.00",
     "withholdingTotal": "0.00",
     "netPayable": "552.00",
-    "legalNotes": ["it.note.forfettario", "it.note.stamp-duty"],
+    "legalNotes": ["it.note.art15", "it.note.forfettario", "it.note.stamp-duty"],
     "warnings": [],
     "traceRuleIds": [
       "core",

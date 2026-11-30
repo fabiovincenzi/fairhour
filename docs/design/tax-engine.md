@@ -2029,8 +2029,8 @@ Checks registered (`ConformanceCheckId`), all mandatory; there is no option to s
 | `rules.sources`            | every rule and parameter version has at least one well-formed source (https URL when present); reports `to-be-verified` sources as a list (informational, not a failure)                                                                                                                                                                                     |
 | `rounding.policy`          | `roundingPolicy(config)` is valid for every valid config, description key exists                                                                                                                                                                                                                                                                             |
 | `fixtures.schema`          | every fixture validates against `GoldenFixtureSchema`, `name` equals the file name, `pack` equals the pack id; at least one fixture                                                                                                                                                                                                                          |
-| `fixtures.golden`          | each fixture computes to its `expected` subset or throws its `expectedError`                                                                                                                                                                                                                                                                                 |
-| `samples.compute`          | every sample input computes with every valid config (or throws `UnsupportedInputError`)                                                                                                                                                                                                                                                                      |
+| `fixtures.golden`          | each fixture computes to its `expected` subset or throws its `expectedError`, and its summary rows pass the summary-row tax check of `property.rounding-bounds`                                                                                                                                                                                              |
+| `samples.compute`          | every sample input computes with every valid config (or throws `UnsupportedInputError`), and its summary rows pass the summary-row tax check of `property.rounding-bounds`                                                                                                                                                                                   |
 | `property.reconciliation`  | R1 to R8 re-checked from the output alone                                                                                                                                                                                                                                                                                                                    |
 | `property.determinism`     | two computations of the same input (and of a structural clone) give byte-identical `computationToJson`                                                                                                                                                                                                                                                       |
 | `property.permutation`     | shuffling lines changes no total, component amount or summary row                                                                                                                                                                                                                                                                                            |
@@ -2085,6 +2085,35 @@ Checks registered (`ConformanceCheckId`), all mandatory; there is no option to s
   `performance.now`, `crypto.getRandomValues`/`randomUUID`, `globalThis.process`,
   `import.meta.env` and the host time zone (`resolvedOptions().timeZone`), in every source file,
   the conformance entry included.
+- After review (REV-004), `fixtures.golden` and `samples.compute` also run the summary-row tax
+  check of `property.rounding-bounds`: every taxable summary row with a positive base has
+  `tax(g)` within the bound of `base(g) × rate(g) / 100`. A fixture or sample whose pack drops
+  its tax now fails even when the pinned totals agree with the wrong computation; a test pack
+  that skips its tax only for one sample's options proves it.
+
+#### Treatment overrides (REV-004)
+
+There is no `property.treatments` check. A line's explicit treatment is an input to the pack, not
+a result the conformance suite can require: the current packs legitimately override it for legal
+or configured reasons, and a check that required the group treatment to match every line would
+fail them.
+
+- Italy `forfettario` puts every non-excluded line in `n2.2` (no VAT exists in the regime),
+  including `standard`, `exempt` and `out-of-scope` lines; it warns
+  (`it.forfettario.treatment-ignored`) when it ignores `exempt` or `out-of-scope`, and rejects a
+  `rate` treatment in `validateInput` (docs/tax-packs/it.md, section 7.1).
+- Italy `ordinario` and the generic pack put `standard` and `rate` lines in the reverse-charge
+  group (`n2.1` / `reverse-charge`, out-of-scope) for a foreign business client or when the
+  per-invoice option forces it, whatever rate the line states.
+- The generic pack puts `standard` and `rate` lines in `no-tax` when its tax is `none`, and the
+  template pack puts them in `small-business` when the supplier is VAT-exempt.
+- An explicit `excluded` line stays in the excluded group in every current pack, so a pack that
+  ignores it is a bug the fixtures for that pack must catch, not a conformance rule.
+
+A pack may make these overrides only when it documents them (in `docs/tax-packs/<country>.md`)
+and, when the override is not implied by the configuration, emits a warning or legal note. The
+summary-row tax check still applies to the resulting groups, so an override that removes tax
+without moving the line to a non-taxable group is reported.
 
 ---
 

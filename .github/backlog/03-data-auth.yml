@@ -44,6 +44,7 @@ items:
     priority: P0
     size: M
     status: ready
+    state: done
     body: |
       The contract every Phase 3 item implements. Write `docs/design/data-model.md` and
       `docs/adr/0006-data-model-and-tenancy.md` covering: every table and column with types (ids,
@@ -69,6 +70,7 @@ items:
     priority: P1
     size: M
     status: ready
+    state: done
     body: |
       Create `@fairhour/db` (AGPL) without domain tables: Drizzle ORM + postgres.js client, a zod
       env schema (`DATABASE_URL`, pool size), `drizzle.config.ts`, a `migrate` script (`pnpm
@@ -91,6 +93,7 @@ items:
     priority: P1
     size: M
     status: ready
+    state: done
     body: |
       Create `@fairhour/api` (AGPL): tRPC 11 init, a context factory that turns a request into
       `{ session, workspace }` through an injected `SessionResolver` interface (implemented by

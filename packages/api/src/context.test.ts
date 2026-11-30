@@ -1,0 +1,59 @@
+import { describe, expect, it, vi } from "vitest";
+import type { ResolvedRequest, SessionResolver } from "./context";
+import { createContext } from "./context";
+import { createLogger } from "./logger";
+
+const logger = createLogger({ level: "silent" });
+const request = new Request("https://fairhour.example.com/api/trpc");
+
+function resolverReturning(resolved: ResolvedRequest): SessionResolver {
+  return { resolve: vi.fn(() => Promise.resolve(resolved)) };
+}
+
+describe("createContext", () => {
+  it("returns the session and workspace resolved from the request", async () => {
+    const session = {
+      id: "session-1",
+      userId: "user-1",
+      expiresAt: new Date("2026-12-01T00:00:00.000Z"),
+    };
+    const workspace = { id: "workspace-1", role: "member" } as const;
+    const resolve = vi.fn(() => Promise.resolve({ session, workspace }));
+    const resolver: SessionResolver = { resolve };
+
+    await expect(createContext({ request, resolver, logger })).resolves.toEqual({
+      session,
+      workspace,
+      logger,
+    });
+    expect(resolve).toHaveBeenCalledWith(request);
+  });
+
+  it("returns nulls for anonymous requests", async () => {
+    const resolver = resolverReturning({ session: null, workspace: null });
+
+    await expect(createContext({ request, resolver, logger })).resolves.toEqual({
+      session: null,
+      workspace: null,
+      logger,
+    });
+  });
+
+  it("rejects a workspace without a session", async () => {
+    const resolver = resolverReturning({
+      session: null,
+      workspace: { id: "workspace-1", role: "owner" },
+    });
+
+    await expect(createContext({ request, resolver, logger })).rejects.toThrow(
+      "SessionResolver returned a workspace without a session",
+    );
+  });
+
+  it("propagates resolver failures", async () => {
+    const failure = new Error("database unavailable");
+    const resolver: SessionResolver = { resolve: vi.fn(() => Promise.reject(failure)) };
+
+    await expect(createContext({ request, resolver, logger })).rejects.toBe(failure);
+  });
+});
