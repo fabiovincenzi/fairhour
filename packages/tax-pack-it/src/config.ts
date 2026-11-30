@@ -148,15 +148,23 @@ export const TIPO_RITENUTA_CODES = ["RT01", "RT02"] as const;
 const withholdingSchema = z.strictObject({
   /** Disable only for activities that are not lavoro autonomo. */
   enabled: z.boolean().default(true),
-  /** Absent: the parameter (20 %). Commercial agents: 23. */
-  rate: percentSchema().optional(),
+  /**
+   * Absent: the parameter (20 %). Commercial agents: 23. A zero rate is refused: it would emit a
+   * 0.00 withholding with FatturaPA codes and exclude the split payment; use `enabled: false`.
+   */
+  rate: percentSchema()
+    .refine(isPositivePercent, {
+      error:
+        "The withholding rate must be greater than 0: use withholding: { enabled: false } to turn withholding off",
+    })
+    .optional(),
   /** Share of the fees subject to withholding: professionals 100, agents 50 or 20. */
   baseShare: percentSchema()
     .refine(isPositivePercent, { error: "The base share must be greater than 0" })
     .default("100"),
   /** FatturaPA TipoRitenuta: RT01 natural persons, RT02 legal persons. */
   tipoRitenuta: z.enum(TIPO_RITENUTA_CODES).default("RT01"),
-  /** FatturaPA CausalePagamento: "A" for habitual professional services. */
+  /** FatturaPA CausalePagamento: "A" for professionals; commercial agents use "R" or "Q". */
   causalePagamento: z
     .string()
     .regex(/^[A-Z][0-9A-Z]?$/, { error: 'Expected a CausalePagamento code such as "A"' })

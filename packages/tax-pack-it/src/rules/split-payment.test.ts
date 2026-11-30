@@ -38,7 +38,7 @@ describe("it.ordinario.split-payment: when it runs (docs 7.9)", () => {
       runs: true,
     },
     { config: ORDINARIO, option: "skip", client: IT_PA, runs: false },
-    { config: FORFETTARIO, option: "apply", client: IT_PA, runs: false },
+    { config: FORFETTARIO, option: "apply", client: IT_PA, runs: true },
   ] as const)(
     "$config.regime, splitPayment $config.splitPayment, option $option, $client.kind in $client.country -> $runs",
     ({ config, option, client, runs }) => {
@@ -80,6 +80,19 @@ describe("it.ordinario.split-payment: outcomes", () => {
   test("a PA that is not flagged as a withholding agent: no withholding, so split payment", () => {
     const c = compute(ORDINARIO, { client: { ...IT_PA, isWithholdingAgent: false } });
     expect(amount(component(c, "it.split-payment").amount)).toBe("220.00");
+    expect(warningCodes(c)).toEqual(["it.client.pa-not-withholding-agent"]);
+  });
+
+  test("the option apply under the flat-rate scheme: an info warning and a trace step", () => {
+    const c = compute(FORFETTARIO, { client: IT_PA, options: { splitPayment: "apply" } });
+    expect(componentIds(c)).not.toContain("it.split-payment");
+    expect(warningCodes(c)).toEqual(["it.split-payment.not-applicable"]);
+    expect(ruleTrace(c, RULE)).toEqual([
+      "No split payment: the flat-rate scheme (regime forfettario) does not charge VAT",
+    ]);
+    expect(documentNotes(c)).not.toContain(
+      "Scissione dei pagamenti ai sensi dell'articolo 17-ter del DPR n. 633/1972.",
+    );
   });
 
   test("the option apply on a private client", () => {

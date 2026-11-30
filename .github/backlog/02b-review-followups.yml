@@ -104,6 +104,7 @@ items:
     priority: P2
     size: M
     status: ready
+    state: done
     body: |
       Approved review of commit 99fa844 with these findings:
       1. `withholding.rate: "0"` is accepted, emits a 0.00 ritenuta with FatturaPA codes and blocks

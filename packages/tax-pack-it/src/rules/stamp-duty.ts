@@ -57,6 +57,16 @@ export const stampDuty: ItRule = {
     const { amount: duty, threshold } = ctx.params.stampDuty;
     const texts = { amount: p.money(duty), base: p.money(base), threshold: p.money(threshold) };
 
+    if (!greaterThan(base, threshold)) {
+      return {
+        trace: [
+          {
+            message: message("it.trace.stamp-duty.not-due", texts),
+            formula: message("it.formula.not-above-threshold", texts),
+          },
+        ],
+      };
+    }
     if (ctx.options.stampDuty === "not-due") {
       return {
         warnings: [
@@ -67,16 +77,6 @@ export const stampDuty: ItRule = {
           },
         ],
         trace: [{ message: message("it.trace.stamp-duty.override") }],
-      };
-    }
-    if (!greaterThan(base, threshold)) {
-      return {
-        trace: [
-          {
-            message: message("it.trace.stamp-duty.not-due", texts),
-            formula: message("it.formula.not-above-threshold", texts),
-          },
-        ],
       };
     }
 
