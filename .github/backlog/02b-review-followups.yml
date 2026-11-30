@@ -195,6 +195,7 @@ items:
     priority: P2
     size: S
     status: ready
+    state: done
     body: |
       Commit 7b418d6 has not been reviewed yet. Run the `reviewer` on `packages/core/src/invoice`
       against `docs/design/tax-engine.md` §7 and §7.1: DST-safe selection, rounding scopes,
