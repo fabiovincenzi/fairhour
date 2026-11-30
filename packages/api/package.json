@@ -26,6 +26,7 @@
   "dependencies": {
     "@fairhour/core": "workspace:*",
     "@fairhour/tax-core": "workspace:*",
+    "@opentelemetry/api": "^1.10.0",
     "@trpc/server": "^11.32.2",
     "pino": "^10.4.0",
     "zod": "^4.6.5"

@@ -122,6 +122,35 @@ describe("createLogger", () => {
     expect(record).toMatchObject({ email: REDACTED, workspaceId: "ws-1" });
   });
 
+  it("redacts custom fields on a serialized error", () => {
+    const { lines, destination } = capture();
+    const logger = createLogger({ destination, level: "info" });
+    const error = Object.assign(new Error("boom"), {
+      email: "ada@example.com",
+      requestId: "req-1",
+    });
+
+    logger.error({ err: error }, "request failed");
+
+    const record = JSON.parse(lines[0] ?? "{}") as { err: Record<string, unknown> };
+    expect(record.err).toMatchObject({
+      type: "Error",
+      message: "boom",
+      email: REDACTED,
+      requestId: "req-1",
+    });
+  });
+
+  it("passes a non-error err value through", () => {
+    const { lines, destination } = capture();
+    const logger = createLogger({ destination, level: "info" });
+
+    logger.error({ err: "oops" }, "request failed");
+
+    const record = JSON.parse(lines[0] ?? "{}") as { err: unknown };
+    expect(record.err).toBe("oops");
+  });
+
   it("uses the requested level", () => {
     const { lines, destination } = capture();
     const logger = createLogger({ destination, level: "error" });

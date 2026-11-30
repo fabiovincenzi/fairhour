@@ -151,6 +151,17 @@ export function createLogger({
       log: (object) => redactSensitive(object),
       bindings: (bindings) => redactSensitive(bindings),
     },
+    // Pino's error serializer keeps custom fields on the error; redact them like any other object.
+    serializers: {
+      // The standard serializer returns an object with its own prototype, which the deep redactor
+      // leaves alone; spreading it back to a plain object lets the sensitive-key check run. A
+      // non-error `err` value (a string, say) is passed through unchanged.
+      err: (error: unknown) => {
+        const serialized: unknown = pino.stdSerializers.err(error as Error);
+        if (serialized === null || typeof serialized !== "object") return serialized;
+        return redactSensitive({ ...serialized });
+      },
+    },
   };
 
   const logger = destination === undefined ? pino(options) : pino(options, destination);
