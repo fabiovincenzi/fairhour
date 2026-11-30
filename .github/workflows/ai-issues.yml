@@ -222,7 +222,17 @@ jobs:
               elif ($l | index("type: refactor")) then "refactor"
               else "feat" end' <<< "$meta")
           subject=$(jq -r '.title | sub("^[A-Za-z][A-Za-z -]{0,20}: *"; "") | sub("^\\s+"; "")' <<< "$meta")
-          subject="$(printf '%s' "${subject:0:1}" | tr '[:upper:]' '[:lower:]')${subject:1}"
+          # Keep acronyms ("FAQ page" -> "add FAQ page", not "fAQ page").
+          first=${subject%% *}
+          if [[ ${#first} -ge 2 && "$first" =~ ^[A-Z0-9]+$ ]]; then
+            if [ "$type" = feat ] || [ "$type" = docs ]; then
+              subject="add $subject"
+            else
+              subject="$(printf '%s' "$first" | tr '[:upper:]' '[:lower:]')${subject:${#first}}"
+            fi
+          else
+            subject="$(printf '%s' "${subject:0:1}" | tr '[:upper:]' '[:lower:]')${subject:1}"
+          fi
           title="$type: $subject"
           title="${title:0:100}"
 
