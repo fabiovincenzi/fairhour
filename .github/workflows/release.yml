@@ -59,8 +59,9 @@ jobs:
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
           create-github-releases: true
+          # The action v2 reads the token from this input and rejects a different GITHUB_TOKEN env.
+          github-token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           NPM_PUBLISH_ENABLED: ${{ steps.npm.outputs.enabled }}
           NPM_CONFIG_PROVENANCE: "true"
       - name: Find released apps
