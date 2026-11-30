@@ -56,7 +56,12 @@ jobs:
         with:
           version-script: pnpm release:version
           publish-script: pnpm release:publish
-          commit-message: "chore(release): version packages"
+          # With GH_PAT the commit is authored by the owner (no-reply email), so the DCO check
+          # needs a matching sign-off.
+          commit-message: |
+            chore(release): version packages
+
+            Signed-off-by: ${{ github.repository_owner }} <${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com>
           pr-title: "chore(release): version packages"
           create-github-releases: true
           # The action v2 reads the token from this input and rejects a different GITHUB_TOKEN env.
