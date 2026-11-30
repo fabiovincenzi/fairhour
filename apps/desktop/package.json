@@ -1,0 +1,52 @@
+{
+  "name": "@fairhour/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fairhour desktop companion: Tauri 2 with React and Vite.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fabiovincenzi/fairhour.git",
+    "directory": "apps/desktop"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "cargo check --manifest-path src-tauri/Cargo.toml && tauri",
+    "check:rust": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "clean": "node --eval \"for (const d of ['dist','coverage']) fs.rmSync(d, { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "@fairhour/core": "workspace:*",
+    "@fairhour/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@fairhour/config": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.0.3",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.12.0",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3"
+  }
+}

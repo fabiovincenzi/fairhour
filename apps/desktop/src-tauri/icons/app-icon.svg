@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Fairhour">
+  <rect width="1024" height="1024" rx="224" fill="#0f766e" />
+  <path
+    fill="#f0fdfa"
+    d="M300 256h424v96H300zm0 416h424v96H300zm48-320h328l-164 160 164 160H348l164-160z"
+  />
+</svg>

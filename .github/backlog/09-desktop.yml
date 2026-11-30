@@ -20,6 +20,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [UI-001]
     body: |
       `apps/desktop` with Tauri 2, React and Vite, sharing `@fairhour/core` and `@fairhour/ui`,

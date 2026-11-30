@@ -1,0 +1,35 @@
+# @fairhour/desktop
+
+The Fairhour desktop companion: a [Tauri 2](https://v2.tauri.app/) window with React and Vite. It
+consumes `@fairhour/core` and `@fairhour/ui` from source, so the time math and the design system
+are the same ones the web app uses.
+
+## Connect to a server
+
+On first launch the app asks for the URL of any Fairhour server (self-hosted or hosted) and a
+personal access token created in that server's settings. The token is kept on the device and sent
+to that server as `Authorization: Bearer <token>`; the client refuses paths that would leave the
+configured server.
+
+The token is currently stored in the WebView's local storage. OS keychain/secret-service storage
+is a follow-up item, together with the rest of the desktop hardening.
+
+## Commands
+
+```bash
+pnpm --filter @fairhour/desktop dev        # Vite dev server on http://localhost:1420
+pnpm --filter @fairhour/desktop build      # TypeScript + Vite production build (no Rust)
+pnpm --filter @fairhour/desktop test       # Vitest + Testing Library + axe
+pnpm --filter @fairhour/desktop typecheck  # tsc --noEmit
+pnpm --filter @fairhour/desktop check:rust # cargo check for src-tauri
+pnpm --filter @fairhour/desktop tauri dev  # Tauri window (needs a Rust toolchain)
+pnpm --filter @fairhour/desktop tauri build
+```
+
+The TypeScript side builds and tests without a Rust toolchain, so CI runs it on every change. The
+`tauri` script runs `cargo check` before the Tauri CLI: the desktop release workflow
+(`.github/workflows/desktop-release.yml`) calls `pnpm tauri build`, so it checks the Rust side
+before it builds the bundles.
+
+Linux needs the Tauri build dependencies (WebKitGTK, GTK, librsvg, patchelf); the release workflow
+installs them. On macOS and Windows the platform WebView comes with the system.
