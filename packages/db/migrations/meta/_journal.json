@@ -1,1 +1,20 @@
-{ "version": "7", "dialect": "postgresql", "entries": [] }
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796052574064,
+      "tag": "0000_init_core_domain",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796052581523,
+      "tag": "0001_core_domain_triggers",
+      "breakpoints": true
+    }
+  ]
+}

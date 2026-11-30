@@ -53,11 +53,5 @@ export const workspaceProcedure = authedProcedure.use(({ ctx, next }) => {
 /** Liveness probe: proves the API is reachable and the context was built. */
 export const healthProcedure = publicProcedure.query(() => ({ status: "ok" }) as const);
 
-/** The root router. Domain routers are added here as their backlog items land. */
-export const appRouter = router({ health: healthProcedure });
-
-export type AppRouter = typeof appRouter;
-
-/** Build a caller for `appRouter` (used by the web server and by tests). */
+/** Build a caller for a router (the root `appRouter` lives in `routers/index.ts`). */
 export const createCallerFactory = t.createCallerFactory;
-export const createCaller = t.createCallerFactory(appRouter);

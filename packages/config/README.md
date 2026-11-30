@@ -120,17 +120,25 @@ the environment are inputs, and a pure function takes its inputs as parameters).
 | `performance` (the global)               | reads the clock                              |
 | `crypto` (the global)                    | randomness                                   |
 | `process`, `globalThis.process`          | the environment (`process.env`, `argv`, ...) |
+| `import process from "node:process"`     | the environment                              |
+| `import ... from "node:crypto"`          | randomness                                   |
+| `import ... from "node:perf_hooks"`      | reads the clock                              |
+| `globalThis.Date`, `globalThis.Math`     | the clock and randomness through an alias    |
 | `import.meta.env`                        | the build environment                        |
 
-`globalThis.performance` and `globalThis.crypto` are rejected too, as are the destructured forms
-(`const { now } = Date`, `const { env } = import.meta`). `import.meta.url` and
-`import.meta.dirname` are fine, and so is a local variable or a property that happens to be called
-`process` or `performance`. Test files (`*.test.ts`, `*.spec.ts`, `test/`, `tests/`, `e2e/`, also
-when they live in `src/`), code outside `src/` (`scripts/`, `cli/`) and tool configuration files
-such as `vitest.config.ts` are not covered. It is a lint-level backstop: the `purity.test.ts` of
-each package scans the sources too, and the conformance suite checks that a computation is
-deterministic. Use a targeted `// eslint-disable-next-line <rule> -- <reason>` for a legitimate
-exception.
+`globalThis.performance`, `globalThis.crypto`, `globalThis.Date` and `globalThis.Math` are
+rejected too, as are the destructured forms (`const { now } = Date`,
+`const { env } = import.meta`). Reaching `Date` or `Math` through `globalThis` is forbidden as a
+whole, so use the direct global (`new Date(input)`, `Date.UTC(...)`, `Math.max(...)`); only
+`Date.now()`, `new Date()` without arguments, `Date()` and `Math.random()` are impure.
+`import.meta.url` and `import.meta.dirname` are fine, and so is a local variable or a property
+that happens to be called `process` or `performance`. Test files (`*.test.ts`, `*.spec.ts`,
+`test/`, `tests/`, `e2e/`, also when they live in `src/`), code outside `src/` (`scripts/`,
+`cli/`) and tool configuration files such as `vitest.config.ts` are not covered. It is a
+lint-level backstop: `tax-core` and every `tax-pack-*` also ship a `purity.test.ts` that scans
+their sources (`@fairhour/money` has no such scan), and the conformance suite checks that a
+computation is deterministic. Use a targeted `// eslint-disable-next-line <rule> -- <reason>` for
+a legitimate exception.
 
 ### `moneySafety: true`: no floats for money
 
@@ -148,14 +156,16 @@ G1 of the [tax engine design](../../docs/design/tax-engine.md#2-global-invariant
 - `parseFloat(...)` and `Number.parseFloat(...)`;
 - `parseInt(...)` and `Number.parseInt(...)`: they stop at the first non-digit and return a
   `number`. To read a count from digits, use `BigInt(...)` or a plain digit loop;
-- `Number(...)` (and `new Number(...)`);
+- `Number(...)` (and `new Number(...)`), also through the global object:
+  `globalThis.Number(...)`;
 - unary `+` on anything that is not a number literal (`+x`, `+(a + b)`, `+"1.5"`): it is
   `Number(x)` in disguise. `+1`, `-x`, `a + b` and string concatenation are fine;
 - `.toFixed(...)` on anything;
 - `Math.round`, `Math.floor`, `Math.ceil`, `Math.trunc`.
 
 Other `Number` members (`Number.isInteger`, `Number.MAX_SAFE_INTEGER`) and other `Math` functions
-are fine.
+are fine. `globalThis.Number` is forbidden as a whole, so use the direct `Number` global:
+`globalThis.Number.isInteger` is rejected while `Number.isInteger` is fine.
 
 Test files may call `Number(...)`, because tests build inputs and oracles from fast-check values;
 everything else in the list, `parseInt` and unary `+` included, stays forbidden there too. Use a

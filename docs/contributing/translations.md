@@ -32,8 +32,8 @@ documentation locale also needs an entry in `locales` in `apps/docs/astro.config
 2. Translate the **values**. Never change a **key**: keys are how the code finds the text.
 3. Keep every ICU placeholder, plural and tag ([see below](#icu-messages)).
 4. Run `pnpm i18n:check` from the repository root.
-5. Register the locale in the app's list of supported locales, which is created with the app
-   shell (WEB-002); ask in the translation request if you cannot find it.
+5. Register the locale in the app's list of supported locales, `apps/web/src/i18n/config.ts`; ask
+   in the translation request if you cannot find it.
 6. Open a pull request. Use a Conventional Commit message such as
    `feat(i18n): add German (de) translation`, and sign off your commits with `git commit -s`.
 

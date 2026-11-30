@@ -17,6 +17,7 @@ import {
   zero,
   type Decimal,
   type Money,
+  type Price,
 } from "@fairhour/money";
 import {
   computeInvoice,
@@ -27,6 +28,7 @@ import {
   type ComputedLine,
   type InvoiceComputation,
   type InvoiceInput,
+  type InvoiceLineInput,
   type JsonValue,
   type LineTaxTreatment,
 } from "@fairhour/tax-core";
@@ -42,7 +44,7 @@ import {
 } from "./config";
 import { itPack } from "./index";
 import { optionsSchema, type ItOptions } from "./options";
-import { findParameters } from "./parameters";
+import { findParameters, type ItParams } from "./parameters";
 import { countableRevenue } from "./revenue-tracker";
 import { validateInput } from "./validate-input";
 
@@ -91,7 +93,10 @@ function socialSecurityArbitrary(integer: boolean): fc.Arbitrary<ItConfigInput["
   );
 }
 
-function configArbitrary(integer: boolean): fc.Arbitrary<ItConfig> {
+function configArbitrary(
+  integer: boolean,
+  regime?: "forfettario" | "ordinario",
+): fc.Arbitrary<ItConfig> {
   const socialSecurity = socialSecurityArbitrary(integer);
   const generalExpenses = fc.record(
     { rate: percentArbitrary("0", "30", integer) },
@@ -140,7 +145,13 @@ function configArbitrary(integer: boolean): fc.Arbitrary<ItConfig> {
     },
     { requiredKeys: ["regime", "socialSecurity"] },
   );
-  return fc.oneof(forfettario, ordinario).map((input) => configSchema.parse(input));
+  const chosen =
+    regime === "forfettario"
+      ? forfettario
+      : regime === "ordinario"
+        ? ordinario
+        : fc.oneof(forfettario, ordinario);
+  return chosen.map((input) => configSchema.parse(input));
 }
 
 // --- Invoices ------------------------------------------------------------------------------------
@@ -171,6 +182,7 @@ const OPTIONS: readonly Readonly<Record<string, JsonValue>>[] = [
 function caseArbitrary(settings: {
   readonly refusable: boolean;
   readonly integer?: boolean;
+  readonly regime?: "forfettario" | "ordinario";
 }): fc.Arbitrary<Case> {
   const rate = settings.refusable
     ? fc.constantFrom("22", "10", "5", "4", "7.7", "21", "0")
@@ -181,7 +193,7 @@ function caseArbitrary(settings: {
   );
   return fc
     .record({
-      config: configArbitrary(settings.integer ?? false),
+      config: configArbitrary(settings.integer ?? false, settings.regime),
       input: invoiceInputArbitrary({
         currency: "EUR",
         dateRange: DATES,
@@ -521,6 +533,516 @@ describe("Italian pack properties (docs section 16)", () => {
       if (!cassa && !disbursements) expect(revenue).toEqual(c.total);
     });
   });
+});
+
+// --- Independent oracle --------------------------------------------------------------------------
+
+/**
+ * Recomputes every component and summary row from the input and the configuration with plain
+ * bigint arithmetic (only the raw `coefficient`/`scale`/`amount` fields of `@fairhour/money`'s
+ * values are read; none of its arithmetic is used). It is deliberately a second implementation of
+ * the pack's rules (docs/tax-packs/it.md, sections 7 and 8), so that a mistake in the rules cannot
+ * hide behind a shared helper.
+ */
+const MINOR_UNIT_EXPONENT = 2; // the pack refuses currencies other than EUR
+const DECIMAL_HUNDRED_ORACLE: Decimal = { coefficient: 100n, scale: 0 };
+
+function pow10(exponent: number): bigint {
+  return 10n ** BigInt(exponent);
+}
+
+/** numerator / denominator, half up (ties away from zero); the denominator is positive. */
+function halfUp(numerator: bigint, denominator: bigint): bigint {
+  const negative = numerator < 0n;
+  const magnitude = negative ? -numerator : numerator;
+  const quotient = magnitude / denominator;
+  const rounded = 2n * (magnitude % denominator) >= denominator ? quotient + 1n : quotient;
+  return negative ? -rounded : rounded;
+}
+
+/** A line total: unit price × quantity, half up to the cent (the only rounding of a line). */
+function extendCents(unitPrice: Price, quantity: Decimal): bigint {
+  const product = unitPrice.amount.coefficient * quantity.coefficient;
+  const shift = MINOR_UNIT_EXPONENT - unitPrice.amount.scale - quantity.scale;
+  return shift >= 0 ? product * pow10(shift) : halfUp(product, pow10(-shift));
+}
+
+/** amount × rate / 100, half up to the cent. */
+function percentageCents(amount: bigint, ratePercent: Decimal): bigint {
+  return halfUp(amount * ratePercent.coefficient, pow10(ratePercent.scale + 2));
+}
+
+function compareOracleDecimals(a: Decimal, b: Decimal): number {
+  const scale = Math.max(a.scale, b.scale);
+  const left = a.coefficient * pow10(scale - a.scale);
+  const right = b.coefficient * pow10(scale - b.scale);
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/** The grammar of the configuration percents (all non-negative, at most 4 decimals). */
+function decimalOf(text: string): Decimal {
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(text);
+  if (match === null) throw new Error(`Not a configuration decimal: ${text}`);
+  const [, integer = "", fraction = ""] = match;
+  return { coefficient: BigInt(integer + fraction), scale: fraction.length };
+}
+
+function rateGroupId(rate: Decimal): string {
+  let { coefficient, scale } = rate;
+  if (coefficient === 0n) return "vat-0";
+  while (scale > 0 && coefficient % 10n === 0n) {
+    coefficient /= 10n;
+    scale -= 1;
+  }
+  const digits = coefficient.toString().padStart(scale + 1, "0");
+  return `vat-${scale === 0 ? digits : `${digits.slice(0, -scale)}.${digits.slice(-scale)}`}`;
+}
+
+type OracleTreatment = "taxable" | "exempt" | "out-of-scope" | "excluded";
+
+interface OracleGroupIdentity {
+  readonly id: string;
+  readonly treatment: OracleTreatment;
+  readonly rate?: Decimal;
+}
+
+interface OracleGroup extends OracleGroupIdentity {
+  readonly hasLines: boolean;
+  readonly lineNet: bigint;
+}
+
+interface OracleLine {
+  readonly line: InvoiceLineInput;
+  readonly groupId: string;
+  readonly net: bigint;
+}
+
+interface OracleAllocation {
+  readonly groupId: string;
+  readonly base: bigint;
+  readonly amount: bigint;
+}
+
+interface OracleComponent {
+  readonly id: string;
+  readonly kind: string;
+  readonly effect: string;
+  readonly base: bigint;
+  readonly amount: bigint;
+  readonly allocations: readonly OracleAllocation[];
+}
+
+interface OracleSummaryRow {
+  readonly groupId: string;
+  readonly base: bigint;
+  readonly tax: bigint;
+}
+
+interface OracleResult {
+  readonly components: readonly OracleComponent[];
+  readonly vatSummary: readonly OracleSummaryRow[];
+}
+
+const NON_VAT_ORDER: readonly string[] = ["n2.1", "n2.2", "n4", "n1"];
+
+function compareOracleGroups(a: OracleGroup, b: OracleGroup): number {
+  if (a.rate !== undefined && b.rate !== undefined) return compareOracleDecimals(b.rate, a.rate);
+  if (a.rate !== undefined) return -1;
+  if (b.rate !== undefined) return 1;
+  return NON_VAT_ORDER.indexOf(a.id) - NON_VAT_ORDER.indexOf(b.id);
+}
+
+function classifyOracleLine(
+  config: ItConfig,
+  client: ClientInput,
+  line: InvoiceLineInput,
+  params: ItParams,
+): OracleGroupIdentity {
+  const { treatment } = line;
+  if (treatment.kind === "excluded") return { id: "n1", treatment: "excluded" };
+  if (config.regime === "forfettario") return { id: "n2.2", treatment: "out-of-scope" };
+  switch (treatment.kind) {
+    case "exempt":
+      return { id: "n4", treatment: "exempt" };
+    case "out-of-scope":
+      return { id: "n2.2", treatment: "out-of-scope" };
+    case "standard":
+    case "rate": {
+      if (client.kind === "business" && client.country !== "IT")
+        return { id: "n2.1", treatment: "out-of-scope" };
+      const rate = treatment.kind === "rate" ? treatment.rate : params.vat.standardRate;
+      return { id: rateGroupId(rate), treatment: "taxable", rate };
+    }
+  }
+}
+
+/** The groups of table 7.1, in the canonical order, with their line totals. */
+function oracleGroups(
+  config: ItConfig,
+  input: InvoiceInput,
+  params: ItParams,
+): { readonly groups: OracleGroup[]; readonly lines: readonly OracleLine[] } {
+  const byId = new Map<string, OracleGroup>();
+  const lines: OracleLine[] = [];
+  for (const line of input.lines) {
+    const net = extendCents(line.unitPrice, line.quantity);
+    const identity = classifyOracleLine(config, input.client, line, params);
+    const known = byId.get(identity.id);
+    byId.set(identity.id, {
+      ...identity,
+      hasLines: true,
+      lineNet: (known?.lineNet ?? 0n) + net,
+    });
+    lines.push({ line, groupId: identity.id, net });
+  }
+  return { groups: [...byId.values()].sort(compareOracleGroups), lines };
+}
+
+function allocationsTotal(allocations: readonly OracleAllocation[]): {
+  readonly base: bigint;
+  readonly amount: bigint;
+} {
+  let base = 0n;
+  let amount = 0n;
+  for (const allocation of allocations) {
+    base += allocation.base;
+    amount += allocation.amount;
+  }
+  return { base, amount };
+}
+
+function componentWithAllocations(
+  id: string,
+  kind: string,
+  effect: string,
+  allocations: readonly OracleAllocation[],
+): OracleComponent {
+  const { base, amount } = allocationsTotal(allocations);
+  return { id, kind, effect, base, amount, allocations };
+}
+
+function basesByGroupOracle(
+  groups: readonly OracleGroup[],
+  lines: readonly OracleLine[],
+  options: {
+    readonly lines: (line: OracleLine, group: OracleGroup) => boolean;
+    readonly includeComponents?: readonly OracleComponent[];
+  },
+): readonly { readonly groupId: string; readonly base: bigint }[] {
+  const result: { groupId: string; base: bigint }[] = [];
+  for (const group of groups) {
+    let base: bigint | undefined;
+    for (const entry of lines) {
+      if (entry.groupId !== group.id || !options.lines(entry, group)) continue;
+      base = (base ?? 0n) + entry.net;
+    }
+    for (const component of options.includeComponents ?? []) {
+      for (const allocation of component.allocations) {
+        if (allocation.groupId === group.id) base = (base ?? 0n) + allocation.amount;
+      }
+    }
+    if (base !== undefined && base !== 0n) result.push({ groupId: group.id, base });
+  }
+  return result;
+}
+
+/** Lines of a group plus the allocations of non-tax adds-to-total components. */
+function groupBaseOracle(
+  lines: readonly OracleLine[],
+  components: readonly OracleComponent[],
+  groupId: string,
+): bigint {
+  let base = 0n;
+  for (const entry of lines) if (entry.groupId === groupId) base += entry.net;
+  for (const component of components) {
+    if (component.kind === "tax" || component.effect !== "adds-to-total") continue;
+    for (const allocation of component.allocations) {
+      if (allocation.groupId === groupId) base += allocation.amount;
+    }
+  }
+  return base;
+}
+
+function generalExpensesRateOracle(config: ItConfig, params: ItParams): Decimal | undefined {
+  const settings = config.generalExpenses;
+  if (settings === undefined) return undefined;
+  return settings.rate === undefined ? params.generalExpenses.rate : decimalOf(settings.rate);
+}
+
+function cassaRateOracle(config: ItConfig, params: ItParams): Decimal | undefined {
+  const socialSecurity = config.socialSecurity;
+  if (socialSecurity.kind !== "cassa") return undefined;
+  if (socialSecurity.preset === "custom") {
+    return socialSecurity.rate === undefined ? undefined : decimalOf(socialSecurity.rate);
+  }
+  const preset = params.cassa[socialSecurity.preset];
+  return socialSecurity.rate === undefined ? preset.rate : decimalOf(socialSecurity.rate);
+}
+
+function withholdingSettingsOracle(
+  config: ItConfig,
+  params: ItParams,
+): { readonly rate: Decimal; readonly baseShare: Decimal } | undefined {
+  if (config.regime !== "ordinario" || !config.withholding.enabled) return undefined;
+  return {
+    rate:
+      config.withholding.rate === undefined
+        ? params.withholding.professionalRate
+        : decimalOf(config.withholding.rate),
+    baseShare: decimalOf(config.withholding.baseShare),
+  };
+}
+
+/** Who pays a stamp duty that is due (credit notes always absorb it). */
+function stampPayerOracle(
+  input: InvoiceInput,
+  options: ItOptions,
+  config: ItConfig,
+): "client" | "professional" {
+  if (input.documentKind === "credit-note") return "professional";
+  if (options.stampDuty === "charge") return "client";
+  if (options.stampDuty === "absorb") return "professional";
+  return config.stampDuty.charge === "client" ? "client" : "professional";
+}
+
+function independentOracle(item: Case): OracleResult {
+  const { config, input, options } = item;
+  const params = findParameters(input.issueDate)?.params;
+  if (params === undefined) throw new Error("A computed invoice always has a parameter version");
+
+  const { groups, lines } = oracleGroups(config, input, params);
+  const groupsById = new Map(groups.map((group) => [group.id, group] as const));
+  const components: OracleComponent[] = [];
+  const feeLine = (entry: OracleLine, group: OracleGroup): boolean =>
+    FEE_KINDS.includes(entry.line.kind) && group.treatment !== "excluded";
+
+  const generalRate = generalExpensesRateOracle(config, params);
+  let generalExpenses: OracleComponent | undefined;
+  if (generalRate !== undefined) {
+    const bases = basesByGroupOracle(groups, lines, {
+      lines: (entry, group) => entry.line.kind === "service" && group.treatment !== "excluded",
+    });
+    if (bases.length > 0) {
+      const allocations = bases.map((entry) => ({
+        groupId: entry.groupId,
+        base: entry.base,
+        amount: percentageCents(entry.base, generalRate),
+      }));
+      generalExpenses = componentWithAllocations(
+        "it.general-expenses",
+        "surcharge",
+        "adds-to-total",
+        allocations,
+      );
+      components.push(generalExpenses);
+    }
+  }
+
+  const cassaRate = cassaRateOracle(config, params);
+  let cassa: OracleComponent | undefined;
+  if (cassaRate !== undefined) {
+    const bases = basesByGroupOracle(groups, lines, {
+      lines: feeLine,
+      includeComponents: generalExpenses === undefined ? [] : [generalExpenses],
+    });
+    if (bases.length > 0) {
+      const allocations = bases.map((entry) => ({
+        groupId: entry.groupId,
+        base: entry.base,
+        amount: percentageCents(entry.base, cassaRate),
+      }));
+      cassa = componentWithAllocations("it.cassa", "contribution", "adds-to-total", allocations);
+      components.push(cassa);
+    }
+  }
+
+  const socialSecurity = config.socialSecurity;
+  const rivalsaRate =
+    socialSecurity.kind === "inps-gestione-separata" && socialSecurity.rivalsa
+      ? decimalOf(socialSecurity.rate)
+      : undefined;
+  let rivalsa: OracleComponent | undefined;
+  if (rivalsaRate !== undefined) {
+    const bases = basesByGroupOracle(groups, lines, {
+      lines: feeLine,
+      includeComponents: generalExpenses === undefined ? [] : [generalExpenses],
+    });
+    if (bases.length > 0) {
+      const allocations = bases.map((entry) => ({
+        groupId: entry.groupId,
+        base: entry.base,
+        amount: percentageCents(entry.base, rivalsaRate),
+      }));
+      rivalsa = componentWithAllocations(
+        "it.inps-rivalsa",
+        "contribution",
+        "adds-to-total",
+        allocations,
+      );
+      components.push(rivalsa);
+    }
+  }
+
+  let vat: OracleComponent | undefined;
+  if (config.regime === "ordinario") {
+    const allocations: OracleAllocation[] = [];
+    for (const group of groups) {
+      if (group.treatment !== "taxable" || group.rate === undefined) continue;
+      const base = groupBaseOracle(lines, components, group.id);
+      if (base === 0n) continue;
+      allocations.push({ groupId: group.id, base, amount: percentageCents(base, group.rate) });
+    }
+    if (allocations.length > 0) {
+      vat = componentWithAllocations("it.vat", "tax", "adds-to-total", allocations);
+      components.push(vat);
+    }
+  }
+
+  const withholding = withholdingSettingsOracle(config, params);
+  let withholdingApplied = false;
+  if (withholding !== undefined && input.client.isWithholdingAgent) {
+    let fees = 0n;
+    for (const entry of lines) {
+      const group = groupsById.get(entry.groupId);
+      if (group !== undefined && feeLine(entry, group)) fees += entry.net;
+    }
+    const gross = fees + (generalExpenses?.amount ?? 0n) + (rivalsa?.amount ?? 0n);
+    if (gross !== 0n) {
+      const base =
+        compareOracleDecimals(withholding.baseShare, DECIMAL_HUNDRED_ORACLE) === 0
+          ? gross
+          : percentageCents(gross, withholding.baseShare);
+      components.push({
+        id: "it.withholding",
+        kind: "withholding",
+        effect: "deducted-from-payable",
+        base,
+        amount: percentageCents(base, withholding.rate),
+        allocations: [],
+      });
+      withholdingApplied = true;
+    }
+  }
+
+  const stampAmount = params.stampDuty.amount.amount;
+  let stampBase = 0n;
+  for (const group of groups) {
+    if (group.treatment !== "taxable") stampBase += groupBaseOracle(lines, components, group.id);
+  }
+  if (stampBase > params.stampDuty.threshold.amount && options.stampDuty !== "not-due") {
+    if (stampPayerOracle(input, options, config) === "client") {
+      const groupId = config.regime === "forfettario" ? "n2.2" : "n1";
+      if (!groupsById.has(groupId)) {
+        const group: OracleGroup = {
+          id: groupId,
+          treatment: groupId === "n2.2" ? "out-of-scope" : "excluded",
+          hasLines: false,
+          lineNet: 0n,
+        };
+        groups.push(group);
+        groupsById.set(groupId, group);
+      }
+      components.push(
+        componentWithAllocations("it.stamp-duty", "stamp-duty", "adds-to-total", [
+          { groupId, base: stampBase, amount: stampAmount },
+        ]),
+      );
+    } else {
+      components.push({
+        id: "it.stamp-duty",
+        kind: "stamp-duty",
+        effect: "informational",
+        base: stampBase,
+        amount: stampAmount,
+        allocations: [],
+      });
+    }
+  }
+
+  if (
+    config.regime === "ordinario" &&
+    !withholdingApplied &&
+    vat !== undefined &&
+    vat.amount > 0n &&
+    input.issueDate <= params.splitPayment.authorisedUntil
+  ) {
+    let applies: boolean;
+    if (options.splitPayment === "skip") applies = false;
+    else if (options.splitPayment === "apply") applies = true;
+    else
+      applies =
+        config.splitPayment === "auto" &&
+        input.client.kind === "public-administration" &&
+        input.client.country === "IT";
+    if (applies) {
+      components.push({
+        id: "it.split-payment",
+        kind: "other",
+        effect: "deducted-from-payable",
+        base: vat.amount,
+        amount: vat.amount,
+        allocations: [],
+      });
+    }
+  }
+
+  const summary: OracleSummaryRow[] = [];
+  for (const group of groups) {
+    let base = group.lineNet;
+    let tax = 0n;
+    let used = group.hasLines;
+    for (const component of components) {
+      for (const allocation of component.allocations) {
+        if (allocation.groupId !== group.id) continue;
+        used = true;
+        if (component.kind === "tax") tax += allocation.amount;
+        else base += allocation.amount;
+      }
+    }
+    if (used) summary.push({ groupId: group.id, base, tax });
+  }
+
+  return { components, vatSummary: summary };
+}
+
+function componentFigures(c: InvoiceComputation): readonly OracleComponent[] {
+  return c.components.map((component) => ({
+    id: component.id,
+    kind: component.kind,
+    effect: component.effect,
+    base: component.base.amount,
+    amount: component.amount.amount,
+    allocations: component.allocations.map((allocation) => ({
+      groupId: allocation.groupId,
+      base: allocation.base.amount,
+      amount: allocation.amount.amount,
+    })),
+  }));
+}
+
+function summaryFigures(c: InvoiceComputation): readonly OracleSummaryRow[] {
+  return c.vatSummary.map((row) => ({
+    groupId: row.groupId,
+    base: row.base.amount,
+    tax: row.tax.amount,
+  }));
+}
+
+describe("independent oracle (docs sections 7 and 8)", () => {
+  for (const regime of ["forfettario", "ordinario"] as const) {
+    it(`recomputes every component and summary row for ${regime}`, () => {
+      fc.assert(
+        fc.property(caseArbitrary({ refusable: false, regime }), (item) => {
+          const c = run(item.config, item.input);
+          fc.pre(c !== undefined);
+          const expected = independentOracle(item);
+          expect(componentFigures(c)).toEqual(expected.components);
+          expect(summaryFigures(c)).toEqual(expected.vatSummary);
+        }),
+        { numRuns: NUM_RUNS },
+      );
+    });
+  }
 });
 
 // --- Invariants of the rounding policy -------------------------------------------------------------

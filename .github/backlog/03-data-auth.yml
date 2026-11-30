@@ -114,6 +114,7 @@ items:
     priority: P1
     size: L
     status: blocked
+    state: done
     depends_on: [DATA-011, DATA-012]
     body: |
       Implement the tables specified in `docs/design/data-model.md`: workspaces, memberships,

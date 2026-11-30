@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "description": "Open-source time tracking that tells you exactly what to invoice."
+  },
+  "navigation": {
+    "appName": "Fairhour",
+    "tagline": "Every hour, fairly billed.",
+    "label": "Main navigation",
+    "skipToContent": "Skip to content",
+    "dashboard": "Dashboard",
+    "clients": "Clients",
+    "projects": "Projects",
+    "entries": "Time entries",
+    "invoices": "Invoices",
+    "reports": "Reports",
+    "settings": "Settings",
+    "openPreferences": "Preferences"
+  },
+  "preferences": {
+    "title": "Preferences",
+    "language": "Language",
+    "timeZone": "Time zone",
+    "theme": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "languageHint": "The interface language. Your choice is remembered on this device.",
+    "timeZoneHint": "Dates, weeks and reports use this time zone.",
+    "saved": "Saved"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "This is the application shell. Your timer, time entries and invoices will appear here as the web MVP is built.",
+    "previewTitle": "Locale preview",
+    "previewDescription": "Dates and numbers follow the language and time zone you choose.",
+    "previewValue": "{date} · {amount}",
+    "placeholderTitle": "Nothing to show yet",
+    "placeholderDescription": "This page is a placeholder until the dashboard item lands."
+  },
+  "offline": {
+    "title": "You are offline",
+    "description": "Fairhour cannot reach the network right now. Check your connection and try again.",
+    "retry": "Try again"
+  }
+}

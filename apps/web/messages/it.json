@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "description": "Monitoraggio del tempo open source che ti dice esattamente cosa fatturare."
+  },
+  "navigation": {
+    "appName": "Fairhour",
+    "tagline": "Ogni ora, fatturata con equità.",
+    "label": "Navigazione principale",
+    "skipToContent": "Vai al contenuto",
+    "dashboard": "Dashboard",
+    "clients": "Clienti",
+    "projects": "Progetti",
+    "entries": "Registrazioni",
+    "invoices": "Fatture",
+    "reports": "Report",
+    "settings": "Impostazioni",
+    "openPreferences": "Preferenze"
+  },
+  "preferences": {
+    "title": "Preferenze",
+    "language": "Lingua",
+    "timeZone": "Fuso orario",
+    "theme": "Tema",
+    "themeSystem": "Sistema",
+    "themeLight": "Chiaro",
+    "themeDark": "Scuro",
+    "languageHint": "La lingua dell’interfaccia. La scelta viene ricordata su questo dispositivo.",
+    "timeZoneHint": "Date, settimane e report usano questo fuso orario.",
+    "saved": "Salvato"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Questa è la struttura dell’applicazione. Timer, registrazioni e fatture compariranno qui mentre costruiamo il web MVP.",
+    "previewTitle": "Anteprima della localizzazione",
+    "previewDescription": "Date e numeri seguono la lingua e il fuso orario che scegli.",
+    "previewValue": "{date} · {amount}",
+    "placeholderTitle": "Ancora niente da mostrare",
+    "placeholderDescription": "Questa pagina è un segnaposto finché non arriva l’elemento della dashboard."
+  },
+  "offline": {
+    "title": "Sei offline",
+    "description": "Fairhour non riesce a raggiungere la rete in questo momento. Controlla la connessione e riprova.",
+    "retry": "Riprova"
+  }
+}

@@ -71,6 +71,7 @@ items:
     priority: P2
     size: S
     status: ready
+    state: done
     body: |
       A pure serializer that exports entries as CSV (RFC 4180), safe against formula injection.
       Wiring it to the reports page comes with REP-008.
