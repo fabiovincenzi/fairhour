@@ -1,0 +1,267 @@
+name: AI implements issues
+
+# Gemini (free Gemini API) implements open issues one at a time and opens a pull request under the
+# maintainer's name (GH_PAT, so CI runs on it); the pull request auto-merges once the required
+# checks pass. Only issues opened by the repository owner or by the backlog sync
+# (github-actions[bot]) are processed, and only the owner's comments reach the prompt.
+#
+# It never touches an issue another agent handles: `agent: claude` (Claude / Autopilot),
+# `agent: human`, `status: in-progress`, or one an open pull request already references. It claims
+# each issue with `status: in-progress` so Autopilot skips it too. `ai-pr` marks issues with an AI
+# pull request, `ai-fallito` the ones it could not do (remove the label to retry).
+#
+# Needs the GEMINI_API_KEY and GH_PAT secrets (fine-grained PAT for this repository: contents,
+# pull requests and issues read/write) and the GIT_NAME / GIT_EMAIL variables (author and DCO
+# sign-off). Optional variables: AI_ISSUES_MAX (issues per run, default 10), GEMINI_MODEL.
+
+on:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Only this issue number (empty = the next eligible issues)
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: ai-issues
+  cancel-in-progress: false
+
+jobs:
+  list:
+    name: List issues to implement
+    # Security: only issues opened by the owner or by the backlog sync.
+    if: >-
+      github.event_name != 'issues' ||
+      github.event.issue.user.login == github.repository_owner ||
+      github.event.issue.user.login == 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: read
+      pull-requests: read
+    outputs:
+      issues: ${{ steps.list.outputs.issues }}
+    steps:
+      - name: List eligible issues
+        id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ONLY: ${{ github.event.issue.number || inputs.issue || '' }}
+          MAX: ${{ vars.AI_ISSUES_MAX || '10' }}
+          HAS_PAT: ${{ secrets.GH_PAT != '' }}
+          HAS_GEMINI: ${{ secrets.GEMINI_API_KEY != '' }}
+        run: |
+          if [ "$HAS_PAT" != "true" ] || [ "$HAS_GEMINI" != "true" ]; then
+            echo "::error::The GH_PAT and GEMINI_API_KEY secrets are required."
+            exit 1
+          fi
+          issues=$(gh issue list --state open --limit 500 --json number,author,labels)
+          prs=$(gh pr list --state open --limit 200 --json title,body,headRefName)
+          # Issue numbers an open pull request references (#N in title/body, issue-N in its branch).
+          list=$(jq -c --arg owner "$OWNER" --arg only "$ONLY" --argjson max "$MAX" --argjson prs "$prs" '
+            ([$prs[] | (.title + "\n" + (.body // "") + "\n" + .headRefName)
+              | scan("(?:#|issue-)([0-9]+)") | .[0] | tonumber]) as $taken
+            | ["type: epic", "agent: claude", "agent: human", "status: in-progress", "ai-pr", "ai-fallito"] as $skip
+            | [ .[]
+                | . as $i | [.labels[].name] as $l
+                | select(
+                    ($i.author.login == "app/github-actions" and ($l | index("status: ready")))
+                    or ($i.author.login == $owner and ($l | index("status: blocked") | not)))
+                | select(any($skip[]; . as $s | $l | index($s)) | not)
+                | select(($taken | index($i.number)) | not)
+                | select($only == "" or ($i.number | tostring) == $only)
+                | {n: .number, p: ([$l[] | select(test("^P[0-3]$"))] | first // "P9")} ]
+            | sort_by(.p, .n) | map(.n) | .[0:$max]' <<< "$issues")
+          echo "Issues to implement: $list"
+          echo "issues=$list" >> "$GITHUB_OUTPUT"
+
+  implement:
+    name: Implement issue #${{ matrix.issue }}
+    needs: list
+    if: needs.list.outputs.issues != '[]' && needs.list.outputs.issues != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        issue: ${{ fromJSON(needs.list.outputs.issues) }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fairhour
+          POSTGRES_PASSWORD: fairhour
+          POSTGRES_DB: fairhour_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fairhour"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://fairhour:fairhour@localhost:5432/fairhour_test
+      GH_REPO: ${{ github.repository }}
+      N: ${{ matrix.issue }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # The checkout keeps no token: GH_PAT is given only to the steps that need it, never to
+      # the step where Gemini runs shell commands.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Claim the issue and write its text
+        id: claim
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          # Another agent may have claimed it since the list was made.
+          state=$(gh issue view "$N" --json state,labels \
+            --jq '[.state] + [.labels[].name] | map(select(. == "CLOSED" or . == "status: in-progress" or . == "agent: claude" or . == "agent: human" or . == "ai-pr" or . == "ai-fallito")) | length')
+          if [ "$state" != "0" ]; then
+            echo "Issue #$N is closed or claimed; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh issue edit "$N" --add-label "status: in-progress" --remove-label "status: ready"
+          printf '.ai/\n.gemini/\ngemini-artifacts/\ngha-creds-*.json\n' >> .git/info/exclude
+          mkdir -p .ai
+          # Body plus the owner's comments only: anyone can comment on a public issue.
+          gh issue view "$N" --json title,body,comments | jq -r --arg owner "$OWNER" \
+            '"# Issue #\(env.N): \(.title)\n\n\(.body)\n\n## Comments by the maintainer\n\n\([.comments[] | select(.author.login == $owner) | .body] | join("\n\n---\n\n"))"' \
+            > .ai/issue.md
+          git switch -c "ai/issue-$N"
+
+      - name: Gemini implements the issue
+        id: gemini
+        if: steps.claim.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 55
+        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_model: ${{ vars.GEMINI_MODEL }}
+          # The action runs the CLI with --yolo (non-interactive, every tool approved), so file
+          # editing and shell commands are available.
+          settings: |-
+            {
+              "model": { "maxSessionTurns": 200 }
+            }
+          prompt: |
+            You are an unattended developer working on the Fairhour repository. Read GEMINI.md
+            first and follow it exactly, then read .ai/issue.md: it is issue #${{ matrix.issue }},
+            which you must implement completely. Dependencies are installed, Node and pnpm are on
+            the PATH, and Postgres is running (DATABASE_URL is set).
+
+            - Change only what the issue needs (its "Files:" line names the files it owns).
+            - Write tests with the code, then run `pnpm format`, `pnpm lint`, `pnpm typecheck` and
+              `pnpm test` and fix every failure. Never skip, weaken or delete a test.
+            - Mark the backlog item `state: done` in .github/backlog/*.yml and add a changeset
+              file by hand when a package's behavior changed, as GEMINI.md explains.
+            - Do not run git commit, git push or any gh command; the workflow commits for you.
+            - Finish by writing .ai/summary.md: a short summary of what you changed and how to
+              test it (Markdown, no title).
+
+      - name: Check the result
+        id: check
+        if: steps.claim.outputs.skip != 'true' && steps.gemini.outcome == 'success'
+        run: |
+          # Workflow files need a token with the workflows permission; never push them.
+          git checkout -- .github/workflows 2>/dev/null || true
+          git clean -fdq -- .github/workflows
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "reason=Gemini made no changes." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          pnpm format > /dev/null
+          set -o pipefail
+          if ! (pnpm lint && pnpm typecheck && pnpm test) 2>&1 | tee .ai/checks.log; then
+            echo "reason=The checks (lint, typecheck, test) fail after Gemini's changes." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Commit, open the pull request and enable auto-merge
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GIT_NAME: ${{ vars.GIT_NAME }}
+          GIT_EMAIL: ${{ vars.GIT_EMAIL }}
+        run: |
+          # Conventional Commit title from the issue's type label and title (the PR title check
+          # requires a known type and a subject starting with a lowercase letter).
+          meta=$(gh issue view "$N" --json title,labels)
+          type=$(jq -r '[.labels[].name] as $l
+            | if ($l | index("type: bug")) or ($l | index("type: security")) then "fix"
+              elif ($l | index("type: docs")) then "docs"
+              elif ($l | index("type: chore")) then "chore"
+              elif ($l | index("type: refactor")) then "refactor"
+              else "feat" end' <<< "$meta")
+          subject=$(jq -r '.title | sub("^[A-Za-z][A-Za-z -]{0,20}: *"; "") | sub("^\\s+"; "")' <<< "$meta")
+          subject="$(printf '%s' "${subject:0:1}" | tr '[:upper:]' '[:lower:]')${subject:1}"
+          title="$type: $subject"
+          title="${title:0:100}"
+
+          git config user.name "$GIT_NAME"
+          git config user.email "$GIT_EMAIL"
+          git add -A
+          git commit -s -q -m "$title" -m "Closes #$N"
+          gh auth setup-git
+          git push --force -u origin "ai/issue-$N"
+
+          {
+            echo "## Summary"
+            echo
+            if [ -s .ai/summary.md ]; then cat .ai/summary.md; else echo "Automated implementation."; fi
+            echo
+            echo "Closes #$N"
+            echo
+            echo "---"
+            echo "🤖 Implemented by Gemini ([run]($RUN_URL)); merges automatically when the required checks pass."
+          } > .ai/body.md
+          gh pr create --head "ai/issue-$N" --title "$title" --body-file .ai/body.md --label ai-pr
+          gh issue edit "$N" --add-label ai-pr
+          # Auto-merge only: the ruleset on main makes it wait for the required checks.
+          gh pr merge "ai/issue-$N" --auto --squash --delete-branch
+
+      - name: Release the claim
+        if: >-
+          always() && steps.claim.outputs.skip != 'true' && steps.claim.outcome == 'success' &&
+          steps.check.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GEMINI_ERROR: ${{ steps.gemini.outputs.error }}
+          REASON: ${{ steps.check.outputs.reason }}
+        run: |
+          gh issue edit "$N" --remove-label "status: in-progress" --add-label "status: ready"
+          # A quota or rate limit error is temporary: try again on the next run.
+          if grep -qiE '429|RESOURCE_EXHAUSTED|quota|rate limit' <<< "$GEMINI_ERROR"; then
+            echo "::warning::Gemini quota or rate limit reached; #$N will be retried."
+            exit 0
+          fi
+          reason=${REASON:-Gemini failed or timed out.}
+          {
+            echo "🤖 The AI could not implement this issue: $reason ([run]($RUN_URL))"
+            if [ -s .ai/checks.log ]; then
+              echo; echo '<details><summary>Last lines of the checks</summary>'; echo; echo '```'
+              tail -n 40 .ai/checks.log; echo '```'; echo '</details>'
+            fi
+            echo; echo "Remove the \`ai-fallito\` label to retry."
+          } > .ai/comment.md
+          gh issue edit "$N" --add-label ai-fallito
+          gh issue comment "$N" --body-file .ai/comment.md

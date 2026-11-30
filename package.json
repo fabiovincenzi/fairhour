@@ -32,7 +32,7 @@
     "db:seed": "pnpm --filter @fairhour/db --if-present db:seed",
     "db:generate": "pnpm --filter @fairhour/db --if-present db:generate",
     "changeset": "changeset",
-    "release:version": "changeset version && pnpm install --lockfile-only",
+    "release:version": "changeset version && pnpm --filter @fairhour/github-scripts versions:sync && pnpm install --lockfile-only",
     "release:publish": "node scripts/github/src/cli/release-publish.ts",
     "prepare": "node --eval \"if (!process.env.CI && fs.existsSync('.git')) { try { child_process.execSync('lefthook install', { stdio: 'inherit' }) } catch {} }\""
   },

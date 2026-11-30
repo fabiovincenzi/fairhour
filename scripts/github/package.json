@@ -11,6 +11,7 @@
     "backlog:status": "node src/cli/backlog-status.ts",
     "agent:pick": "node src/cli/pick-issue.ts",
     "dco:check": "node src/cli/check-dco.ts",
+    "versions:sync": "node src/cli/sync-versions.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "clean": "node --eval \"fs.rmSync('coverage', { recursive: true, force: true })\"",
