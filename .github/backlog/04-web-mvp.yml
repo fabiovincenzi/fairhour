@@ -47,6 +47,7 @@ items:
     priority: P1
     size: L
     status: ready
+    state: done
     body: |
       Create `@fairhour/ui` (AGPL): Tailwind preset from `packages/config`, design tokens as CSS
       variables for light and dark, and the primitives the MVP needs, built on Radix through

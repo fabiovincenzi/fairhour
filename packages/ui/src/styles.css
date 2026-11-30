@@ -1,0 +1,16 @@
+/*
+ * Fairhour design system styles.
+ *
+ * Import Tailwind first, then this file, in the application stylesheet:
+ *
+ *   @import "tailwindcss";
+ *   @import "@fairhour/ui/styles.css";
+ *
+ * The design tokens (palettes, semantic variables for light and dark, radius) come from
+ * `@fairhour/config/tailwind/theme.css`; this file only teaches Tailwind where the components
+ * live. Set `.dark` on <html> (for example with next-themes) to switch theme.
+ */
+
+@import "@fairhour/config/tailwind/theme.css";
+
+@source "./";
