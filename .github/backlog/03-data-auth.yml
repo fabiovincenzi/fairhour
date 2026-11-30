@@ -44,6 +44,7 @@ items:
     priority: P0
     size: M
     status: ready
+    state: done
     body: |
       The contract every Phase 3 item implements. Write `docs/design/data-model.md` and
       `docs/adr/0006-data-model-and-tenancy.md` covering: every table and column with types (ids,
