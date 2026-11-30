@@ -1,0 +1,45 @@
+{
+  "name": "@fairhour/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fairhour web app: Next.js App Router shell with next-intl, theming and PWA support.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fabiovincenzi/fairhour.git",
+    "directory": "apps/web"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "clean": "node --eval \"for (const d of ['.next', 'coverage', 'playwright-report', 'test-results']) fs.rmSync(d, { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "@fairhour/ui": "workspace:*",
+    "next": "^16.4.6",
+    "next-intl": "^4.16.2",
+    "next-themes": "^0.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fairhour/config": "workspace:*",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.0.3",
+    "eslint": "^10.12.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.3"
+  }
+}

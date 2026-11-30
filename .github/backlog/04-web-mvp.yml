@@ -71,6 +71,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [UI-001]
     body: |
       Create `apps/web` (AGPL): Next.js App Router, the app shell (sidebar on desktop, bottom bar
