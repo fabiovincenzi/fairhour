@@ -658,6 +658,25 @@ describe("fixture checks", () => {
     ).toEqual([]);
   });
 
+  it("fixtures.golden runs the summary-row tax check", () => {
+    const golden: GoldenFixture = {
+      name: "no-tax",
+      description: "A taxable group without its tax",
+      pack: "mini",
+      sources: [{ title: "T", citation: "C" }],
+      config: {},
+      input: sampleInputs[0],
+      expected: { componentsExhaustive: false, total: "1016.00", netPayable: "1016.00" },
+    };
+    const { fixturesDir: _ignored, ...rest } = options;
+    const found = runConformanceCheck(
+      miniPack([]),
+      { ...rest, fixtures: [golden] },
+      "fixtures.golden",
+    ).failures;
+    expect(found.join("\n")).toMatch(/vatSummary "std": tax 0 is too far/);
+  });
+
   it("samples.compute needs valid samples that compute", () => {
     expectFailure(testPack, "samples.compute", /at least one input/, { sampleInputs: [] });
     expectFailure(testPack, "samples.compute", /sampleInputs\[0\] is invalid/, {
@@ -677,6 +696,29 @@ describe("fixture checks", () => {
       ],
     };
     expectFailure(throwing, "samples.compute", /RuleExecutionError/);
+  });
+
+  it("samples.compute runs the summary-row tax check", () => {
+    const taxRule = testPack.rules.find((rule) => rule.id === "xx.tax");
+    if (taxRule === undefined) throw new Error("the test pack has no tax rule");
+    const skipping = {
+      ...taxRule,
+      apply: (
+        state: Parameters<typeof taxRule.apply>[0],
+        ctx: Parameters<typeof taxRule.apply>[1],
+      ): ReturnType<typeof taxRule.apply> =>
+        ctx.options.skipWithholding
+          ? { trace: [{ message: message("xx.tax.none") }] }
+          : taxRule.apply(state, ctx),
+    };
+    expectFailure(
+      {
+        ...testPack,
+        rules: testPack.rules.map((rule) => (rule.id === "xx.tax" ? skipping : rule)),
+      },
+      "samples.compute",
+      /vatSummary "vat-20": tax 0 is too far/,
+    );
   });
 });
 

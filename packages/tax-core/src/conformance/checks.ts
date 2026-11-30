@@ -594,8 +594,21 @@ function checkFixturesGolden<C, P, F extends PackFacts, O>(prep: Prepared<C, P, 
   fixtureEntries(prep.options).entries.forEach((entry, index) => {
     const { fixture } = validateFixture(entry, prep.pack.meta.id);
     if (fixture === undefined) return; // reported by fixtures.schema
-    for (const failure of runFixture(prep.pack, fixture))
-      failures.push(`${fixtureLabel(entry, index)}: ${failure}`);
+    const at = fixtureLabel(entry, index);
+    for (const failure of runFixture(prep.pack, fixture)) failures.push(`${at}: ${failure}`);
+    if (fixture.expectedError !== undefined) return;
+    let computation: InvoiceComputation;
+    let policy: RoundingPolicy;
+    try {
+      const config = prep.pack.configSchema.safeParse(fixture.config);
+      if (!config.success) return; // runFixture already reported the unexpected error
+      computation = computeInvoice(prep.pack, fixture.config, parseInvoiceInput(fixture.input));
+      policy = prep.pack.roundingPolicy(config.data);
+    } catch {
+      return; // runFixture already reported the unexpected error
+    }
+    for (const failure of summaryRowTaxFailures(computation, policy))
+      failures.push(`${at}: ${failure}`);
   });
   return { failures };
 }
@@ -625,6 +638,11 @@ function checkSamplesCompute<C, P, F extends PackFacts, O>(prep: Prepared<C, P, 
           const computation = computeInvoice(prep.pack, config, withOptions(input, options));
           for (const failure of reconciliationFailures(computation))
             failures.push(`${at}: ${failure.check} ${failure.detail}`);
+          for (const failure of summaryRowTaxFailures(
+            computation,
+            prep.pack.roundingPolicy(config),
+          ))
+            failures.push(`${at}: ${failure}`);
         } catch (error) {
           if (!(error instanceof UnsupportedInputError))
             failures.push(`${at}: ${errorText(error)}`);
@@ -763,28 +781,50 @@ function withinBound(
   return half ? 2n * distance <= items * denominator : distance < items * denominator;
 }
 
+/** The number of items a per-line tax of the group is rounded on (lines and other allocations). */
+function taxItemsOf(c: InvoiceComputation, policy: RoundingPolicy, groupId: string): bigint {
+  if (policy.taxes.scope !== "per-line") return 1n;
+  const lines = c.lines.filter((line) => line.groupId === groupId).length;
+  const others = c.components.filter(
+    (other) =>
+      other.kind !== "tax" &&
+      other.effect === "adds-to-total" &&
+      other.allocations.some((item) => item.groupId === groupId),
+  ).length;
+  return BigInt(Math.max(1, lines + others));
+}
+
+/**
+ * The summary-row tax check of design section 5: every taxable summary row with a positive base
+ * has `tax(g)` within the bound of `base(g) × rate(g) / 100`. It catches what the allocation
+ * checks cannot see: a tax counted twice for one group, or a taxable group left without its tax.
+ * The bound is multiplied by the number of items of the group for `per-line` taxes.
+ */
+function summaryRowTaxFailures(c: InvoiceComputation, policy: RoundingPolicy): readonly string[] {
+  const failures: string[] = [];
+  for (const entry of c.vatSummary) {
+    if (entry.treatment !== "taxable" || entry.rate === undefined || entry.base.amount <= 0n)
+      continue;
+    const items = taxItemsOf(c, policy, entry.groupId);
+    if (!withinBound(entry.tax, entry.base, entry.rate, items, policy.taxes.mode)) {
+      failures.push(
+        `vatSummary "${entry.groupId}": tax ${entry.tax.amount} is too far from ${entry.base.amount} × ${entry.rate.coefficient}e-${entry.rate.scale}% (a tax counted twice, or a taxable group without its tax?)`,
+      );
+    }
+  }
+  return failures;
+}
+
 /**
  * The rounding bounds of design section 5: each tax allocation and each component with a rate
  * is within the bound of `base × rate / 100`, and so is every taxable summary row with a positive
- * base (`tax(g)` against `base(g) × rate(g) / 100`). The row check catches what the allocation
- * check cannot see: a tax counted twice for one group, or a taxable group left without its tax.
- * For `per-line` taxes the bound is multiplied by the number of items of the group (lines and
- * non-tax allocations), each rounded on its own.
+ * base (see {@link summaryRowTaxFailures}). For `per-line` taxes the bound is multiplied by the
+ * number of items of the group, each rounded on its own.
  */
 function roundingFailures(c: InvoiceComputation, policy: RoundingPolicy): readonly string[] {
   const failures: string[] = [];
   const entries = new Map(c.vatSummary.map((entry) => [entry.groupId, entry] as const));
-  const taxItems = (groupId: string): bigint => {
-    if (policy.taxes.scope !== "per-line") return 1n;
-    const lines = c.lines.filter((line) => line.groupId === groupId).length;
-    const others = c.components.filter(
-      (other) =>
-        other.kind !== "tax" &&
-        other.effect === "adds-to-total" &&
-        other.allocations.some((item) => item.groupId === groupId),
-    ).length;
-    return BigInt(Math.max(1, lines + others));
-  };
+  const taxItems = (groupId: string): bigint => taxItemsOf(c, policy, groupId);
   const modeOf = (kind: string): RoundingMode | undefined => {
     switch (kind) {
       case "tax":
@@ -827,16 +867,7 @@ function roundingFailures(c: InvoiceComputation, policy: RoundingPolicy): readon
       }
     }
   }
-  for (const entry of c.vatSummary) {
-    if (entry.treatment !== "taxable" || entry.rate === undefined || entry.base.amount <= 0n)
-      continue;
-    const items = taxItems(entry.groupId);
-    if (!withinBound(entry.tax, entry.base, entry.rate, items, policy.taxes.mode)) {
-      failures.push(
-        `vatSummary "${entry.groupId}": tax ${entry.tax.amount} is too far from ${entry.base.amount} × ${entry.rate.coefficient}e-${entry.rate.scale}% (a tax counted twice, or a taxable group without its tax?)`,
-      );
-    }
-  }
+  failures.push(...summaryRowTaxFailures(c, policy));
   return failures;
 }
 

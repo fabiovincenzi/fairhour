@@ -73,15 +73,20 @@ function joinReferences(references: readonly string[]): string | undefined {
   return distinct.length === 0 ? undefined : distinct.join("; ");
 }
 
-/** Legal notes of the non-taxable groups (ordinario), in the canonical group order. */
+/**
+ * Legal notes of the non-taxable groups, in the canonical group order. Forfettario always prints
+ * the art. 15 note of its disbursements: they stay outside the fee and the VAT base even though
+ * the regime charges no VAT; the other notes belong to the ordinario groups.
+ */
 function legalNotes(
   used: ReadonlySet<string>,
   euClient: boolean,
   exemptReferences: readonly string[],
   outOfScopeReferences: readonly string[],
+  forfettario: boolean,
 ): LegalNoteDraft[] {
   const notes: LegalNoteDraft[] = [];
-  if (used.has(N2_1)) {
+  if (!forfettario && used.has(N2_1)) {
     notes.push(
       euClient
         ? {
@@ -96,7 +101,7 @@ function legalNotes(
           },
     );
   }
-  if (used.has(N2_2)) {
+  if (!forfettario && used.has(N2_2)) {
     const reference = joinReferences(outOfScopeReferences);
     notes.push({
       id: "it.note.out-of-scope",
@@ -107,7 +112,7 @@ function legalNotes(
       sources: [sources.fatturapaNatura],
     });
   }
-  if (used.has(N4)) {
+  if (!forfettario && used.has(N4)) {
     const reference = joinReferences(exemptReferences);
     notes.push({
       id: "it.note.exempt",
@@ -228,9 +233,7 @@ export const classifyLines: ItRule = {
     return {
       groups: ordered.map((entry) => entry.group),
       lineGroups,
-      legalNotes: forfettario
-        ? []
-        : legalNotes(used, euClient, exemptReferences, outOfScopeReferences),
+      legalNotes: legalNotes(used, euClient, exemptReferences, outOfScopeReferences, forfettario),
       warnings,
       trace,
     };

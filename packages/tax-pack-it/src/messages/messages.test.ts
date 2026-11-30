@@ -70,6 +70,16 @@ describe("message catalogs (docs section 12)", () => {
       expect(italian[key as keyof typeof en]).toBe(text);
   });
 
+  test("Italian copy has no article directly before a number or a date placeholder", () => {
+    const articleBeforeNumber =
+      /\b(?:il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|al|allo|alla|ai|agli|alle|dal|dallo|dalla|dai|dagli|dalle|nel|nello|nella|nei|negli|nelle)\s+(?:\d|\{)/;
+    const elidedBeforeNumber = /\bl'\d/;
+    for (const [key, text] of Object.entries(italian)) {
+      expect(text, key).not.toMatch(articleBeforeNumber);
+      expect(text, key).not.toMatch(elidedBeforeNumber);
+    }
+  });
+
   test("legal notes stay within Latin-1 (FatturaPA text fields)", () => {
     for (const [key, text] of Object.entries(italian)) {
       // eslint-disable-next-line no-control-regex -- the Latin-1 range is the point

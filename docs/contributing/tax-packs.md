@@ -156,24 +156,28 @@ repository root, with your country code in three spellings:
 cc=de Cc=De CC=DE
 cp -R packages/tax-pack-template "packages/tax-pack-$cc"
 cd "packages/tax-pack-$cc"
-rm -rf node_modules dist coverage src/__snapshots__
+rm -rf node_modules dist coverage src/__snapshots__ CHANGELOG.md
 perl -pi -e "s/tax-pack-template/tax-pack-$cc/g" package.json
 grep -rlE 'xx|Xx|XX' src test fixtures | xargs perl -pi -e "s/xx/$cc/g; s/Xx/$Cc/g; s/XX/$CC/g"
 cd ../.. && pnpm install
-pnpm --filter "@fairhour/tax-pack-$cc" test
+pnpm --filter "@fairhour/tax-pack-$cc" exec vitest run -u
 ```
 
 This renames the package to `@fairhour/tax-pack-<cc>` and every identifier, message key, rule id
 and parameter id from `xx` to your code (`xxPack` becomes `dePack`, `"xx.vat"` becomes `"de.vat"`,
-`XX_PARAMETERS` becomes `DE_PARAMETERS`). `pnpm install` links the new workspace package and adds
-it to `pnpm-lock.yaml`; commit both. The first test run writes a new parameter snapshot
-(`src/__snapshots__/conformance.test.ts.snap`); commit it too, because CI never writes snapshots.
+`XX_PARAMETERS` becomes `DE_PARAMETERS`). The copy command removes the template's `CHANGELOG.md`
+(the first release writes a new one). `pnpm install` links the new workspace package and adds it to
+`pnpm-lock.yaml`; commit both. The first test run uses `-u`, so it creates the new parameter
+snapshot (`src/__snapshots__/conformance.test.ts.snap`) even in CI; commit it too, because CI never
+writes snapshots.
 
 Every test passes except `src/template.test.ts`, which fails until no `TEMPLATE:` marker and no
-mention of Exampleland is left, and prints the files that still have one. That is your to-do list:
+mention of Exampleland is left in the sources, the tests, `fixtures/`, `README.md` or `CLAUDE.md`,
+and prints the files that still have one. That is your to-do list:
 
 ```bash
-grep -rn "TEMPLATE:" "packages/tax-pack-$cc/src" "packages/tax-pack-$cc/test"
+grep -rn "TEMPLATE:" "packages/tax-pack-$cc/src" "packages/tax-pack-$cc/test" \
+  "packages/tax-pack-$cc/fixtures"
 ```
 
 Work through the markers in the order of the next sections. Then:

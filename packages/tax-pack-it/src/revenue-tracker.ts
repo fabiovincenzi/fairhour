@@ -157,12 +157,24 @@ function threshold(
  */
 export function evaluateRevenue(config: ItConfig, input: RevenueTrackerInput): RevenueStatus {
   const { year, currency } = input;
-  if (currency !== "EUR" || input.receipts.some((receipt) => receipt.amount.currency !== "EUR")) {
+  if (currency !== "EUR") {
     throw new UnsupportedInputError([
       {
         path: ["currency"],
         code: "it.currency-not-eur",
         message: message("it.issue.currency-not-eur", { currency: p.text(currency) }),
+      },
+    ]);
+  }
+  for (const [index, receipt] of input.receipts.entries()) {
+    if (receipt.amount.currency === "EUR") continue;
+    throw new UnsupportedInputError([
+      {
+        path: ["receipts", index, "amount"],
+        code: "it.currency-not-eur",
+        message: message("it.issue.receipt-currency-not-eur", {
+          currency: p.text(receipt.amount.currency),
+        }),
       },
     ]);
   }
@@ -225,32 +237,46 @@ export function evaluateRevenue(config: ItConfig, input: RevenueTrackerInput): R
     warnings.push({ code, severity, ruleId: REVENUE_TRACKER_ID, message: message(key) });
   };
 
-  // Ceiling, pro-rated in the first year of activity.
+  // Ceiling, pro-rated in the first year of activity (not when it starts on 1 January).
   const fullCeiling = ceilingVersion.params.forfettario.ceiling;
   let ceiling = fullCeiling;
   const start = input.activityStartDate;
   if (start !== undefined && yearOf(start) === year) {
-    const days = daysBetweenInclusive(start, yearEnd);
-    const scaled = money(
-      divideAndRound(fullCeiling.amount * BigInt(days), DAYS_IN_YEAR, "halfUp"),
-      currency,
-    );
-    ceiling = greaterThan(scaled, fullCeiling) ? fullCeiling : scaled;
-    const daysParam = p.decimal(decimalFromInteger(BigInt(days)));
-    step(
-      message("it.trace.revenue.prorated", { start: p.date(start), days: daysParam }),
-      [sources.circolare32E2023FirstYear],
-      {
-        formula: message("it.formula.prorata", {
-          ceiling: p.money(fullCeiling),
-          days: daysParam,
-          limit: p.money(ceiling),
+    if (compareIsoDate(start, yearStart) === 0) {
+      step(
+        message("it.trace.revenue.full-year", {
+          start: p.date(start),
+          limit: p.money(fullCeiling),
         }),
-        amount: ceiling,
-      },
-    );
-    if (isLeapYear(year))
-      warn("it.forfettario.prorating-leap-year", "info", "it.warning.revenue.leap-year");
+        [sources.l190Ceiling, sources.circolare32E2023],
+        { amount: fullCeiling },
+      );
+    } else {
+      const days = daysBetweenInclusive(start, yearEnd);
+      const scaled = money(
+        divideAndRound(fullCeiling.amount * BigInt(days), DAYS_IN_YEAR, "halfUp"),
+        currency,
+      );
+      // A start after 1 January never yields more than 365 days, so the cap at the full ceiling
+      // belongs to the 1 January branch above (which uses its own message).
+      ceiling = scaled;
+      const daysParam = p.decimal(decimalFromInteger(BigInt(days)));
+      step(
+        message("it.trace.revenue.prorated", { start: p.date(start), days: daysParam }),
+        [sources.circolare32E2023FirstYear],
+        {
+          formula: message("it.formula.prorata", {
+            ceiling: p.money(fullCeiling),
+            days: daysParam,
+            limit: p.money(ceiling),
+          }),
+          amount: ceiling,
+        },
+      );
+      if (isLeapYear(year)) {
+        warn("it.forfettario.prorating-leap-year", "info", "it.warning.revenue.leap-year");
+      }
+    }
   }
 
   const ceilingSources = [sources.l190Ceiling, sources.circolare32E2023];

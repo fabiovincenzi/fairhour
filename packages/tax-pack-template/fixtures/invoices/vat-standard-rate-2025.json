@@ -1,6 +1,6 @@
 {
   "name": "vat-standard-rate-2025",
-  "description": "VAT-registered, invoice dated 2025-06-16 (parameters xx-2024-01-01, standard rate 20%). Design 12.5 h × €80.00 = €1,000.00 at the standard rate; courier disbursement 1 × €16.00 = €16.00, outside the taxable amount. VAT 20% × €1,000.00 = €200.00. Total €1,016.00 + €200.00 = €1,216.00. The client is not a withholding agent: net payable €1,216.00.",
+  "description": "TEMPLATE: replace this fixture with one for your country. VAT-registered, invoice dated 2025-06-16 (parameters xx-2024-01-01, standard rate 20%). Design 12.5 h × €80.00 = €1,000.00 at the standard rate; courier disbursement 1 × €16.00 = €16.00, outside the taxable amount. VAT 20% × €1,000.00 = €200.00. Total €1,016.00 + €200.00 = €1,216.00. The client is not a withholding agent: net payable €1,216.00.",
   "pack": "xx",
   "sources": [
     {

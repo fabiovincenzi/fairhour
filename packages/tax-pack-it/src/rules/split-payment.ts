@@ -12,10 +12,10 @@ import { VAT_ID } from "./vat";
 
 export const SPLIT_PAYMENT_ID = "it.split-payment";
 
-/** Structural applicability: ordinario, not skipped, and forced or an Italian PA client. */
+/** Structural applicability: ordinario (or a forfettario "apply" the rule explains), not skipped. */
 export function splitPaymentApplies(ctx: ItContext): boolean {
-  if (ctx.config.regime !== "ordinario") return false;
   const option = ctx.options.splitPayment;
+  if (ctx.config.regime !== "ordinario") return option === "apply";
   if (option === "skip") return false;
   if (option === "apply") return true;
   const { client } = ctx.input;
@@ -38,6 +38,18 @@ export const splitPayment: ItRule = {
   ],
   appliesTo: splitPaymentApplies,
   apply: (state, ctx): ItOutput => {
+    if (ctx.config.regime !== "ordinario") {
+      return {
+        warnings: [
+          {
+            code: "it.split-payment.not-applicable",
+            severity: "info",
+            message: message("it.warning.split-payment.not-applicable"),
+          },
+        ],
+        trace: [{ message: message("it.trace.split-payment.not-applicable") }],
+      };
+    }
     if (state.facts.withholdingApplied) {
       return {
         trace: [

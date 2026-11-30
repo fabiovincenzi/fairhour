@@ -52,7 +52,7 @@ describe("it.common.classify-lines: the group of a line (docs table 7.1)", () =>
       treatment: { kind: "excluded" },
       client: IT_PRIVATE,
       group: "n1",
-      notes: ["it.note.forfettario", "it.note.stamp-duty"],
+      notes: ["it.note.art15", "it.note.forfettario", "it.note.stamp-duty"],
       warnings: [],
     },
     {
@@ -282,7 +282,7 @@ describe("it.common.classify-lines: groups, references and notes", () => {
     );
   });
 
-  test("forfettario never prints the ordinario notes", () => {
+  test("forfettario prints its own notes and the art. 15 note, not the other ordinario notes", () => {
     const c = compute(FORFETTARIO, {
       client: US_BUSINESS,
       lines: [
@@ -290,7 +290,7 @@ describe("it.common.classify-lines: groups, references and notes", () => {
         line("b", "5", { kind: "reimbursement" }),
       ],
     });
-    expect(noteIds(c)).toEqual(["it.note.forfettario", "it.note.stamp-duty"]);
+    expect(noteIds(c)).toEqual(["it.note.art15", "it.note.forfettario", "it.note.stamp-duty"]);
   });
 
   test("one trace step per group with its total and reason", () => {
@@ -303,7 +303,7 @@ describe("it.common.classify-lines: groups, references and notes", () => {
       "N1 – Excluded under art. 15: €16.00 (paid in the client's name and on the client's behalf, outside the VAT base)",
     ]);
     expect(ruleTrace(c, RULE, "it")).toEqual([
-      "IVA 22%: 1000,00 € (soggetta a IVA al 22%)",
+      "IVA 22%: 1000,00 € (soggetta a IVA con aliquota 22%)",
       "N1 – Esclusa ex art. 15: 16,00 € (spese anticipate in nome e per conto del cliente, fuori dalla base imponibile IVA)",
     ]);
     expect(summaryRows(c)).toEqual(["vat-22 1000.00/220.00", "n1 16.00/0.00"]);

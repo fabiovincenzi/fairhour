@@ -1,6 +1,6 @@
 {
   "name": "error-unknown-vat-rate",
-  "description": "A line with the explicit rate 20% dated 2026-03-16: 20% was the standard rate until 2025-12-31, and from 2026-01-01 the rates are 21% and 10%, so the pack refuses the invoice instead of computing a rate that no longer exists.",
+  "description": "TEMPLATE: replace this fixture with one for your country. A line with the explicit rate 20% dated 2026-03-16: 20% was the standard rate until 2025-12-31, and from 2026-01-01 the rates are 21% and 10%, so the pack refuses the invoice instead of computing a rate that no longer exists.",
   "pack": "xx",
   "sources": [
     {

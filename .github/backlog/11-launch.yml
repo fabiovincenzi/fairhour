@@ -50,6 +50,7 @@ items:
     priority: P1
     size: S
     status: ready
+    state: done
     body: |
       Public roadmap and `docs/maintainers/launch.md` with Show HN, Product Hunt and
       awesome-selfhosted submission notes.

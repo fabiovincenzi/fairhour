@@ -145,7 +145,7 @@ default: a wrong guess would silently change every invoice.
 | `withholding.rate`                     | the parameter, 20 %        | Commercial agents: `"23"`.                                                                                                          |
 | `withholding.baseShare`                | `"100"`                    | Share of the fees subject to withholding (agents: `"50"` or `"20"`).                                                                |
 | `withholding.tipoRitenuta`             | `"RT01"`                   | FatturaPA: `RT01` natural persons, `RT02` legal persons.                                                                            |
-| `withholding.causalePagamento`         | `"A"`                      | FatturaPA `CausalePagamento` (`A`: habitual professional services).                                                                 |
+| `withholding.causalePagamento`         | `"A"`                      | FatturaPA `CausalePagamento` (`A`: habitual professional services; commercial agents: `R` or `Q`).                                  |
 | `splitPayment` (ordinario)             | `"auto"`                   | `"auto"` applies the split payment to Italian public administrations when its conditions hold; `"never"` turns it off.              |
 
 Examples:
@@ -187,11 +187,11 @@ const otherFund: ItConfigInput = {
   socialSecurity: { kind: "cassa", preset: "custom", rate: "2", tipoCassa: "TC09", name: "ENPAM" },
 };
 
-// A commercial agent: 23 % on 50 % of the commissions (art. 25-bis DPR 600/1973).
+// A commercial agent: 23 % on 50 % of the commissions (art. 25-bis DPR 600/1973), CausalePagamento R.
 const commercialAgent: ItConfigInput = {
   regime: "ordinario",
   socialSecurity: { kind: "none" },
-  withholding: { rate: "23", baseShare: "50" },
+  withholding: { rate: "23", baseShare: "50", causalePagamento: "R" },
 };
 
 // An activity whose fees are not subject to withholding.
