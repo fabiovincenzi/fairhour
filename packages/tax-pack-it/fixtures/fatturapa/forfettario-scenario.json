@@ -1,0 +1,65 @@
+{
+  "name": "forfettario-inps-bollo",
+  "description": "Forfettario professional (RF19) in the INPS Gestione Separata charging the 4 % rivalsa to an Italian business client: N2.2 lines, DatiCassaPrevidenziale TC22, DatiBollo and the forfettario Causale.",
+  "config": {
+    "regime": "forfettario",
+    "socialSecurity": {
+      "kind": "inps-gestione-separata",
+      "rivalsa": true
+    },
+    "stampDuty": {
+      "charge": "client"
+    }
+  },
+  "input": {
+    "issueDate": "2026-03-15",
+    "currency": "EUR",
+    "client": {
+      "country": "IT",
+      "kind": "business",
+      "isWithholdingAgent": true,
+      "vatId": "09876543210"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "kind": "service",
+        "description": "Consulting, 20 hours",
+        "quantity": "20",
+        "unit": "hour",
+        "unitPrice": "50"
+      }
+    ]
+  },
+  "supplier": {
+    "vatId": "01234567890",
+    "taxCode": "RSSMRA80A01H501U",
+    "name": "Mario",
+    "surname": "Rossi",
+    "address": {
+      "street": "Via Roma 1",
+      "postalCode": "00100",
+      "city": "Roma",
+      "province": "RM",
+      "country": "IT"
+    },
+    "regimeFiscale": "RF19"
+  },
+  "customer": {
+    "vatId": "09876543210",
+    "taxCode": "09876543210",
+    "name": "Acme S.r.l.",
+    "address": {
+      "street": "Via Milano 2",
+      "postalCode": "20100",
+      "city": "Milano",
+      "province": "MI",
+      "country": "IT"
+    }
+  },
+  "number": "1/2026",
+  "transmission": {
+    "progressive": "00001",
+    "recipientCode": "0000000"
+  }
+}

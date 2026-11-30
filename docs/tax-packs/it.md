@@ -758,6 +758,59 @@ specification in phase 10.
 | Split payment      | `EsigibilitaIVA`                   | `S` [TBV]                                                                                                                                                                                                                                                                                                                                                                                 |
 | Credit note        | `TipoDocumento`                    | `TD04` [TBV]                                                                                                                                                                                                                                                                                                                                                                              |
 
+### 13.1 XML generator (`@fairhour/tax-pack-it/fatturapa`)
+
+`generateFatturaPaXml(input)` is a pure function (no clock, I/O or randomness) that maps an
+`InvoiceComputation` plus the supplier, customer and transmission data to a deterministic
+FatturaPA 1.2.x FPR12 string. The computation already validated the invoice, so the generator
+makes no tax decision: it reads the `exportCodes` of the components and summary rows.
+
+```ts
+import { generateFatturaPaXml } from "@fairhour/tax-pack-it/fatturapa";
+
+const xml = generateFatturaPaXml({
+  computation, // from computeInvoice(itPack, config, input)
+  supplier: {
+    vatId: "01234567890",
+    taxCode: "RSSMRA80A01H501U",
+    name: "Mario",
+    surname: "Rossi",
+    address: {
+      street: "Via Roma 1",
+      postalCode: "00100",
+      city: "Roma",
+      province: "RM",
+      country: "IT",
+    },
+    regimeFiscale: "RF19",
+  },
+  customer: { vatId: "09876543210", name: "Acme S.r.l.", address: { /* … */ country: "IT" } },
+  number: "1/2026",
+  transmission: { progressive: "00001", recipientCode: "0000000" },
+});
+```
+
+- `TipoDocumento` is `TD01` (invoice) or `TD04` (credit note); `Divisa` is `EUR`.
+- `DettaglioLinee` follows the computation's lines, with `AliquotaIVA` or `Natura` from the line's
+  group. `Natura` is `N2.2` for forfettario (and ordinario out-of-scope lines), `N2.1`, `N4` or
+  `N1` for the other non-taxable groups. A surcharge such as the lawyers' general expenses becomes
+  its own line, one per tax group.
+- `DatiRitenuta` comes from the withholding component (`TipoRitenuta` and `CausalePagamento` from
+  its export codes). `DatiBollo` comes from the stamp-duty component, including when the duty is
+  absorbed. Each contribution (INPS rivalsa or a cassa) becomes one `DatiCassaPrevidenziale` per
+  tax group it is allocated to, with `ImponibileCassa` from the allocation's base and `Ritenuta`
+  from its export codes.
+- `DatiRiepilogo` has one row per computation summary group. Its `ImponibileImporto` excludes the
+  stamp duty (which is declared in `DatiBollo`), so the row reconciles with the lines and the
+  `DatiCassaPrevidenziale` amounts. `EsigibilitaIVA` is `S` on the taxable rows when the
+  split-payment component is present.
+- `Causale` is the computation's legal notes, formatted in Italian and split into chunks of at
+  most 200 characters (the caller can override them). `RegimeFiscale` is supplied by the caller,
+  because the computation does not store the regime.
+- XSD validation against the official schema is FPA-003; until then `RF01`, `TD04` and
+  `EsigibilitaIVA = S` remain marked [TBV] in the table above. Payment terms are not emitted
+  without the caller's `ModalitaPagamento`.
+
 ---
 
 ## 14. Open legal points

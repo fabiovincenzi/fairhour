@@ -1,0 +1,62 @@
+{
+  "name": "ordinario-inps-ritenuta",
+  "description": "Ordinario professional (RF01) in the INPS Gestione Separata, 22 % VAT and the 20 % ritenuta d'acconto of an Italian business client: DatiRitenuta RT01/A, DatiCassaPrevidenziale TC22 with Ritenuta SI and the 22.00 DatiRiepilogo row.",
+  "config": {
+    "regime": "ordinario",
+    "socialSecurity": {
+      "kind": "inps-gestione-separata",
+      "rivalsa": true
+    }
+  },
+  "input": {
+    "issueDate": "2026-03-15",
+    "currency": "EUR",
+    "client": {
+      "country": "IT",
+      "kind": "business",
+      "isWithholdingAgent": true,
+      "vatId": "11122233344"
+    },
+    "lines": [
+      {
+        "id": "l1",
+        "kind": "service",
+        "description": "Consulting, 20 hours",
+        "quantity": "20",
+        "unit": "hour",
+        "unitPrice": "50"
+      }
+    ]
+  },
+  "supplier": {
+    "vatId": "12345678901",
+    "taxCode": "12345678901",
+    "name": "Studio Bianchi",
+    "address": {
+      "street": "Via Torino 3",
+      "postalCode": "10121",
+      "city": "Torino",
+      "province": "TO",
+      "country": "IT"
+    },
+    "regimeFiscale": "RF01"
+  },
+  "customer": {
+    "vatId": "11122233344",
+    "taxCode": "11122233344",
+    "name": "Beta S.p.A.",
+    "address": {
+      "street": "Corso Italia 4",
+      "postalCode": "40121",
+      "city": "Bologna",
+      "province": "BO",
+      "country": "IT"
+    }
+  },
+  "number": "2/2026",
+  "transmission": {
+    "progressive": "00002",
+    "recipientCode": "M5UXCR1",
+    "pec": "beta@pec.it"
+  }
+}

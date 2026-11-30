@@ -20,6 +20,7 @@ items:
     priority: P2
     size: L
     status: blocked
+    state: done
     depends_on: [TAX-005, REV-005]
     body: |
       Map an `InvoiceComputation` plus supplier/customer data to FatturaPA 1.2.x: DatiRitenuta,
