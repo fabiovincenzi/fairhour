@@ -234,6 +234,7 @@ items:
     priority: P2
     size: S
     status: ready
+    state: done
     body: |
       In MIT packages, `import process from "node:process"`, `import { randomUUID } from "node:crypto"`,
       `import { performance } from "node:perf_hooks"`, `globalThis.Date.now()`, `new globalThis.Date()`,
