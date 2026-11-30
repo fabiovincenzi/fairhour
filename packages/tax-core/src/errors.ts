@@ -26,12 +26,18 @@ export abstract class TaxEngineError extends Error {
   abstract readonly code: TaxEngineErrorCode;
 }
 
+/** Longest path segment kept in an error's message; `issues` keep the full path. */
+const MAX_PATH_SEGMENT = 64;
+
+function describePath(path: readonly (string | number)[]): string {
+  if (path.length === 0) return "(root)";
+  return path.map((segment) => excerpt(String(segment), MAX_PATH_SEGMENT)).join(".");
+}
+
 function describeIssues(
   issues: readonly { readonly path: readonly (string | number)[]; readonly code: string }[],
 ): string {
-  const shown = issues
-    .slice(0, 5)
-    .map((issue) => `${issue.code} at ${issue.path.length > 0 ? issue.path.join(".") : "(root)"}`);
+  const shown = issues.slice(0, 5).map((issue) => `${issue.code} at ${describePath(issue.path)}`);
   const more = issues.length > 5 ? `, and ${issues.length - 5} more` : "";
   return `${shown.join("; ")}${more}`;
 }

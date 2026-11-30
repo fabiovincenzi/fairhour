@@ -152,4 +152,14 @@ describe("errors", () => {
     }));
     expect(new InvalidInputError(many).message).toMatch(/c4 at 4, and 2 more$/);
   });
+
+  it("truncates long path segments in the message but keeps the full path in issues", () => {
+    const segment = "x".repeat(100);
+    const error = new InvalidInputError([
+      { path: ["lines", 0, segment], code: "bad", message: "m" },
+    ]);
+    expect(error.message).toContain(`bad at lines.0.${"x".repeat(64)}…`);
+    expect(error.message).not.toContain(segment);
+    expect(error.issues[0]?.path).toEqual(["lines", 0, segment]);
+  });
 });
