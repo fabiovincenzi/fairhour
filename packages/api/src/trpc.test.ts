@@ -5,10 +5,9 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { Context } from "./context";
 import { createLogger } from "./logger";
+import { appRouter, createCaller } from "./routers";
 import {
-  appRouter,
   authedProcedure,
-  createCaller,
   createCallerFactory,
   publicProcedure,
   router,

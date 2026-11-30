@@ -210,6 +210,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [DATA-017]
     body: |
       A registry of the installed packs (`it`, `generic`; never `template`) with id, country,

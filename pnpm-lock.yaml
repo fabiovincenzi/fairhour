@@ -90,6 +90,12 @@ importers:
       '@fairhour/tax-core':
         specifier: workspace:*
         version: link:../tax-core
+      '@fairhour/tax-pack-generic':
+        specifier: workspace:*
+        version: link:../tax-pack-generic
+      '@fairhour/tax-pack-it':
+        specifier: workspace:*
+        version: link:../tax-pack-it
       '@trpc/server':
         specifier: ^11.32.2
         version: 11.35.0(typescript@6.0.3)
@@ -103,6 +109,9 @@ importers:
       '@fairhour/config':
         specifier: workspace:*
         version: link:../config
+      '@fairhour/tax-pack-template':
+        specifier: workspace:*
+        version: link:../tax-pack-template
       '@types/node':
         specifier: ^22.20.5
         version: 22.20.5
