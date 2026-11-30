@@ -252,9 +252,9 @@ jobs:
           REASON: ${{ steps.check.outputs.reason }}
         run: |
           gh issue edit "$N" --remove-label "status: in-progress" --add-label "status: ready"
-          # A quota or rate limit error is temporary: try again on the next run.
-          if grep -qiE '429|RESOURCE_EXHAUSTED|quota|rate limit' <<< "$GEMINI_ERROR"; then
-            echo "::warning::Gemini quota or rate limit reached; #$N will be retried."
+          # Quota, rate limit or overload (503) errors are temporary: try again on the next run.
+          if grep -qiE '429|503|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|quota|rate limit' <<< "$GEMINI_ERROR"; then
+            echo "::warning::Gemini quota, rate limit or overload; #$N will be retried."
             exit 0
           fi
           reason=${REASON:-Gemini failed or timed out.}
