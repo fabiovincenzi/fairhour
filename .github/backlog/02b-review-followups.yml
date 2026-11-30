@@ -137,6 +137,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [REV-005]
     body: |
       The VAT and withholding properties reuse amounts from the computation and money's
