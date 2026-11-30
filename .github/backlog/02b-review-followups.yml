@@ -137,6 +137,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [REV-005]
     body: |
       The VAT and withholding properties reuse amounts from the computation and money's
@@ -195,6 +196,7 @@ items:
     priority: P2
     size: S
     status: ready
+    state: done
     body: |
       Commit 7b418d6 has not been reviewed yet. Run the `reviewer` on `packages/core/src/invoice`
       against `docs/design/tax-engine.md` §7 and §7.1: DST-safe selection, rounding scopes,
@@ -234,6 +236,7 @@ items:
     priority: P2
     size: S
     status: ready
+    state: done
     body: |
       In MIT packages, `import process from "node:process"`, `import { randomUUID } from "node:crypto"`,
       `import { performance } from "node:perf_hooks"`, `globalThis.Date.now()`, `new globalThis.Date()`,

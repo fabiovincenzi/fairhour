@@ -163,10 +163,12 @@ function specificText({ grouping, project, first }: LineGroup): string {
     case "single":
     case "project":
       return project.name;
-    case "task":
-      return first.entry.taskName === undefined
+    case "task": {
+      const taskName = first.entry.taskName?.trim();
+      return taskName === undefined || taskName === ""
         ? project.name
-        : `${project.name} - ${first.entry.taskName}`;
+        : `${project.name} - ${taskName}`;
+    }
     case "entry":
       return first.entry.description;
     case "day":

@@ -146,6 +146,7 @@ const MONEY_RESTRICTED_PROPERTIES = [
   // The same globals reached through `globalThis`.
   { object: "globalThis", property: "parseFloat", message: MONEY_MESSAGE },
   { object: "globalThis", property: "parseInt", message: MONEY_MESSAGE },
+  { object: "globalThis", property: "Number", message: MONEY_MESSAGE },
   // Any receiver: `price.toFixed(2)` rounds a binary float, not a decimal amount.
   { property: "toFixed", message: MONEY_MESSAGE },
   ...["round", "floor", "ceil", "trunc"].map((property) => ({
@@ -197,11 +198,23 @@ const PURITY_RESTRICTED_GLOBALS = ["performance", "crypto", "process"].map((name
   message: PURITY_MESSAGE,
 }));
 
+/**
+ * Node modules that hand out the clock, randomness or the environment. Both the plain name and
+ * the `node:` prefix are forbidden: `import process from "node:process"` is as impure as the
+ * global, and `import { randomUUID } from "node:crypto"` bypasses the global restriction.
+ */
+const PURITY_RESTRICTED_IMPORTS = ["process", "crypto", "perf_hooks"].flatMap((name) => [
+  { name, message: PURITY_MESSAGE },
+  { name: `node:${name}`, message: PURITY_MESSAGE },
+]);
+
 const PURITY_RESTRICTED_PROPERTIES = [
   { object: "Date", property: "now", message: PURITY_MESSAGE },
   { object: "Math", property: "random", message: PURITY_MESSAGE },
-  // The same globals reached through `globalThis`.
-  ...["process", "performance", "crypto"].map((property) => ({
+  // The same globals reached through `globalThis`. `Date`, `Math` and `Number` are forbidden
+  // wholesale there so that `globalThis.Date.now()`, `new globalThis.Date()` and
+  // `globalThis.Math.random()` cannot slip through; use the direct global instead.
+  ...["process", "performance", "crypto", "Date", "Math"].map((property) => ({
     object: "globalThis",
     property,
     message: PURITY_MESSAGE,
@@ -246,6 +259,28 @@ const PURITY_RESTRICTED_SYNTAX = [
  */
 function purityConfigs(moneySafety) {
   return [
+    {
+      // `no-restricted-imports` is another rule whose options replace each other, so the
+      // `@fairhour/*` license boundary is repeated here next to the impure Node modules; without
+      // it this entry would silently drop the ADR-0002 check for `src` files.
+      name: "fairhour/purity-imports",
+      files: [SRC_GLOB],
+      ignores: PURITY_EXEMPT_FILES,
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: PURITY_RESTRICTED_IMPORTS,
+            patterns: [
+              {
+                regex: forbiddenFairhourImport(MIT_ALLOWED_PACKAGES),
+                message: MIT_LIBRARY_MESSAGE,
+              },
+            ],
+          },
+        ],
+      },
+    },
     {
       name: "fairhour/purity",
       files: [SRC_GLOB],

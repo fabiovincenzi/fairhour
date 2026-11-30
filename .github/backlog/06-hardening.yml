@@ -85,6 +85,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-017, DATA-012]
     body: |
       pino structured logs with redaction, OpenTelemetry hooks, Sentry-compatible error

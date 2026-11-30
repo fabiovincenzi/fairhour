@@ -23,6 +23,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./fatturapa": {
+      "types": "./src/fatturapa/index.ts",
+      "default": "./src/fatturapa/index.ts"
     }
   },
   "publishConfig": {
@@ -31,6 +35,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./fatturapa": {
+        "types": "./dist/fatturapa/index.d.ts",
+        "default": "./dist/fatturapa/index.js"
       }
     }
   },

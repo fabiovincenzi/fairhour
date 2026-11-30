@@ -13,7 +13,7 @@ const SOURCE_ID_PATTERN = /^[A-Za-z0-9._-]{1,48}$/;
 
 /** @throws DraftError `invalid-id` */
 export function assertSourceId(id: string): void {
-  if (!SOURCE_ID_PATTERN.test(id)) throw new DraftError("invalid-id");
+  if (!SOURCE_ID_PATTERN.test(id)) throw new DraftError("invalid-id", id);
 }
 
 /** Code-unit order: the same in every runtime and locale, unlike `localeCompare`. */

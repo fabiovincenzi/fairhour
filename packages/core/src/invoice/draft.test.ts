@@ -575,6 +575,18 @@ describe("grouping", () => {
       ["t:t9", "Alpha"],
     ]);
   });
+
+  it("treats a blank task name as no name", () => {
+    for (const taskName of ["", "   "]) {
+      const unnamed = [
+        entry("u1", "2026-03-02T08:00:00Z", "2026-03-02T09:00:00Z", { taskId: "t9", taskName }),
+      ];
+      const result = draft(unnamed, [alpha], { grouping: "task" });
+      expect(result.input.lines.map((line) => [line.id, line.description])).toEqual([
+        ["t:t9", "Alpha"],
+      ]);
+    }
+  });
 });
 
 describe("day rate", () => {
@@ -880,9 +892,9 @@ describe("extra lines", () => {
     expect(
       draftError(() => draft([], [alpha], { extraLines: [line("a"), line("a")] })).reason,
     ).toBe("duplicate-id");
-    expect(draftError(() => draft([], [alpha], { extraLines: [line("a:b")] })).reason).toBe(
-      "invalid-id",
-    );
+    const badExtra = draftError(() => draft([], [alpha], { extraLines: [line("a:b")] }));
+    expect(badExtra.reason).toBe("invalid-id");
+    expect(badExtra.subject).toBe("a:b");
     // an extra line can never take the id of a time line
     expect(
       draft(entries, [alpha], { extraLines: [line("all"), line("p")] }).input.lines,
@@ -1072,11 +1084,15 @@ describe("what the builder refuses", () => {
   });
 
   it.each(["", "a:b", "a b", "x".repeat(49), "é", "a/b"])("refuses the id %j", (id) => {
-    expect(draftError(() => draft([entry(id, e1.start, e1.end)])).reason).toBe("invalid-id");
-    expect(draftError(() => draft([], [hourlyProject(id)])).reason).toBe("invalid-id");
-    expect(draftError(() => draft([entry("e1", e1.start, e1.end, { taskId: id })])).reason).toBe(
-      "invalid-id",
-    );
+    const badEntry = draftError(() => draft([entry(id, e1.start, e1.end)]));
+    expect(badEntry.reason).toBe("invalid-id");
+    expect(badEntry.subject).toBe(id);
+    const badProject = draftError(() => draft([], [hourlyProject(id)]));
+    expect(badProject.reason).toBe("invalid-id");
+    expect(badProject.subject).toBe(id);
+    const badTask = draftError(() => draft([entry("e1", e1.start, e1.end, { taskId: id })]));
+    expect(badTask.reason).toBe("invalid-id");
+    expect(badTask.subject).toBe(id);
   });
 
   it("accepts the longest id, and every character an id may have", () => {

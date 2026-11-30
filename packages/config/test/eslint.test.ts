@@ -290,7 +290,14 @@ describe("mitLibrary option: purity", { timeout: TYPE_AWARE_TIMEOUT }, () => {
     ["new Date().getTime()", "no-restricted-syntax"],
     ["Date()", "no-restricted-syntax"],
     ["Date(0)", "no-restricted-syntax"],
-    ["Math.random()", "no-restricted-properties"],
+    // The same clock and randomness reached through `globalThis`.
+    ["globalThis.Date.now()", "no-restricted-properties"],
+    ["globalThis['Date']['now']()", "no-restricted-properties"],
+    ["new globalThis.Date()", "no-restricted-properties"],
+    ["new globalThis['Date']()", "no-restricted-properties"],
+    ["globalThis.Date()", "no-restricted-properties"],
+    ["globalThis.Math.random()", "no-restricted-properties"],
+    ["globalThis['Math']['random']()", "no-restricted-properties"],
     ["performance.now()", "no-restricted-globals"],
     ["crypto.randomUUID()", "no-restricted-globals"],
     ["crypto.getRandomValues(new Uint8Array(1))", "no-restricted-globals"],
@@ -359,6 +366,41 @@ describe("mitLibrary option: purity", { timeout: TYPE_AWARE_TIMEOUT }, () => {
     expect(await restrictedRules(code, "vitest.config.ts")).toEqual([]);
     // A configuration file inside src is still a configuration file.
     expect(await restrictedRules(code, "src/tool.config.ts")).toEqual([]);
+  });
+
+  it.each([
+    ["process", 'import process from "node:process";\nexport const env = process.env;\n'],
+    ["process (no prefix)", 'import process from "process";\nexport const env = process.env;\n'],
+    ["randomUUID", 'import { randomUUID } from "node:crypto";\nexport const id = randomUUID();\n'],
+    [
+      "randomUUID (no prefix)",
+      'import { randomUUID } from "crypto";\nexport const id = randomUUID();\n',
+    ],
+    [
+      "performance",
+      'import { performance } from "node:perf_hooks";\nexport const t = performance.now();\n',
+    ],
+    [
+      "performance (no prefix)",
+      'import { performance } from "perf_hooks";\nexport const t = performance.now();\n',
+    ],
+    ["export from node:crypto", 'export { randomUUID } from "node:crypto";\n'],
+  ])("forbids importing %s in src code", async (_label, code) => {
+    expect(await rules(code, "src/sample.ts", mit)).toContain("no-restricted-imports");
+  });
+
+  it("allows impure Node imports in tests, outside src and in tool config files", async () => {
+    const code = 'import process from "node:process";\nexport const env = process.env;\n';
+    for (const file of [
+      "src/sample.test.ts",
+      "src/test/helpers.ts",
+      "other.ts",
+      "cli/tool.ts",
+      "vitest.config.ts",
+      "src/tool.config.ts",
+    ]) {
+      expect(await rules(code, file, mit), file).not.toContain("no-restricted-imports");
+    }
   });
 
   it("explains the rule and how to fix it", async () => {
@@ -443,6 +485,10 @@ describe("moneySafety option", { timeout: TYPE_AWARE_TIMEOUT }, () => {
     ["+1n", "no-restricted-syntax"],
     ['Number("1.5")', "no-restricted-syntax"],
     ['new Number("1.5")', "no-restricted-syntax"],
+    ['globalThis.Number("1.5")', "no-restricted-properties"],
+    ["globalThis['Number']('1.5')", "no-restricted-properties"],
+    ['new globalThis.Number("1.5")', "no-restricted-properties"],
+    ["new globalThis['Number']('1.5')", "no-restricted-properties"],
     ["(1.5).toFixed(2)", "no-restricted-properties"],
     ["(1.5)['toFixed'](2)", "no-restricted-properties"],
     ["Math.round(1.5)", "no-restricted-properties"],

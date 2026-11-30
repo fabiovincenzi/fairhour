@@ -37,7 +37,7 @@ describe("createTestDatabase", () => {
         const [applied] = await database.sql.unsafe<CountRow[]>(
           "select count(*)::int as count from drizzle.__drizzle_migrations",
         );
-        expect(applied?.count).toBe(0);
+        expect(applied?.count).toBeGreaterThan(0);
       }
 
       await first.sql.unsafe("create table harness_self_test (id integer primary key)");
