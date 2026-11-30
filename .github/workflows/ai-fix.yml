@@ -55,6 +55,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
           FORCED_PR: ${{ github.event_name == 'issue_comment' && github.event.issue.number || '' }}
           COMMENT_ID: ${{ github.event_name == 'issue_comment' && github.event.comment.id || '' }}
           HAS_SECRETS: ${{ secrets.GH_PAT != '' && secrets.DEEPSEEK_API_KEY != '' }}
@@ -64,8 +65,10 @@ jobs:
             exit 1
           fi
           result='[]'
-          for pr in $(gh pr list --state open --limit 100 --json number,headRefName \
-              --jq '.[] | select(.headRefName | startswith("ai/issue-")) | .number'); do
+          # Only the owner's own AI pull requests, never one from a fork: this job checks out and
+          # runs the branch with secrets available.
+          for pr in $(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository,author |
+              jq -r --arg owner "$OWNER" '.[] | select((.headRefName | startswith("ai/issue-")) and (.isCrossRepository | not) and .author.login == $owner) | .number'); do
             # GitHub computes mergeability lazily: wait for an answer.
             for _ in 1 2 3 4 5 6; do
               info=$(gh pr view "$pr" --json headRefName,headRefOid,mergeable,statusCheckRollup)
@@ -323,6 +326,8 @@ jobs:
           NEED_AI: ${{ steps.context.outputs.need_ai }}
           ROUNDS: ${{ steps.rounds.outputs.rounds }}
         run: |
+          # The agent had a shell: never run git hooks it could have written while the token is set.
+          git config core.hooksPath /dev/null
           if [ "$NEED_AI" = true ]; then
             git commit -s -q -m "fix: address CI, review and merge feedback" -m "Refs #$PR"
           else

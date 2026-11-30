@@ -241,6 +241,8 @@ jobs:
 
           git config user.name "$GIT_NAME"
           git config user.email "$GIT_EMAIL"
+          # The agent had a shell: never run git hooks it could have written while the token is set.
+          git config core.hooksPath /dev/null
           git add -A
           git commit -s -q -m "$title" -m "Closes #$N"
           gh auth setup-git
