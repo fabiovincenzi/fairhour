@@ -807,9 +807,11 @@ const xml = generateFatturaPaXml({
 - `Causale` is the computation's legal notes, formatted in Italian and split into chunks of at
   most 200 characters (the caller can override them). `RegimeFiscale` is supplied by the caller,
   because the computation does not store the regime.
-- XSD validation against the official schema is FPA-003; until then `RF01`, `TD04` and
-  `EsigibilitaIVA = S` remain marked [TBV] in the table above. Payment terms are not emitted
-  without the caller's `ModalitaPagamento`.
+- The tests validate every golden fixture and every generated document against the vendored
+  FatturaPA 1.2.3 FPR12 XSD (FPA-003, `src/fatturapa/xsd`). `RF01`, `TD04` and
+  `EsigibilitaIVA = S` remain marked [TBV] in the table above pending the specification check,
+  even though they are schema-valid. Payment terms are not emitted without the caller's
+  `ModalitaPagamento`.
 
 ---
 

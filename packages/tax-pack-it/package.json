@@ -63,6 +63,7 @@
     "@fairhour/config": "workspace:*",
     "@types/node": "^22.20.5",
     "@vitest/coverage-v8": "^5.0.3",
+    "@zugferd/xsd-validator": "0.1.2",
     "eslint": "^10.12.0",
     "fast-check": "^4.10.2",
     "tsdown": "^0.23.0",

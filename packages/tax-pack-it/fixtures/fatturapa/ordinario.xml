@@ -79,9 +79,9 @@
       <DettaglioLinee>
         <NumeroLinea>1</NumeroLinea>
         <Descrizione>Consulting, 20 hours</Descrizione>
-        <Quantita>20</Quantita>
+        <Quantita>20.00</Quantita>
         <UnitaMisura>ORE</UnitaMisura>
-        <PrezzoUnitario>50</PrezzoUnitario>
+        <PrezzoUnitario>50.00</PrezzoUnitario>
         <PrezzoTotale>1000.00</PrezzoTotale>
         <AliquotaIVA>22.00</AliquotaIVA>
       </DettaglioLinee>

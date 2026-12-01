@@ -60,9 +60,11 @@ function rateText(rate: Decimal): string {
   return decimalToString(rescaleDecimal(normalizeDecimal(rate), 2, "halfUp"));
 }
 
-/** `Quantita` and `PrezzoUnitario` keep their significant decimals (up to eight). */
+/** `Quantita` and `PrezzoUnitario` carry two to eight decimals, as the XSD requires. */
 function decimalText(value: Decimal): string {
-  return decimalToString(normalizeDecimal(value));
+  const normalized = normalizeDecimal(value);
+  const scale = Math.min(Math.max(normalized.scale, 2), 8);
+  return decimalToString(rescaleDecimal(normalized, scale, "halfUp"));
 }
 
 /** FatturaPA `UnitaMisura` codes; a lump sum has no unit. */
@@ -214,7 +216,7 @@ function cassaElements(context: DocumentContext, components: readonly Component[
         element("ImponibileCassa", [amountText(allocation.base)]),
         element("AliquotaIVA", [aliquotaOf(group)]),
       ];
-      if (ritenuta !== undefined) children.push(element("Ritenuta", [ritenuta]));
+      if (ritenuta === "SI") children.push(element("Ritenuta", [ritenuta]));
       const natura = naturaOf(group);
       if (natura !== undefined) children.push(element("Natura", [natura]));
       elements.push(element("DatiCassaPrevidenziale", children));

@@ -138,7 +138,7 @@ importers:
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.10
-        version: 0.9.10(@emnapi/runtime@1.11.3)(prettier@3.9.9)(typescript@6.0.3)
+        version: 0.9.10(@emnapi/runtime@2.0.0-beta.3)(prettier@3.9.9)(typescript@6.0.3)
       '@fairhour/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -550,6 +550,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.0.3(vitest@5.0.3)
+      '@zugferd/xsd-validator':
+        specifier: 0.1.2
+        version: 0.1.2
       eslint:
         specifier: ^10.12.0
         version: 10.12.0(jiti@2.7.0)
@@ -1201,6 +1204,9 @@ packages:
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
 
+  '@emnapi/core@2.0.0-beta.3':
+    resolution: {integrity: sha512-KA+gOBtbifRATmUa/Gpf5C2B2EJ0r4brHUT3XSgACeHREcuiObXH56xd+B3fFsEFbUT04VBEe6MuZiCtMp0tQg==}
+
   '@emnapi/runtime@1.11.1':
     resolution: {integrity: sha512-vgj7R3y3Wgx24IQaGPA/R6YFXLHVMOZ0uVEyIQPaWs+rd1AzfEMXlAC22FYwO1XkKR6NPsq7mUandH8oIRdZFw==}
 
@@ -1210,11 +1216,17 @@ packages:
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
+  '@emnapi/runtime@2.0.0-beta.3':
+    resolution: {integrity: sha512-ayb/PyyLzpwRyFVxeC0uoEHu59QlB1iWGcGsOpXQcaB/Dc+uGfBmNmpCHp3HmTT0t8lSsMmg3j7+tdJW/TlHjQ==}
+
   '@emnapi/wasi-threads@1.2.2':
     resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
 
   '@emnapi/wasi-threads@1.2.3':
     resolution: {integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==}
+
+  '@emnapi/wasi-threads@2.2.0':
+    resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
   '@esbuild-kit/core-utils@3.3.2':
     resolution: {integrity: sha512-sPRAnw9CdSsRmEtnsl2WXWdyquogVpB3yZ3dgwJfe8zrOzTsV7cJvmwrKVa+0ma5BoiGJ+BoqkMvawbayKUsqQ==}
@@ -1980,6 +1992,13 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || ^2.0.0-alpha.4
       '@emnapi/runtime': ^1.7.1 || ^2.0.0-alpha.4
+
+  '@napi-rs/wasm-runtime@1.2.7':
+    resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    peerDependencies:
+      '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
+      '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -3626,6 +3645,51 @@ packages:
 
   '@yuku-toolchain/types@0.10.2':
     resolution: {integrity: sha512-sSeo4SSSToiS+sSD+bwn/s94EEcaLJ7tG5LCp8gFYC1G5VzxzX7fqB6m9RU1yMD8KTpu6zdU/I1NlQf8hVBJ9Q==}
+
+  '@zugferd/xsd-validator-darwin-arm64@0.1.2':
+    resolution: {integrity: sha512-bi8OmY3B0UAQ7mFMiXOgl6Rj2dxGidP5f3WlL0ge/c1d8DRNfzxbt/e7aEZGnGbM/qpsbPH19hiVux6DImllMQ==}
+    engines: {node: '>= 18.17.0 < 19 || >= 20.3.0 < 21 || >= 21.1.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@zugferd/xsd-validator-darwin-x64@0.1.2':
+    resolution: {integrity: sha512-u7yVwEK0RzOTnMEzOXdSOiOt7TpzxylVEOV7ZVFY1VMN7Qng0jhz3ZWaWJVHBl/M0TjxAv/NOPPwJBIrD4IJoA==}
+    engines: {node: '>= 18.17.0 < 19 || >= 20.3.0 < 21 || >= 21.1.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@zugferd/xsd-validator-linux-arm64-gnu@0.1.2':
+    resolution: {integrity: sha512-NJy+LXL8csr0x/Pe0B7vNyNmsQf0fH5HQXLDDetAwdd69JtaVMZeV6Eu35hu3T4YXdbZ+bC0AO15Tm5Ol4DO+g==}
+    engines: {node: '>= 18.17.0 < 19 || >= 20.3.0 < 21 || >= 21.1.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@zugferd/xsd-validator-linux-x64-gnu@0.1.2':
+    resolution: {integrity: sha512-IE35tg1GAxYUK+bj7z4YS8KApS69fL+kQxZ06kw9JIVJ53CceGg1TUAH6mn86VqVU5GCk2p5oNttj2L0g8mw1A==}
+    engines: {node: '>= 18.17.0 < 19 || >= 20.3.0 < 21 || >= 21.1.0'}
+    cpu: [x64]
+    os: [linux]
+
+  '@zugferd/xsd-validator-wasm32-wasip1@0.1.2':
+    resolution: {integrity: sha512-QCdYI31gre8ADDfuSsXabFWcilGDUFHDB8q2I5BOY8HO36/nq9snVQElgVJBH0Wcm9fO2cdrGv1E83PF4w9HlQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    cpu: [wasm32]
+
+  '@zugferd/xsd-validator-win32-arm64-msvc@0.1.2':
+    resolution: {integrity: sha512-DdC7ONhMgYP7zFtUtsosbv566ZHML0laMQjIdp1r+ovX3OTaoJPqQf4PfgbT66k6GCFgvPLPRqZxseyjEIDqnA==}
+    engines: {node: '>= 18.17.0 < 19 || >= 20.3.0 < 21 || >= 21.1.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@zugferd/xsd-validator-win32-x64-msvc@0.1.2':
+    resolution: {integrity: sha512-7hRAoB5e15ZxfRvI1om6EQNVtdRuNRwVv9B3UHbfrM+8HuN2M2rb/I5D1NtgPhXfq5StRL7utaRPL2psoKO7YA==}
+    engines: {node: '>= 18.17.0 < 19 || >= 20.3.0 < 21 || >= 21.1.0'}
+    cpu: [x64]
+    os: [win32]
+
+  '@zugferd/xsd-validator@0.1.2':
+    resolution: {integrity: sha512-aEmnsBKZeF7pXpcUsDFn8QiA7fv5Ahuh/VnshT1+Uc5VGwOUVy3dEnmH9oaVHlckYnqAfk9T7FFO8qVmeNizSQ==}
+    engines: {node: '>= 18.17.0 < 19 || >= 20.3.0 < 21 || >= 21.1.0'}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -6086,16 +6150,16 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
-  '@astrojs/astro2tsx@0.1.2(@emnapi/runtime@1.11.3)':
+  '@astrojs/astro2tsx@0.1.2(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:
       '@emnapi/core': 1.11.3
-      '@napi-rs/wasm-runtime': 1.2.4(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)
+      '@napi-rs/wasm-runtime': 1.2.4(@emnapi/core@1.11.3)(@emnapi/runtime@2.0.0-beta.3)
     transitivePeerDependencies:
       - '@emnapi/runtime'
 
-  '@astrojs/check@0.9.10(@emnapi/runtime@1.11.3)(prettier@3.9.9)(typescript@6.0.3)':
+  '@astrojs/check@0.9.10(@emnapi/runtime@2.0.0-beta.3)(prettier@3.9.9)(typescript@6.0.3)':
     dependencies:
-      '@astrojs/language-server': 2.17.2(@emnapi/runtime@1.11.3)(prettier@3.9.9)(typescript@6.0.3)
+      '@astrojs/language-server': 2.17.2(@emnapi/runtime@2.0.0-beta.3)(prettier@3.9.9)(typescript@6.0.3)
       chokidar: 4.0.3
       kleur: 4.1.5
       typescript: 6.0.3
@@ -6167,9 +6231,9 @@ snapshots:
       unified: 11.0.5
       yaml: 2.9.1
 
-  '@astrojs/language-server@2.17.2(@emnapi/runtime@1.11.3)(prettier@3.9.9)(typescript@6.0.3)':
+  '@astrojs/language-server@2.17.2(@emnapi/runtime@2.0.0-beta.3)(prettier@3.9.9)(typescript@6.0.3)':
     dependencies:
-      '@astrojs/astro2tsx': 0.1.2(@emnapi/runtime@1.11.3)
+      '@astrojs/astro2tsx': 0.1.2(@emnapi/runtime@2.0.0-beta.3)
       '@astrojs/yaml2ts': 0.2.4
       '@volar/kit': 2.4.28(typescript@6.0.3)
       '@volar/language-core': 2.4.28
@@ -6649,6 +6713,12 @@ snapshots:
       '@emnapi/wasi-threads': 1.2.3
       tslib: 2.8.1
 
+  '@emnapi/core@2.0.0-beta.3':
+    dependencies:
+      '@emnapi/wasi-threads': 2.2.0
+      tslib: 2.8.1
+    optional: true
+
   '@emnapi/runtime@1.11.1':
     dependencies:
       tslib: 2.8.1
@@ -6662,6 +6732,11 @@ snapshots:
   '@emnapi/runtime@1.11.3':
     dependencies:
       tslib: 2.8.1
+    optional: true
+
+  '@emnapi/runtime@2.0.0-beta.3':
+    dependencies:
+      tslib: 2.8.1
 
   '@emnapi/wasi-threads@1.2.2':
     dependencies:
@@ -6671,6 +6746,11 @@ snapshots:
   '@emnapi/wasi-threads@1.2.3':
     dependencies:
       tslib: 2.8.1
+
+  '@emnapi/wasi-threads@2.2.0':
+    dependencies:
+      tslib: 2.8.1
+    optional: true
 
   '@esbuild-kit/core-utils@3.3.2':
     dependencies:
@@ -7167,10 +7247,10 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
-  '@napi-rs/wasm-runtime@1.2.4(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)':
+  '@napi-rs/wasm-runtime@1.2.4(@emnapi/core@1.11.3)(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:
       '@emnapi/core': 1.11.3
-      '@emnapi/runtime': 1.11.3
+      '@emnapi/runtime': 2.0.0-beta.3
       '@tybys/wasm-util': 0.10.4
 
   '@napi-rs/wasm-runtime@1.2.5(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
@@ -7191,6 +7271,13 @@ snapshots:
     dependencies:
       '@emnapi/core': 1.11.3
       '@emnapi/runtime': 1.11.3
+      '@tybys/wasm-util': 0.10.4
+    optional: true
+
+  '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.3
+      '@emnapi/runtime': 2.0.0-beta.3
       '@tybys/wasm-util': 0.10.4
     optional: true
 
@@ -8553,6 +8640,41 @@ snapshots:
     optional: true
 
   '@yuku-toolchain/types@0.10.2': {}
+
+  '@zugferd/xsd-validator-darwin-arm64@0.1.2':
+    optional: true
+
+  '@zugferd/xsd-validator-darwin-x64@0.1.2':
+    optional: true
+
+  '@zugferd/xsd-validator-linux-arm64-gnu@0.1.2':
+    optional: true
+
+  '@zugferd/xsd-validator-linux-x64-gnu@0.1.2':
+    optional: true
+
+  '@zugferd/xsd-validator-wasm32-wasip1@0.1.2':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.3
+      '@emnapi/runtime': 2.0.0-beta.3
+      '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)
+    optional: true
+
+  '@zugferd/xsd-validator-win32-arm64-msvc@0.1.2':
+    optional: true
+
+  '@zugferd/xsd-validator-win32-x64-msvc@0.1.2':
+    optional: true
+
+  '@zugferd/xsd-validator@0.1.2':
+    optionalDependencies:
+      '@zugferd/xsd-validator-darwin-arm64': 0.1.2
+      '@zugferd/xsd-validator-darwin-x64': 0.1.2
+      '@zugferd/xsd-validator-linux-arm64-gnu': 0.1.2
+      '@zugferd/xsd-validator-linux-x64-gnu': 0.1.2
+      '@zugferd/xsd-validator-wasm32-wasip1': 0.1.2
+      '@zugferd/xsd-validator-win32-arm64-msvc': 0.1.2
+      '@zugferd/xsd-validator-win32-x64-msvc': 0.1.2
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:

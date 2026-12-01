@@ -115,7 +115,7 @@ describe("generateFatturaPaXml: forfettario", () => {
     expect(xml).toContain("<AlCassa>4.00</AlCassa>");
     expect(xml).toContain("<ImportoContributoCassa>40.00</ImportoContributoCassa>");
     expect(xml).toContain("<ImponibileCassa>1000.00</ImponibileCassa>");
-    expect(xml).toContain("<Ritenuta>NO</Ritenuta>");
+    expect(xml).not.toContain("<Ritenuta>");
   });
 
   test("maps the stamp duty to DatiBollo and the lines to N2.2", () => {
@@ -124,8 +124,8 @@ describe("generateFatturaPaXml: forfettario", () => {
     expect(xml).toContain("<Natura>N2.2</Natura>");
     expect(xml).toContain("<AliquotaIVA>0.00</AliquotaIVA>");
     expect(xml).toContain("<UnitaMisura>ORE</UnitaMisura>");
-    expect(xml).toContain("<Quantita>20</Quantita>");
-    expect(xml).toContain("<PrezzoUnitario>50</PrezzoUnitario>");
+    expect(xml).toContain("<Quantita>20.00</Quantita>");
+    expect(xml).toContain("<PrezzoUnitario>50.00</PrezzoUnitario>");
     expect(xml).toContain("<PrezzoTotale>1000.00</PrezzoTotale>");
     expect(xml).toContain("<ImportoTotaleDocumento>1042.00</ImportoTotaleDocumento>");
   });
