@@ -229,7 +229,15 @@ async function mapWriteError<T>(operation: () => Promise<T>): Promise<T> {
   try {
     return await operation();
   } catch (error) {
-    throw toRepositoryError(error) ?? error;
+    // Drizzle wraps driver failures in a query error; the Postgres error is its cause.
+    let current: unknown = error;
+    for (let depth = 0; depth < 5; depth += 1) {
+      const mapped = toRepositoryError(current);
+      if (mapped !== null) throw mapped;
+      if (!(current instanceof Error)) break;
+      current = current.cause;
+    }
+    throw error;
   }
 }
 

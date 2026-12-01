@@ -257,6 +257,7 @@ items:
     priority: P3
     size: S
     status: ready
+    state: done
     body: |
       At 2k vs 16k entries the per-entry ISO parsing dilutes the quadratic signal: a realistic O(n²)
       implementation measured a ratio of 35–39 against a bound of 30. Widen the size ratio (e.g. 1k vs

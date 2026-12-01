@@ -1,5 +1,6 @@
 import { MissingRateError, type RateExchange } from "@fairhour/core";
 import { decimal, decimalToString } from "@fairhour/money";
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { PostgresError } from "postgres";
 import { describe, expect, it } from "vitest";
 import { fakeDatabase } from "../../test/fake-database.ts";
@@ -147,7 +148,15 @@ describe("rates repository writes", () => {
   it("maps a unique conflict on upsert", async () => {
     await expect(
       repository(
-        new PostgresError({ code: "23505", table_name: "rates", constraint_name: "rates_pkey" }),
+        new DrizzleQueryError(
+          "insert",
+          [],
+          new PostgresError({
+            code: "23505",
+            table_name: "rates",
+            constraint_name: "rates_pkey",
+          }),
+        ),
       ).set({
         scope: "workspace",
         unit: "hour",
@@ -169,7 +178,13 @@ describe("rates repository writes", () => {
     await expect(repository([{ id: rateId }]).delete(rateId)).resolves.toBeUndefined();
     await expect(repository([]).delete(rateId)).rejects.toBeInstanceOf(NotFoundError);
     await expect(
-      repository(new PostgresError({ code: "23503", table_name: "rates" })).delete(rateId),
+      repository(
+        new DrizzleQueryError(
+          "delete",
+          [],
+          new PostgresError({ code: "23503", table_name: "rates" }),
+        ),
+      ).delete(rateId),
     ).rejects.toBeInstanceOf(ReferencedRowError);
   });
 });

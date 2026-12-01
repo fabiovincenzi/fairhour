@@ -1,4 +1,5 @@
 import { decimal, decimalToString, money } from "@fairhour/money";
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { PostgresError } from "postgres";
 import { describe, expect, it } from "vitest";
 import { fakeDatabase } from "../../test/fake-database.ts";
@@ -159,11 +160,15 @@ describe("budgets repository writes", () => {
   it("maps a unique conflict on upsert", async () => {
     await expect(
       repository(
-        new PostgresError({
-          code: "23505",
-          table_name: "budgets",
-          constraint_name: "budgets_pkey",
-        }),
+        new DrizzleQueryError(
+          "insert",
+          [],
+          new PostgresError({
+            code: "23505",
+            table_name: "budgets",
+            constraint_name: "budgets_pkey",
+          }),
+        ),
       ).upsert({ projectId, kind: "hours", seconds: 1n }),
     ).rejects.toBeInstanceOf(ConflictError);
   });
@@ -180,7 +185,13 @@ describe("budgets repository writes", () => {
     await expect(repository([{ id: budgetId }]).delete(budgetId)).resolves.toBeUndefined();
     await expect(repository([]).delete(budgetId)).rejects.toBeInstanceOf(NotFoundError);
     await expect(
-      repository(new PostgresError({ code: "23503", table_name: "budgets" })).delete(budgetId),
+      repository(
+        new DrizzleQueryError(
+          "delete",
+          [],
+          new PostgresError({ code: "23503", table_name: "budgets" }),
+        ),
+      ).delete(budgetId),
     ).rejects.toBeInstanceOf(ReferencedRowError);
   });
 });

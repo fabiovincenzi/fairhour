@@ -171,12 +171,13 @@ describe("findOverlaps", () => {
     );
   });
 
-  // A ratio of timings, so a slow machine does not matter; sizes are kept small so that the test
-  // stays cheap when Turborepo runs every package's tests at once (about 0.3 s per run at 16k).
+  // A ratio of timings, so a slow machine does not matter; the sizes keep the test cheap when
+  // Turborepo runs every package's tests at once (the 16k input dominates, at well under a second
+  // per run on a quiet machine).
   it(
     "scales as n log n, not n squared",
     // Generous on purpose: the budget is for a machine that is busy with other test runs, not for
-    // the algorithm (a quiet machine finishes in about 3 s).
+    // the algorithm (a quiet machine finishes in a few seconds).
     { timeout: 120_000 },
     () => {
       const disjoint = (count: number): E[] => {
@@ -195,10 +196,13 @@ describe("findOverlaps", () => {
         expect(findOverlaps(entries)).toEqual([]);
         return performance.now() - started;
       };
-      const small = disjoint(2_000);
+      const small = disjoint(1_000);
       const large = disjoint(16_000);
-      // 8 times the entries: about 9 times the work for n log n, 64 times for n squared.
-      const bound = 30;
+      // 16 times the entries: about 22 times the work for n log n and 256 times for n squared.
+      // Per-entry ISO parsing adds a linear cost that dilutes the quadratic signal: on a quiet
+      // machine the real implementation measures a ratio of about 17 and a realistic quadratic one
+      // about 90, so 40 leaves more than 2 times the headroom on both sides.
+      const bound = 40;
       // The cost of the large input over the cost of the small one. Runs alternate between the
       // two and each side keeps its fastest run, so a burst of load or a garbage collection hits
       // both sides alike and cannot inflate one of them.
@@ -213,7 +217,7 @@ describe("findOverlaps", () => {
         }
         return fastestLarge / fastestSmall;
       };
-      // A quadratic algorithm is about 64 in every attempt; only a machine that stays overloaded
+      // A quadratic algorithm is about 90 in every attempt; only a machine that stays overloaded
       // for the whole attempt can push a linearithmic one over the bound, and a fresh attempt
       // then measures it again. The test passes on the first attempt that is under the bound.
       const ratios: number[] = [];

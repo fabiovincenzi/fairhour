@@ -1,4 +1,5 @@
 import { decimal, decimalToString, money, price } from "@fairhour/money";
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { PostgresError } from "postgres";
 import { describe, expect, it } from "vitest";
 import { fakeDatabase } from "../../test/fake-database.ts";
@@ -159,11 +160,15 @@ describe("expenses repository writes", () => {
 
     await expect(
       repository(
-        new PostgresError({
-          code: "23505",
-          table_name: "expenses",
-          constraint_name: "expenses_pkey",
-        }),
+        new DrizzleQueryError(
+          "insert",
+          [],
+          new PostgresError({
+            code: "23505",
+            table_name: "expenses",
+            constraint_name: "expenses_pkey",
+          }),
+        ),
       ).create(input()),
     ).rejects.toBeInstanceOf(ConflictError);
   });
@@ -223,7 +228,13 @@ describe("expenses repository writes", () => {
     await expect(repository([{ id: expenseId }]).delete(expenseId)).resolves.toBeUndefined();
     await expect(repository([]).delete(expenseId)).rejects.toBeInstanceOf(NotFoundError);
     await expect(
-      repository(new PostgresError({ code: "23503", table_name: "expenses" })).delete(expenseId),
+      repository(
+        new DrizzleQueryError(
+          "delete",
+          [],
+          new PostgresError({ code: "23503", table_name: "expenses" }),
+        ),
+      ).delete(expenseId),
     ).rejects.toBeInstanceOf(ReferencedRowError);
   });
 });
