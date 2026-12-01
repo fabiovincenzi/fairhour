@@ -200,6 +200,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-004]
     body: |
       Start/stop with at most one running timer per user (starting stops the running one in the same
