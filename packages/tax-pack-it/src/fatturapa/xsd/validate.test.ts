@@ -8,6 +8,7 @@ import { computeInvoice, parseInvoiceInput } from "@fairhour/tax-core";
 import { describe, expect, test } from "vitest";
 import { configSchema } from "../../config";
 import { itPack } from "../../index";
+import { compute, ORDINARIO } from "../../../test/helpers";
 import { generateFatturaPaXml } from "../generate";
 import forfettarioScenario from "../../../fixtures/fatturapa/forfettario-scenario.json";
 import ordinarioScenario from "../../../fixtures/fatturapa/ordinario-scenario.json";
@@ -54,6 +55,25 @@ describe("FatturaPA XSD validation", () => {
     });
     expect(validator.validate(xml)).toBe(true);
     expect(xml).toBe(golden(file));
+  });
+
+  test("a generated document with general expenses (surcharge) is valid", async () => {
+    const validator = await validatorPromise;
+    const computation = compute({
+      ...ORDINARIO,
+      socialSecurity: { kind: "cassa", preset: "cassa-forense" },
+      generalExpenses: { rate: "15" },
+    });
+    const xml = generateFatturaPaXml({
+      computation,
+      supplier: ordinarioScenario.supplier,
+      customer: ordinarioScenario.customer,
+      number: ordinarioScenario.number,
+      transmission: ordinarioScenario.transmission,
+    });
+    expect(xml).toContain("<Descrizione>Spese generali 15%</Descrizione>");
+    expect(xml).toContain("<Quantita>1.00</Quantita>");
+    expect(validator.validate(xml)).toBe(true);
   });
 
   test("rejects a document with an invalid transmission format", async () => {

@@ -158,6 +158,7 @@ items:
     priority: P3
     size: S
     status: ready
+    state: done
     body: |
       Approved review of commit 47c8eb4 with minor findings: document Monaco (treated as France,
       art. 7) and the Isle of Man (UK until 2020); document and test Northern Ireland/`XI` (rejected
@@ -256,6 +257,7 @@ items:
     priority: P3
     size: S
     status: ready
+    state: done
     body: |
       At 2k vs 16k entries the per-entry ISO parsing dilutes the quadratic signal: a realistic O(n²)
       implementation measured a ratio of 35–39 against a bound of 30. Widen the size ratio (e.g. 1k vs

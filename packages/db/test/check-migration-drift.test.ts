@@ -24,30 +24,26 @@ async function latestSnapshotPath(folder: string): Promise<string> {
 }
 
 describe("findSchemaDrift", () => {
-  it("reports no drift for the committed schema and migrations", { timeout: 60_000 }, async () => {
+  it("reports no drift for the committed schema and migrations", async () => {
     await expect(findSchemaDrift()).resolves.toEqual([]);
   });
 
-  it(
-    "reports the SQL needed when the migrations are missing a table",
-    { timeout: 60_000 },
-    async () => {
-      const root = await copyMigrations();
+  it("reports the SQL needed when the migrations are missing a table", async () => {
+    const root = await copyMigrations();
 
-      try {
-        const folder = join(root, "migrations");
-        const snapshotPath = await latestSnapshotPath(folder);
-        const snapshot = JSON.parse(await readFile(snapshotPath, "utf8")) as {
-          tables: Record<string, unknown>;
-        };
-        delete snapshot.tables["public.clients"];
-        await writeFile(snapshotPath, JSON.stringify(snapshot));
+    try {
+      const folder = join(root, "migrations");
+      const snapshotPath = await latestSnapshotPath(folder);
+      const snapshot = JSON.parse(await readFile(snapshotPath, "utf8")) as {
+        tables: Record<string, unknown>;
+      };
+      delete snapshot.tables["public.clients"];
+      await writeFile(snapshotPath, JSON.stringify(snapshot));
 
-        const drift = await findSchemaDrift(folder);
-        expect(drift.some((path) => path.endsWith(".sql"))).toBe(true);
-      } finally {
-        await rm(root, { recursive: true, force: true });
-      }
-    },
-  );
+      const drift = await findSchemaDrift(folder);
+      expect(drift.some((path) => path.endsWith(".sql"))).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 });

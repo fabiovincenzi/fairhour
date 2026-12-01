@@ -36,12 +36,6 @@
     "release:publish": "node scripts/github/src/cli/release-publish.ts",
     "prepare": "node --eval \"if (!process.env.CI && fs.existsSync('.git')) { try { child_process.execSync('lefthook install', { stdio: 'inherit' }) } catch {} }\""
   },
-  "pnpm": {
-    "overrides": {
-      "@emnapi/core": "1.11.3",
-      "@emnapi/runtime": "1.11.3"
-    }
-  },
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.3",

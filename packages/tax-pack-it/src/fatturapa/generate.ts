@@ -9,6 +9,7 @@
  */
 import {
   add,
+  DECIMAL_ONE,
   decimalToString,
   normalizeDecimal,
   rescaleDecimal,
@@ -155,7 +156,7 @@ function surchargeLines(context: DocumentContext, firstNumber: number): XmlEleme
       const children: XmlChild[] = [
         element("NumeroLinea", [String(number)]),
         element("Descrizione", [italian(component.label)]),
-        element("Quantita", ["1"]),
+        element("Quantita", [decimalText(DECIMAL_ONE)]),
         element("PrezzoUnitario", [amountText(allocation.amount)]),
         element("PrezzoTotale", [amountText(allocation.amount)]),
         element("AliquotaIVA", [aliquotaOf(group)]),
