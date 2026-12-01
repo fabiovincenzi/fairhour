@@ -32,8 +32,8 @@ repository secret**, or with `gh secret set <NAME>`; never commit a certificate 
 | `APPLE_ID`                           | macOS: Apple account e-mail for notarization |
 | `APPLE_PASSWORD`                     | macOS: app-specific password                 |
 | `APPLE_TEAM_ID`                      | macOS: Apple Developer team ID               |
-| `WINDOWS_CERTIFICATE`                | Windows: base64-encoded Authenticode `.pfx`  |
-| `WINDOWS_CERTIFICATE_PASSWORD`       | Windows: password of that `.pfx`             |
+| `WINDOWS_CERTIFICATE`                | Windows: not wired up yet (see below)        |
+| `WINDOWS_CERTIFICATE_PASSWORD`       | Windows: not wired up yet (see below)        |
 | `TAURI_SIGNING_PRIVATE_KEY`          | Updater: minisign private key                |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Updater: key password (if any)               |
 
@@ -75,21 +75,22 @@ xcrun stapler validate "Fairhour.app"                       # notarization ticke
 
 ## Windows: Authenticode
 
-Windows signing uses an Authenticode (OV or EV) code-signing certificate exported as a `.pfx`.
-Base64-encode it into `WINDOWS_CERTIFICATE` and put its password in
-`WINDOWS_CERTIFICATE_PASSWORD`:
+Windows signing is **not wired up yet**: the workflow does not forward the Windows secrets, decode
+or import a certificate, or set `TAURI_CONFIG`, so the Windows bundles it produces are always
+unsigned. Windows SmartScreen shows a warning until enough users download them; EV certificates
+build reputation faster than OV ones. Until signing is implemented in the workflow, sign locally
+(see [Building a signed bundle locally](#building-a-signed-bundle-locally)) with an Authenticode
+(OV or EV) code-signing certificate exported as a `.pfx`:
 
 ```powershell
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("codesign.pfx"))
 ```
 
-When the secret exists, the workflow decodes the `.pfx`, imports it into the runner's
-`Cert:\CurrentUser\My` store and passes its SHA-1 thumbprint, the `sha256` digest and a timestamp
-URL to Tauri through `TAURI_CONFIG`. Tauri then signs the executable and the MSI/NSIS installers.
-Nothing about the certificate is committed to `tauri.conf.json`.
-
-When `WINDOWS_CERTIFICATE` is missing, the Windows bundles stay unsigned: Windows SmartScreen shows
-a warning until enough users download them. EV certificates build reputation faster than OV ones.
+The two secrets reserved for this are `WINDOWS_CERTIFICATE` (the base64-encoded `.pfx`) and
+`WINDOWS_CERTIFICATE_PASSWORD`. Enabling CI signing needs a workflow step that decodes the `.pfx`,
+imports it into the runner's `Cert:\CurrentUser\My` store and passes its SHA-1 thumbprint, the
+`sha256` digest and a timestamp URL to Tauri through `TAURI_CONFIG`. Nothing about the certificate
+belongs in `tauri.conf.json`.
 
 Verify a signed build on Windows:
 
@@ -136,8 +137,9 @@ Linux bundles are not code-signed; distributions sign packages in their own repo
   wrong. Re-export the certificate and update both secrets.
 - **Notarization rejected**: run `xcrun notarytool log <submission-id>` with the credentials; the
   usual causes are a missing hardened runtime or an unsigned nested binary.
-- **Windows "certificate not found"**: the thumbprint does not match the imported certificate, or
-  the secret contains line breaks. Re-encode with `tr -d '\n'` on macOS/Linux.
+- **Windows "certificate not found" during a local build**: the thumbprint does not match the
+  imported certificate, or the `.pfx` was not imported into `Cert:\CurrentUser\My`. Local Windows
+  signing is not part of the release workflow yet.
 - **Unsigned bundle uploaded unexpectedly**: one of the secrets is empty or misspelled. Secrets are
   case-sensitive; check the job log for the "stay unsigned" message.
 - **Missing artifacts**: the build failed on that runner. The matrix uses `fail-fast: false`, so the
