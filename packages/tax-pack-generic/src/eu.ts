@@ -18,7 +18,10 @@
  *   (Council Directive 2008/8/EC).
  *
  * Codes are ISO 3166-1 alpha-2, as in `ClientInput.country` (`GR` for Greece, whose VAT prefix is
- * `EL`). Territories with their own ISO code (Åland `AX`, Réunion `RE`, ...) are not listed.
+ * `EL`). Territories with their own ISO code (Åland `AX`, Réunion `RE`, ...) are not listed, even
+ * when the Directive treats them as part of a Member State: art. 7(2) treats Monaco `MC` as France
+ * and the Isle of Man `IM` as the United Kingdom (an EU Member State until 2020-12-31). Because the
+ * pack compares the codes literally it cites the Directive less, never wrongly, for those codes.
  * Territories that share a Member State's code but are outside the EU VAT territory (Directive
  * art. 6: the Canary Islands, Mount Athos, Livigno, ...) cannot be told apart by a country code.
  */
@@ -27,7 +30,7 @@ import { compareIsoDate, isoDate, type IsoDate } from "@fairhour/tax-core";
 /** The first issue day on which the pack cites the Directive: point (11a) applies from then. */
 export const DIRECTIVE_CITED_FROM: IsoDate = isoDate("2013-01-01");
 
-/** Membership bounds (inclusive) after {@link DIRECTIVE_CITED_FROM}; absent: no bound. */
+/** Membership bounds (inclusive); absent: no bound. */
 interface Membership {
   readonly from?: IsoDate;
   readonly until?: IsoDate;
@@ -67,9 +70,16 @@ const EU_VAT_MEMBERSHIP: ReadonlyMap<string, Membership> = new Map<string, Membe
   ["GB", Object.freeze({ until: isoDate("2020-12-31") })],
 ]);
 
-/** True when `country` is an EU Member State for VAT purposes on `on` (from 2013-01-01). */
+/**
+ * True when `country` was an EU Member State for VAT purposes on `on`.
+ *
+ * Membership itself does not depend on {@link DIRECTIVE_CITED_FROM}: this predicate answers "was
+ * the country a Member State on that day", and {@link isIntraEuSupply} adds the 2013 citation
+ * cutoff. The table covers the EU-27 as of 2013 plus the date-aware Croatia and United Kingdom
+ * bounds, i.e. every day the pack can cite the Directive (from 2013-01-01); it is not a full
+ * historical membership map for earlier enlargements.
+ */
 export function isEuMemberState(country: string, on: IsoDate): boolean {
-  if (compareIsoDate(on, DIRECTIVE_CITED_FROM) < 0) return false;
   const membership = EU_VAT_MEMBERSHIP.get(country);
   if (membership === undefined) return false;
   if (membership.from !== undefined && compareIsoDate(on, membership.from) < 0) return false;
@@ -77,14 +87,16 @@ export function isEuMemberState(country: string, on: IsoDate): boolean {
 }
 
 /**
- * True when the Directive's reverse charge between Member States can be cited: the supplier and
- * the client are in two different EU Member States on the issue day.
+ * True when the Directive's reverse charge between Member States can be cited: on or after
+ * {@link DIRECTIVE_CITED_FROM}, when point (11a) started to apply, and the supplier and the client
+ * are in two different EU Member States on the issue day.
  */
 export function isIntraEuSupply(
   supplierCountry: string,
   clientCountry: string,
   on: IsoDate,
 ): boolean {
+  if (compareIsoDate(on, DIRECTIVE_CITED_FROM) < 0) return false;
   return (
     supplierCountry !== clientCountry &&
     isEuMemberState(supplierCountry, on) &&

@@ -176,11 +176,25 @@ The Member State list (`src/eu.ts`) serves only this choice:
 | (start of every row)                                                                                   | 2013-01-01                    | Council Directive 2010/45/EU, art. 2: point 11a applies from 2013-01-01 (art. 196 in its current wording applies from 2010-01-01, Directive 2008/8/EC) | `secondary`                              |
 
 Codes are ISO 3166-1 alpha-2, as in the invoice input (`GR` for Greece, not its VAT prefix `EL`).
-Territories with their own code (Åland `AX`, Réunion `RE`, ...) are not listed. Territories outside
-the EU VAT territory that share a Member State's code (Directive art. 6: the Canary Islands, Mount
+`isEuMemberState` answers only "was this country a Member State on that day"; the 2013-01-01
+citation cutoff lives in `isIntraEuSupply`, which adds it to the membership test. Territories with
+their own code (Åland `AX`, Réunion `RE`, ...) are not listed. Two of them are treated as part of a
+Member State by the Directive itself: art. 7(2) treats the Principality of Monaco (`MC`) as France
+and the Isle of Man (`IM`) as the United Kingdom (an EU Member State until 2020-12-31). Because the
+pack compares the codes literally, it does not map `MC` to `FR` or `IM` to `GB`: an invoice to
+`MC` or `IM` cites the configuration only, even though for VAT purposes it is a transaction with
+France or (until 2020) the United Kingdom. The pack therefore cites less, never wrongly; invoice
+those customers as `FR` or `GB` if you want the Directive's context cited. Territories outside the
+EU VAT territory that share a Member State's code (Directive art. 6: the Canary Islands, Mount
 Athos, Livigno, ...) cannot be told apart by a country code, so an invoice to them still cites the
 Directive as context. Council Directive (EU) 2025/516 replaces point 11a from 2030-07-01 and keeps
 the mention "Reverse charge" (`secondary`): re-check the citation before that day.
+
+**Northern Ireland.** Enter it with the United Kingdom code `GB`: for services (what this pack
+models) Northern Ireland's special status under the Protocol concerns goods, not services (see
+[`it.md`](it.md)). The code `XI` that some systems use for Northern Ireland is not an assigned ISO
+3166-1 alpha-2 code (it is user-assigned), so the invoice input schema rejects it with
+`invalid-country` before any rule runs; send `GB` instead.
 
 ---
 
@@ -393,3 +407,43 @@ unchanged.
 - **Fixtures.** `sales-tax-usd-tie-half-up`, `sales-tax-usd-tie-half-even`, `gst-10-single-line`,
   `jpy-zero-decimals` and `kwd-three-decimals` now also pin `legalNotes: []`, `warnings: []`, the
   line's `groupId` and the trace's rule ids. Their amounts are unchanged.
+
+Review follow-ups (REV-007, 2026-12-01). The configuration, the public exports and the amounts are
+unchanged; the only code change is internal (`src/eu.ts`).
+
+- **Monaco and the Isle of Man.** Documented in 2.5: art. 7(2) of the Directive treats `MC` as
+  France and `IM` as the United Kingdom (an EU Member State until 2020-12-31), but the pack compares
+  the two-letter codes literally and does not list them, so it cites the configuration only for
+  those codes. Tests pin `MC` and `IM` as not member states, and not an intra-EU supply, so the
+  conservative behavior cannot regress silently.
+- **Northern Ireland and `XI`.** Documented in 2.5: enter `GB` (the Protocol's special status
+  concerns goods, not the services this pack models); `XI` is a user-assigned code, not an assigned
+  ISO 3166-1 code, and `parseInvoiceInput` rejects it with `invalid-country` before any rule runs. A
+  test in `src/eu.test.ts` pins both the `GB` path and the rejection.
+- **Configuration-only reverse charges and `eu-law`.** A new test in
+  `src/rules/classify-lines.test.ts` walks every source of the computation (components, legal notes
+  and trace) for a forced reverse charge, a client outside the EU, an invoice before 2013, a
+  domestic client and a skipped reverse charge: none carries a source of kind `eu-law`. A companion
+  test asserts that an automatic reverse charge between two Member States still cites it, so the
+  assertion cannot pass vacuously.
+- **`isEuMemberState` and the 2013 cutoff.** The cutoff was moved, not the name: `isEuMemberState`
+  now reports membership only (so `DE` is a Member State on 2012-12-31) and `isIntraEuSupply`
+  applies `DIRECTIVE_CITED_FROM` before comparing the codes. The computation is unchanged because
+  the cutoff was always checked before the citation decision. Tests cover membership before the
+  cutoff and the citation cutoff itself.
+- **`generic.rate-not-allowed` in the verbatim-text test.** `src/verbatim-text.test.ts` now also
+  sends a refused rate through the pack with the same ICU-like `taxLabel` values and both locales,
+  and checks that the formatted issue message is the sentinel output with the text substituted (and
+  contains the text).
+- **Exhaustive membership.** `src/eu.test.ts` enumerates all 249 assigned ISO 3166-1 alpha-2 codes
+  through `isCountryCode` and checks that the codes `isEuMemberState` accepts on several boundary
+  dates are exactly the expected sets (today's 27; plus `GB` on 2020-12-31; without `HR` on
+  2013-06-30; without `GB` from 2021-01-01), so no other country can slip in.
+- **Shared EU membership table with `tax-pack-it` (declined, for now).** The two tables answer
+  different questions and are not interchangeable: `tax-pack-it` resolves historical membership per
+  parameter version for its own rules and citations, while the generic pack only needs the
+  date-aware membership that chooses a citation, limited to dates from 2013-01-01. Sharing would
+  mean moving an EU list into `@fairhour/tax-core` (another package's public surface) or making one
+  MIT pack depend on another, and the lists must be allowed to diverge (the Italian pack includes
+  `GB` through 2020 from its own version history). Revisit if a third pack needs the same table, or
+  if `tax-core` gains a shared EU VAT territory primitive.

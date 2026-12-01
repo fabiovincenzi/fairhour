@@ -5,9 +5,14 @@
  * formatted string (group labels, component labels, trace steps, legal notes, warnings) must be
  * the sentinel's output with the sentinel replaced by that text.
  */
-import { formatComputation, formatTrace, type InvoiceComputation } from "@fairhour/tax-core";
+import {
+  formatComputation,
+  formatTrace,
+  UnsupportedInputError,
+  type InvoiceComputation,
+} from "@fairhour/tax-core";
 import { describe, expect, it } from "vitest";
-import { CLIENTS, compute, line, type ClientJson, type LineJson } from "../test/helpers";
+import { CLIENTS, compute, format, line, type ClientJson, type LineJson } from "../test/helpers";
 import type { GenericConfigInput } from "./config";
 import { genericPack } from "./index";
 
@@ -174,6 +179,17 @@ function run(scenario: Scenario, text: string): InvoiceComputation {
   });
 }
 
+/** The localized issue messages of a refused invoice (here: `generic.rate-not-allowed`). */
+function refusal(config: GenericConfigInput, locale: Locale): readonly string[] {
+  try {
+    compute(config, [line("10", { kind: "rate", rate: "10" }, { description: "Design" })]);
+  } catch (error) {
+    if (!(error instanceof UnsupportedInputError)) throw error;
+    return error.issues.map((issue) => format(issue.message, locale));
+  }
+  throw new Error("expected the pack to refuse the rate");
+}
+
 /** Every user-visible string of a computation in `locale`. */
 function formatted(c: InvoiceComputation, locale: Locale) {
   const computation = formatComputation(c, genericPack, locale);
@@ -224,5 +240,22 @@ describe("user-supplied text with ICU-like syntax is printed verbatim", () => {
     expect(tricky.documentLegalNotes).toEqual(expected.legalNotes);
     const texts = tricky.trace.map(([step]) => step);
     for (const step of expected.traceIncludes) expect(texts).toContain(step);
+  });
+});
+
+describe("user-supplied text in input issues is printed verbatim", () => {
+  const refusedConfig = (text: string): GenericConfigInput => ({
+    taxLabel: text,
+    tax: { kind: "rate", rate: "20", allowedLineRates: ["5"] },
+  });
+
+  it.each(
+    TEXTS.flatMap(([label, text]) => LOCALES.map((locale) => [label, locale, text] as const)),
+  )("generic.rate-not-allowed, %s, %s", (_label, locale, text) => {
+    const plain = refusal(refusedConfig(SENTINEL), locale);
+    const tricky = refusal(refusedConfig(text), locale);
+    expect(plain).toHaveLength(1);
+    expect(tricky).toEqual(substitute(plain, text));
+    expect(tricky[0]).toContain(text);
   });
 });
