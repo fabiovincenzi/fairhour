@@ -38,6 +38,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [HOST-002]
     body: |
       `deploy/docker-compose.yml` with the app and Postgres, volumes, health checks and the
