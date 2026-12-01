@@ -139,6 +139,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [DATA-002]
     body: |
       Forward-only migration policy, `pnpm db:migrate`, an optional `MIGRATE_ON_BOOT=true` for
