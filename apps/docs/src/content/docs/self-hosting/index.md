@@ -31,10 +31,10 @@ endpoint) stay off while their variables are empty.
 ## The planned flow
 
 ```bash
-curl -O https://raw.githubusercontent.com/fabiovincenzi/fairhour/main/deploy/docker-compose.yml
+curl -O https://raw.githubusercontent.com/fabiovincenzi/fairhour/main/docker-compose.prod.yml
 curl -O https://raw.githubusercontent.com/fabiovincenzi/fairhour/main/.env.example
 mv .env.example .env     # set BETTER_AUTH_SECRET, APP_URL, SMTP_* ...
-docker compose up -d
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 The image is published to the GitHub Container Registry as `ghcr.io/fabiovincenzi/fairhour` for

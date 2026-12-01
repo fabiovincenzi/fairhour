@@ -5,7 +5,11 @@
  */
 export * from "./base.ts";
 export * from "./budgets.ts";
+export * from "./clients.ts";
 export * from "./context.ts";
 export * from "./errors.ts";
 export * from "./expenses.ts";
+export * from "./projects.ts";
 export * from "./rates.ts";
+export * from "./tags.ts";
+export * from "./tasks.ts";

@@ -181,6 +181,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-004]
     body: |
       CRUD, archive and listing for clients, projects (billing mode, rounding, currency), tasks and
