@@ -1,0 +1,11 @@
+{
+  "description": "First-load JavaScript budget for the web app, in uncompressed bytes per route as reported by Next.js route bundle stats. Keep it tight and lower it as the app gets leaner.",
+  "metric": "firstLoadUncompressedJsBytes",
+  "source": ".next/diagnostics/route-bundle-stats.json",
+  "defaultMaxFirstLoadJsBytes": 800000,
+  "routes": {
+    "/": 800000,
+    "/health": 800000,
+    "/offline": 800000
+  }
+}

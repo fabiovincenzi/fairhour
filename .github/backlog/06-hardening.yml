@@ -104,6 +104,7 @@ items:
     priority: P3
     size: S
     status: blocked
+    state: done
     depends_on: [WEB-002]
     body: |
       Keep the app fast: bundle size budget and server response times for the main pages.
