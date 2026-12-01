@@ -23,27 +23,39 @@ async function latestSnapshotPath(folder: string): Promise<string> {
   return join(metaFolder, latest);
 }
 
+// Spawning `drizzle-kit generate` is slow when the whole workspace runs its tests in parallel,
+// so give these tests more than Vitest's default 5s instead of letting them flake on CI.
+const generateTimeout = 30_000;
+
 describe("findSchemaDrift", () => {
-  it("reports no drift for the committed schema and migrations", async () => {
-    await expect(findSchemaDrift()).resolves.toEqual([]);
-  });
+  it(
+    "reports no drift for the committed schema and migrations",
+    async () => {
+      await expect(findSchemaDrift()).resolves.toEqual([]);
+    },
+    generateTimeout,
+  );
 
-  it("reports the SQL needed when the migrations are missing a table", async () => {
-    const root = await copyMigrations();
+  it(
+    "reports the SQL needed when the migrations are missing a table",
+    async () => {
+      const root = await copyMigrations();
 
-    try {
-      const folder = join(root, "migrations");
-      const snapshotPath = await latestSnapshotPath(folder);
-      const snapshot = JSON.parse(await readFile(snapshotPath, "utf8")) as {
-        tables: Record<string, unknown>;
-      };
-      delete snapshot.tables["public.clients"];
-      await writeFile(snapshotPath, JSON.stringify(snapshot));
+      try {
+        const folder = join(root, "migrations");
+        const snapshotPath = await latestSnapshotPath(folder);
+        const snapshot = JSON.parse(await readFile(snapshotPath, "utf8")) as {
+          tables: Record<string, unknown>;
+        };
+        delete snapshot.tables["public.clients"];
+        await writeFile(snapshotPath, JSON.stringify(snapshot));
 
-      const drift = await findSchemaDrift(folder);
-      expect(drift.some((path) => path.endsWith(".sql"))).toBe(true);
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
+        const drift = await findSchemaDrift(folder);
+        expect(drift.some((path) => path.endsWith(".sql"))).toBe(true);
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+    generateTimeout,
+  );
 });

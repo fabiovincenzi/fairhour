@@ -53,6 +53,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [WEB-002]
     body: |
       Nonce-based CSP, HSTS, frame-ancestors, referrer and permissions policy.
