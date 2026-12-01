@@ -722,8 +722,8 @@ export class TimeEntriesRepository extends WorkspaceRepository {
           isNotNull(timeEntries.endedAt),
           // The period is two local dates in the user's time zone; PostgreSQL resolves the
           // instants, so a DST day stays correct.
-          sql`${timeEntries.startedAt} < (${value.periodTo}::date + interval '1 day') AT TIME ZONE ${value.timeZone}`,
-          sql`${timeEntries.endedAt} > (${value.periodFrom}::date)::timestamp AT TIME ZONE ${value.timeZone}`,
+          sql`${timeEntries.startedAt} < (${value.periodTo}::date + interval '1 day') AT TIME ZONE ${sql.param(value.timeZone)}`,
+          sql`${timeEntries.endedAt} > (${value.periodFrom}::date)::timestamp AT TIME ZONE ${sql.param(value.timeZone)}`,
         ),
       )
       .orderBy(asc(timeEntries.startedAt), asc(timeEntries.id));
@@ -848,5 +848,5 @@ export class TimeEntriesRepository extends WorkspaceRepository {
  * without failing one of two concurrent starts.
  */
 async function lockUser(db: Queryable, userId: UserId): Promise<void> {
-  await db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${userId}, 0))`);
+  await db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${sql.param(userId)}, 0))`);
 }
