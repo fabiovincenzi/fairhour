@@ -235,6 +235,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-004]
     body: |
       Workspace tax profiles (pack id + validated config), invoice drafts, issued invoices with
