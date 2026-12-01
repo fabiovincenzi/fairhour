@@ -41,5 +41,13 @@
     "title": "Sei offline",
     "description": "Fairhour non riesce a raggiungere la rete in questo momento. Controlla la connessione e riprova.",
     "retry": "Riprova"
+  },
+  "sourceLink": {
+    "label": "Codice sorgente",
+    "about": "Informazioni",
+    "aboutTitle": "Informazioni su Fairhour",
+    "aboutDescription": "Fairhour è software libero distribuito con licenza GNU AGPL-3.0. Chi ospita una versione modificata deve offrire il codice sorgente ai propri utenti.",
+    "version": "Versione {version}",
+    "close": "Chiudi"
   }
 }

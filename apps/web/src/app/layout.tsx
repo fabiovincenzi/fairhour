@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SiteFooter } from "@/features/source-link";
 
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: { readonly children: Reac
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages} timeZone={timeZone}>
             {children}
+            <SiteFooter />
             <ServiceWorkerRegistration />
           </NextIntlClientProvider>
         </ThemeProvider>

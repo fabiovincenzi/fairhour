@@ -395,6 +395,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [WEB-002]
     body: |
       Operators who modify and host Fairhour must offer their users the corresponding source

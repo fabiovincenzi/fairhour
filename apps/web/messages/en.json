@@ -41,5 +41,13 @@
     "title": "You are offline",
     "description": "Fairhour cannot reach the network right now. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "sourceLink": {
+    "label": "Source code",
+    "about": "About",
+    "aboutTitle": "About Fairhour",
+    "aboutDescription": "Fairhour is free software under the GNU AGPL-3.0. If you host a modified version, you must offer its source code to your users.",
+    "version": "Version {version}",
+    "close": "Close"
   }
 }
