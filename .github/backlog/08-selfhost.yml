@@ -21,6 +21,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-002]
     body: |
       Next.js standalone output in a slim image running as a non-root user, with a health check.

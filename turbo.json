@@ -38,7 +38,8 @@
         "SHARE_LINK_SECRET",
         "SENTRY_DSN",
         "OTEL_EXPORTER_OTLP_ENDPOINT",
-        "OTEL_SERVICE_NAME"
+        "OTEL_SERVICE_NAME",
+        "SOURCE_CODE_URL"
       ]
     },
     "lint": {
@@ -81,7 +82,8 @@
         "SHARE_LINK_SECRET",
         "SENTRY_DSN",
         "OTEL_EXPORTER_OTLP_ENDPOINT",
-        "OTEL_SERVICE_NAME"
+        "OTEL_SERVICE_NAME",
+        "SOURCE_CODE_URL"
       ]
     },
     "test:e2e": {
@@ -112,6 +114,7 @@
         "SENTRY_DSN",
         "OTEL_EXPORTER_OTLP_ENDPOINT",
         "OTEL_SERVICE_NAME",
+        "SOURCE_CODE_URL",
         "CI"
       ]
     },
@@ -143,7 +146,8 @@
         "SHARE_LINK_SECRET",
         "SENTRY_DSN",
         "OTEL_EXPORTER_OTLP_ENDPOINT",
-        "OTEL_SERVICE_NAME"
+        "OTEL_SERVICE_NAME",
+        "SOURCE_CODE_URL"
       ]
     },
     "clean": {

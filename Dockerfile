@@ -5,9 +5,12 @@
 #
 # The image:
 # - runs as the non-root `nextjs` user (uid 1001);
-# - prepares for a read-only root filesystem by keeping the Next.js cache on the writable /tmp
-#   tmpfs (the read-only mount itself is set up by the compose file in HOST-003);
-# - the HEALTHCHECK probes GET /api/health on the app port.
+# - runs with a read-only root filesystem: /tmp is declared as a volume, so
+#   `docker run --read-only <image>` works without extra flags (an operator can mount a tmpfs
+#   there instead);
+# - the HEALTHCHECK probes GET /api/health on the app port;
+# - keeps the uncompressed image under the documented size budget of 300 MiB: the build fails if
+#   the runtime filesystem grows past it, so a regression cannot ship silently.
 #
 # The Next.js standalone output is produced by `output: "standalone"` in apps/web/next.config.ts.
 
@@ -45,10 +48,23 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
 
-# The image filesystem can be mounted read-only at runtime. Next.js still wants to write its
-# image/fetch cache under .next/cache, so point that directory at the writable /tmp tmpfs. The
-# target is created at startup because a fresh tmpfs hides anything baked into /tmp at build time.
+# The image filesystem is read-only at runtime. Next.js still wants to write its image/fetch cache
+# under .next/cache, so point that directory at the writable /tmp volume. The target is created at
+# startup because the volume mount hides anything baked into /tmp at build time.
 RUN ln -s /tmp/next-cache /app/apps/web/.next/cache
+
+# Declare /tmp as a volume: Docker mounts a writable volume there even when the root filesystem is
+# read-only, so `docker run --read-only` leaves exactly one writable path.
+VOLUME ["/tmp"]
+
+# Enforce the documented size budget on the uncompressed runtime filesystem. `du -x` stays on the
+# image's own filesystem and ignores the kernel mounts; the build fails when the budget is exceeded.
+ARG IMAGE_SIZE_BUDGET_MIB=300
+RUN set -eu; \
+    size_kib=$(du -xsk / | cut -f1); \
+    budget_kib=$((IMAGE_SIZE_BUDGET_MIB * 1024)); \
+    echo "Runtime filesystem size: ${size_kib} KiB (budget: ${budget_kib} KiB)"; \
+    test "$size_kib" -le "$budget_kib"
 
 USER nextjs
 
