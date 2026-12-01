@@ -1,5 +1,5 @@
 {
-  "description": "First-load JavaScript budget for the web app, in uncompressed bytes per route as reported by Next.js route bundle stats. Keep it tight and lower it as the app gets leaner.",
+  "description": "First-load JavaScript budget for the web app, in uncompressed bytes per route. Next.js 16 (Turbopack) writes .next/diagnostics/route-bundle-stats.json during next build; the perf-budget CI job checks every route against these limits. Keep it tight and lower it as the app gets leaner.",
   "metric": "firstLoadUncompressedJsBytes",
   "source": ".next/diagnostics/route-bundle-stats.json",
   "defaultMaxFirstLoadJsBytes": 800000,
