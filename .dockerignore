@@ -1,0 +1,67 @@
+# Keep the build context to sources and manifests: the image installs dependencies itself.
+
+# Version control and local agent state
+.git
+.gitignore
+.gitattributes
+.claude
+.ai
+.vscode
+
+# Repository automation and documentation: not needed to build the web app
+.github
+docs
+CODE_OF_CONDUCT.md
+GOVERNANCE.md
+MAINTAINERS.md
+PROGRESS.md
+ROADMAP.md
+SECURITY.md
+SUPPORT.md
+
+# Installed dependencies and build output
+node_modules
+**/node_modules
+.pnpm-store
+**/.pnpm-store
+.next
+**/.next
+dist
+**/dist
+out
+**/out
+build
+**/build
+.turbo
+**/.turbo
+.astro
+**/.astro
+*.tsbuildinfo
+coverage
+**/coverage
+playwright-report
+**/playwright-report
+test-results
+**/test-results
+blob-report
+**/blob-report
+.vitest-cache
+**/.vitest-cache
+
+# Native build output
+apps/desktop/src-tauri/target
+apps/desktop/src-tauri/gen
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea
+*.log
+npm-debug.log*
+pnpm-debug.log*
