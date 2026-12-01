@@ -85,6 +85,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [DESK-002]
     body: |
       Build macOS/Windows/Linux bundles on release; signing optional through secrets.

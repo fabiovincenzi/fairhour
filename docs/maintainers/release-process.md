@@ -73,7 +73,9 @@ docker build -t fairhour:dry-run .       # the production image builds
 
 ## Desktop signing
 
-Desktop bundles are unsigned unless these secrets exist (see `desktop-release.yml`):
+Desktop bundles are unsigned unless these secrets exist (see `desktop-release.yml`). The full
+walkthrough, including notarization and troubleshooting, is in
+[desktop signing](desktop-signing.md):
 
 - macOS: `APPLE_CERTIFICATE` (base64 .p12), `APPLE_CERTIFICATE_PASSWORD`,
   `APPLE_SIGNING_IDENTITY`, and for notarization `APPLE_ID`, `APPLE_PASSWORD` (app-specific
