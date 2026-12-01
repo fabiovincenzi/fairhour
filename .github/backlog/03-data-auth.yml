@@ -157,6 +157,7 @@ items:
     priority: P0
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-002]
     body: |
       All data access goes through repositories created for one workspace. Build the foundation the
