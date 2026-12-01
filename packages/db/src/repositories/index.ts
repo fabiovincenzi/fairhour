@@ -4,5 +4,8 @@
  * `@fairhour/db`.
  */
 export * from "./base.ts";
+export * from "./budgets.ts";
 export * from "./context.ts";
 export * from "./errors.ts";
+export * from "./expenses.ts";
+export * from "./rates.ts";

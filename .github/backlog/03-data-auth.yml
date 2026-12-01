@@ -218,6 +218,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-004]
     body: |
       Hourly and daily rates at workspace, client, project and task level (as resolved by
