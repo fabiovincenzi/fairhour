@@ -21,15 +21,20 @@
     "clean": "node --eval \"for (const d of ['dist','coverage']) fs.rmSync(d, { recursive: true, force: true })\"",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@fairhour/core": "workspace:*",
+    "@fairhour/db": "workspace:*",
     "@fairhour/tax-core": "workspace:*",
     "@fairhour/tax-pack-generic": "workspace:*",
     "@fairhour/tax-pack-it": "workspace:*",
     "@opentelemetry/api": "^1.10.0",
     "@trpc/server": "^11.32.2",
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "^0.45.4",
+    "nodemailer": "^10.6.2",
     "pino": "^10.4.0",
     "zod": "^4.6.5"
   },
@@ -37,6 +42,7 @@
     "@fairhour/config": "workspace:*",
     "@fairhour/tax-pack-template": "workspace:*",
     "@types/node": "^22.20.5",
+    "@types/nodemailer": "^8.0.2",
     "@vitest/coverage-v8": "^5.0.3",
     "eslint": "^10.12.0",
     "typescript": "~6.0.3",

@@ -3,6 +3,7 @@
  * pino logger, telemetry hooks, health checks and the environment schema. Domain routers live
  * in `./routers` as they land.
  */
+export * from "./auth";
 export * from "./context";
 export * from "./env";
 export * from "./errors";
