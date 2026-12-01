@@ -414,6 +414,20 @@ describe("ProjectsRepository", () => {
       projectsIn(firstContext).create(projectInput(foreignClient.id)),
     ).rejects.toBeInstanceOf(ReferencedRowError);
   });
+
+  it("rejects a new project for an archived client", async () => {
+    const clients = clientsIn(firstContext);
+    const client = await clients.create(clientInput());
+    await clients.archive(client.id);
+
+    await expect(projectsIn(firstContext).create(projectInput(client.id))).rejects.toBeInstanceOf(
+      ReferencedRowError,
+    );
+
+    await clients.restore(client.id);
+    const restored = await projectsIn(firstContext).create(projectInput(client.id));
+    expect(restored.clientId).toBe(client.id);
+  });
 });
 
 describe("TasksRepository", () => {
@@ -516,6 +530,21 @@ describe("TasksRepository", () => {
     await expect(tasksIn(firstContext).create(taskInput(foreignProject.id))).rejects.toBeInstanceOf(
       ReferencedRowError,
     );
+  });
+
+  it("rejects a new task for an archived project", async () => {
+    const client = await clientsIn(firstContext).create(clientInput());
+    const projects = projectsIn(firstContext);
+    const project = await projects.create(projectInput(client.id));
+    await projects.archive(project.id);
+
+    await expect(tasksIn(firstContext).create(taskInput(project.id))).rejects.toBeInstanceOf(
+      ReferencedRowError,
+    );
+
+    await projects.restore(project.id);
+    const restored = await tasksIn(firstContext).create(taskInput(project.id));
+    expect(restored.projectId).toBe(project.id);
   });
 });
 

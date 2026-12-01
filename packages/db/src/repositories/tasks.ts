@@ -1,5 +1,6 @@
 import { and, asc, eq, ilike, isNull, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
+import { projects } from "../schema/projects.ts";
 import { tasks } from "../schema/tasks.ts";
 import { WorkspaceRepository } from "./base.ts";
 import type {
@@ -12,7 +13,7 @@ import type {
   Patch,
   WorkspaceContext,
 } from "./context.ts";
-import { toRepositoryError } from "./errors.ts";
+import { ReferencedRowError, toRepositoryError } from "./errors.ts";
 
 /** A task of a project; tasks are ordered by `position` inside their project. */
 export interface Task extends AuditFields, ArchiveFields {
@@ -180,6 +181,15 @@ export class TasksRepository extends WorkspaceRepository {
 
   async create(input: New<Task>): Promise<Task> {
     const value = newTaskSchema.parse(input);
+    // Archived rows cannot be the target of new references (docs/design/data-model.md §4.2).
+    const [project] = await this.db
+      .select({ archivedAt: projects.archivedAt })
+      .from(projects)
+      .where(this.tenantWhere(projects, value.projectId))
+      .limit(1);
+    if (project !== undefined && project.archivedAt !== null) {
+      throw new ReferencedRowError({ entity: "project", id: value.projectId });
+    }
     const row = await guard(async () => {
       const [created] = await this.db
         .insert(tasks)

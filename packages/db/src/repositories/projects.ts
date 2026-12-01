@@ -10,6 +10,7 @@ import {
 import type { Decimal, Money } from "@fairhour/money";
 import { and, asc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
+import { clients } from "../schema/clients.ts";
 import { projects } from "../schema/projects.ts";
 import { WorkspaceRepository } from "./base.ts";
 import type {
@@ -23,7 +24,7 @@ import type {
   Patch,
   WorkspaceContext,
 } from "./context.ts";
-import { toRepositoryError } from "./errors.ts";
+import { ReferencedRowError, toRepositoryError } from "./errors.ts";
 import {
   billingModeSchema,
   roundingDirectionSchema,
@@ -144,7 +145,11 @@ export const newProjectSchema = projectObjectSchema.superRefine((value, ctx) => 
   }
 });
 
-/** Validation for an update; every field is optional but unknown keys are stripped. */
+/**
+ * Validation for an update; every field is optional but unknown keys are stripped. Cross-field
+ * invariants cannot be checked here because a partial patch does not see the stored row, so the
+ * database `CHECK` constraints reject an invalid combination with `ConstraintViolationError`.
+ */
 export const projectPatchSchema = projectObjectSchema.partial();
 
 type ProjectRow = typeof projects.$inferSelect;
@@ -330,6 +335,15 @@ export class ProjectsRepository extends WorkspaceRepository {
 
   async create(input: New<Project>): Promise<Project> {
     const value = newProjectSchema.parse(input);
+    // Archived rows cannot be the target of new references (docs/design/data-model.md §4.2).
+    const [client] = await this.db
+      .select({ archivedAt: clients.archivedAt })
+      .from(clients)
+      .where(this.tenantWhere(clients, value.clientId))
+      .limit(1);
+    if (client !== undefined && client.archivedAt !== null) {
+      throw new ReferencedRowError({ entity: "client", id: value.clientId });
+    }
     const row = await guard(async () => {
       const [created] = await this.db
         .insert(projects)

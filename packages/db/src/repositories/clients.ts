@@ -169,7 +169,11 @@ export const newClientSchema = clientObjectSchema.superRefine((value, ctx) => {
   }
 });
 
-/** Validation for an update; every field is optional but unknown keys are stripped. */
+/**
+ * Validation for an update; every field is optional but unknown keys are stripped. Cross-field
+ * invariants cannot be checked here because a partial patch does not see the stored row, so the
+ * database `CHECK` constraints reject an invalid combination with `ConstraintViolationError`.
+ */
 export const clientPatchSchema = clientObjectSchema.partial();
 
 type ClientRow = typeof clients.$inferSelect;
