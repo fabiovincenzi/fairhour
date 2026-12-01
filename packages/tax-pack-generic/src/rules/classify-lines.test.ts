@@ -471,6 +471,46 @@ describe("reverse-charge sources: the Directive only between two EU Member State
       reverseChargeDecisionSources({ applies: false, reason: "off" }, isoDate("2026-03-15")),
     ).toBe(configurationSources);
   });
+
+  it.each<[string, GenericConfigInput, ClientJson, string, Record<string, string> | undefined]>([
+    [
+      "forced between two Member States",
+      RC,
+      business("FR"),
+      "2026-03-15",
+      { reverseCharge: "apply" },
+    ],
+    ["a client outside the EU", RC, business("US"), "2026-03-15", undefined],
+    ["an invoice before 2013", RC, business("FR"), "2012-12-31", undefined],
+    ["a domestic client", RC, business("DE"), "2026-03-15", undefined],
+    ["a skipped reverse charge", RC, business("FR"), "2026-03-15", { reverseCharge: "skip" }],
+  ])(
+    "cites no eu-law source anywhere in the computation (%s)",
+    (_name, config, clientJson, issueDate, options) => {
+      const c = compute(config, [line("100")], {
+        client: clientJson,
+        issueDate,
+        ...(options === undefined ? {} : { options }),
+      });
+      const sources = [
+        ...c.components.flatMap((component) => component.sources),
+        ...c.legalNotes.flatMap((note) => note.sources),
+        ...c.trace.flatMap((step) => step.sources),
+      ];
+      expect(sources.length).toBeGreaterThan(0);
+      expect(sources.map((source) => source.kind)).not.toContain("eu-law");
+    },
+  );
+
+  it("does cite eu-law for an automatic reverse charge between two Member States", () => {
+    const c = compute(RC, [line("100")], { client: business("FR") });
+    const kinds = [
+      ...c.components.flatMap((component) => component.sources),
+      ...c.legalNotes.flatMap((note) => note.sources),
+      ...c.trace.flatMap((step) => step.sources),
+    ].map((source) => source.kind);
+    expect(kinds).toContain("eu-law");
+  });
 });
 
 describe("exemption and out-of-scope notes", () => {

@@ -9,7 +9,7 @@
 # Mailpit:  SMTP on localhost:1025, web UI on http://localhost:8025.
 #
 # These credentials are for local development only. The production compose file for self-hosting
-# (deploy/docker-compose.yml) does not exist yet: it is planned as HOST-003.
+# is `docker-compose.prod.yml` at the repository root.
 
 name: fairhour
 

@@ -7,7 +7,16 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/migrate.ts"],
+      // The aggregate repositories need a real database: `test:integration` exercises them with
+      // the harness and the isolation kit, so unit coverage measures the pure foundation only.
+      exclude: [
+        "src/**/*.test.ts",
+        "src/migrate.ts",
+        "src/repositories/clients.ts",
+        "src/repositories/projects.ts",
+        "src/repositories/tasks.ts",
+        "src/repositories/tags.ts",
+      ],
       reporter: ["text-summary", "lcov"],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },
     },

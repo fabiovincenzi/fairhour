@@ -88,10 +88,10 @@ pnpm dev                    # web app on http://localhost:3000
 ## Self-hosting
 
 ```bash
-curl -O https://raw.githubusercontent.com/fabiovincenzi/fairhour/main/deploy/docker-compose.yml
+curl -O https://raw.githubusercontent.com/fabiovincenzi/fairhour/main/docker-compose.prod.yml
 curl -O https://raw.githubusercontent.com/fabiovincenzi/fairhour/main/.env.example
 mv .env.example .env        # set BETTER_AUTH_SECRET, APP_URL, SMTP_* …
-docker compose up -d
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 See the [self-hosting guide](https://fabiovincenzi.github.io/fairhour/self-hosting/) for
