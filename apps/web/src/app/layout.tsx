@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -48,11 +49,12 @@ export default async function RootLayout({ children }: { readonly children: Reac
   const locale = await getLocale();
   const messages = await getMessages();
   const timeZone = await getTimeZone();
+  const nonce = (await headers()).get("x-nonce");
 
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <ThemeProvider>
+        <ThemeProvider {...(nonce === null ? {} : { nonce })}>
           <NextIntlClientProvider locale={locale} messages={messages} timeZone={timeZone}>
             {children}
             <ServiceWorkerRegistration />
