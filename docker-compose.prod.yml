@@ -1,0 +1,80 @@
+# Production deployment for a self-hosted Fairhour instance.
+#
+#   cp .env.example .env
+#   # set APP_URL, BETTER_AUTH_SECRET, SHARE_LINK_SECRET, SMTP_* and POSTGRES_PASSWORD
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# One app container plus PostgreSQL 16. The app image runs as a non-root user on a read-only
+# root filesystem with a writable /tmp; data lives in the named `postgres-data` volume. Set
+# MIGRATE_ON_BOOT=true in .env to apply pending migrations when the app starts.
+#
+# The application image is published to the GitHub Container Registry for linux/amd64 and
+# linux/arm64. Set FAIRHOUR_IMAGE to pin a release instead of `latest`.
+
+name: fairhour
+
+services:
+  app:
+    image: ${FAIRHOUR_IMAGE:-ghcr.io/fabiovincenzi/fairhour:latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      # The database is reached by its service name, so the localhost default in .env.example
+      # cannot leak into the container.
+      DATABASE_URL: postgres://${POSTGRES_USER:-fairhour}:${POSTGRES_PASSWORD:-fairhour}@postgres:5432/${POSTGRES_DB:-fairhour}
+      MIGRATE_ON_BOOT: ${MIGRATE_ON_BOOT:-false}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      # The same probe as the image's HEALTHCHECK, kept here so that `depends_on` and operators
+      # see the app's health without reading the Dockerfile.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fairhour}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fairhour}
+      POSTGRES_DB: ${POSTGRES_DB:-fairhour}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-fairhour} -d ${POSTGRES_DB:-fairhour}",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+    stop_grace_period: 1m
+
+volumes:
+  postgres-data:

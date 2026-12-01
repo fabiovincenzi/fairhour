@@ -1,5 +1,9 @@
 {
-  "extends": "@fairhour/config/tsconfig/node.json",
+  "extends": "@fairhour/config/tsconfig/library.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowImportingTsExtensions": true
+  },
   "include": [
     "src",
     "test",
