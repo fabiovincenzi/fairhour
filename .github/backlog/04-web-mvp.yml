@@ -95,6 +95,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [WEB-002, DATA-017]
     body: |
       Mount the `@fairhour/api` app router at `/api/trpc`, create the typed client with React
