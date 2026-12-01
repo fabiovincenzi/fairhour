@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -6,6 +7,7 @@ import type { ReactNode } from "react";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteFooter } from "@/features/source-link";
+import { TrpcProvider } from "@/lib/trpc/provider";
 
 import "./globals.css";
 
@@ -49,15 +51,18 @@ export default async function RootLayout({ children }: { readonly children: Reac
   const locale = await getLocale();
   const messages = await getMessages();
   const timeZone = await getTimeZone();
+  const nonce = (await headers()).get("x-nonce");
 
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <ThemeProvider>
+        <ThemeProvider {...(nonce === null ? {} : { nonce })}>
           <NextIntlClientProvider locale={locale} messages={messages} timeZone={timeZone}>
-            {children}
-            <SiteFooter />
-            <ServiceWorkerRegistration />
+            <TrpcProvider>
+              {children}
+              <SiteFooter />
+              <ServiceWorkerRegistration />
+            </TrpcProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>
