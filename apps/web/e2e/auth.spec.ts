@@ -44,18 +44,23 @@ test("signs up with a name, edits the account and signs out", async ({ page }) =
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
 
   await page.goto("/account");
-  await expect(page.getByLabel("Name")).toHaveValue("Ada Lovelace");
+  const accountForm = page.getByRole("main");
+  await expect(accountForm.getByLabel("Name")).toHaveValue("Ada Lovelace");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByLabel("Name").fill("Ada King");
-  await page.getByLabel("Time zone").selectOption("Europe/Rome");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("status")).toHaveText("Saved");
+  await accountForm.getByLabel("Name").fill("Ada King");
+  await accountForm.getByLabel("Time zone").selectOption("Europe/Rome");
+  await accountForm.getByRole("button", { name: "Save" }).click();
+  await expect(accountForm.getByRole("status")).toHaveText("Saved");
 
   await page.reload();
-  await expect(page.getByLabel("Name")).toHaveValue("Ada King");
-  await expect(page.getByLabel("Time zone")).toHaveValue("Europe/Rome");
+  await expect(accountForm.getByLabel("Name")).toHaveValue("Ada King");
+  await expect(accountForm.getByLabel("Time zone")).toHaveValue("Europe/Rome");
 
-  await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).first().click();
+  const signOut = page.getByRole("button", { name: "Sign out" }).filter({ visible: true });
+  if ((await signOut.count()) === 0) {
+    await page.locator('[data-testid="preferences-toggle"]:visible').click();
+  }
+  await signOut.first().click();
   await expect(page).toHaveURL(/\/sign-in$/);
   await page.goto("/account");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount$/);
