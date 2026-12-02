@@ -127,10 +127,22 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Catches the magic-link emails the sign-in E2E reads through its HTTP API.
+      mailpit:
+        image: axllent/mailpit:v1.31
+        env:
+          MP_SMTP_AUTH_ACCEPT_ANY: "1"
+          MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_URL: postgres://fairhour:fairhour@localhost:5432/fairhour_e2e
       BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
       APP_URL: http://localhost:3000
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      MAILPIT_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -144,6 +156,9 @@ jobs:
       - name: Install Playwright browsers
         if: steps.suite.outputs.present == 'true'
         run: pnpm --filter @fairhour/web exec playwright install --with-deps chromium
+      - name: Apply database migrations
+        if: steps.suite.outputs.present == 'true'
+        run: pnpm db:migrate
       - name: Run E2E tests
         if: steps.suite.outputs.present == 'true'
         run: pnpm test:e2e
