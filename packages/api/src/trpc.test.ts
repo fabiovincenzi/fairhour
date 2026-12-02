@@ -20,7 +20,7 @@ const anonymous: Context = { session: null, workspace: null, logger };
 const session = { id: "session-1", userId: "user-1", expiresAt: new Date("2026-12-01") };
 const member: Context = {
   session,
-  workspace: { id: "workspace-1", role: "member" },
+  workspace: { id: "workspace-1", membershipId: "membership-1", role: "member" },
   logger,
 };
 
@@ -96,7 +96,7 @@ describe("procedure builders", () => {
   it("checks the session before the workspace", async () => {
     const workspaceWithoutSession: Context = {
       session: null,
-      workspace: { id: "workspace-1", role: "owner" },
+      workspace: { id: "workspace-1", membershipId: "membership-1", role: "owner" },
       logger,
     };
 

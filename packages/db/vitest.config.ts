@@ -19,6 +19,8 @@ export default defineConfig({
         "src/repositories/projects.ts",
         "src/repositories/tasks.ts",
         "src/repositories/tags.ts",
+        "src/repositories/memberships.ts",
+        "src/repositories/workspaces.ts",
       ],
       reporter: ["text-summary", "lcov"],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },
