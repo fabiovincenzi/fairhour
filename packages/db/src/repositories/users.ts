@@ -4,7 +4,6 @@ import { users } from "../schema/auth.ts";
 import type { Queryable } from "./base.ts";
 import type { UserId } from "./context.ts";
 import { NotFoundError } from "./errors.ts";
-import { guardQuery } from "./guard.ts";
 
 /** What the account page shows and edits. The email is managed by sign-in, not here. */
 export interface UserProfile {
@@ -54,18 +53,16 @@ export class UserProfiles {
 
   async update(userId: UserId, patch: UserProfilePatch): Promise<UserProfile> {
     const value = userProfilePatchSchema.parse(patch);
-    const [row] = await guardQuery(() =>
-      this.#db
-        .update(users)
-        .set({
-          ...(value.name !== undefined ? { name: value.name } : {}),
-          ...(value.locale !== undefined ? { locale: value.locale } : {}),
-          ...(value.timeZone !== undefined ? { time_zone: value.timeZone } : {}),
-          updated_at: new Date(),
-        })
-        .where(eq(users.id, userId))
-        .returning(),
-    );
+    const [row] = await this.#db
+      .update(users)
+      .set({
+        ...(value.name !== undefined ? { name: value.name } : {}),
+        ...(value.locale !== undefined ? { locale: value.locale } : {}),
+        ...(value.timeZone !== undefined ? { time_zone: value.timeZone } : {}),
+        updated_at: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
     if (row === undefined) throw new NotFoundError("user", userId);
     return toProfile(row);
   }

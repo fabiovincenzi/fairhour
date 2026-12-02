@@ -13,8 +13,6 @@ export interface Session {
 /** The workspace selected for this request, with the caller's role in it. */
 export interface Workspace {
   readonly id: string;
-  /** The caller's membership in the workspace. */
-  readonly membershipId: string;
   readonly role: WorkspaceRole;
 }
 

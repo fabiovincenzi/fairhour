@@ -5,9 +5,8 @@ import {
   createMagicLinkSender,
   parseAuthEnv,
   type Auth,
-  type Workspace,
 } from "@fairhour/api";
-import { authTables, WorkspaceDirectory } from "@fairhour/db";
+import { authTables } from "@fairhour/db";
 import { headers } from "next/headers";
 import { cache } from "react";
 
@@ -19,26 +18,18 @@ let auth: Auth | undefined;
 export type OAuthProvider = "google" | "github";
 
 /**
- * The process-wide Better Auth instance, wired to Postgres, the SMTP sender (Mailpit in
- * development) and the workspace directory. Created on first use: building the app needs no
- * secrets.
+ * The process-wide Better Auth instance, wired to Postgres and the SMTP sender (Mailpit in
+ * development). Created on first use: building the app needs no secrets.
  */
 export function getAuth(): Auth {
   if (auth === undefined) {
     const env = parseAuthEnv();
     const { db } = getDatabase();
-    const directory = new WorkspaceDirectory(db);
     const mailer = createMagicLinkSender({ env });
     auth = createAuth({
       database: createDrizzleDatabase(db, authTables),
       env,
       sendMagicLink: (context) => mailer.sendMagicLink(context),
-      workspaceLookup: async (userId, preferred): Promise<Workspace | null> => {
-        const context = await directory.resolveContext(userId, preferred);
-        return context === null
-          ? null
-          : { id: context.workspaceId, membershipId: context.membershipId, role: context.role };
-      },
     });
   }
   return auth;
@@ -65,13 +56,3 @@ export const getSignedInUser = cache(async (): Promise<SignedInUser | null> => {
   if (result === null) return null;
   return { id: result.user.id, name: result.user.name, email: result.user.email };
 });
-
-/**
- * Make sure a signed-in user has a workspace to land in: the first sign-in creates a personal
- * workspace (DATA-008), later calls only look it up.
- */
-export async function ensureWorkspace(user: SignedInUser): Promise<void> {
-  const directory = new WorkspaceDirectory(getDatabase().db);
-  if ((await directory.resolveContext(user.id)) !== null) return;
-  await directory.ensurePersonalWorkspace({ id: user.id, name: user.name });
-}

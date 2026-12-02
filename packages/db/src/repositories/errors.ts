@@ -6,9 +6,7 @@ export type RepositoryErrorCode =
   | "referenced-row"
   | "conflict"
   | "constraint-violation"
-  | "invalid-workspace-context"
-  | "last-owner"
-  | "invalid-invitation";
+  | "invalid-workspace-context";
 
 /**
  * Base class of every expected data-layer failure. A repository throws these instead of leaking a
@@ -121,34 +119,6 @@ export class InvalidWorkspaceContextError extends RepositoryError {
   constructor(issues: readonly string[]) {
     super(`Invalid workspace context: ${issues.join("; ")}`);
     this.issues = issues;
-  }
-}
-
-/** The change would leave a workspace without an owner (removing or demoting its last owner). */
-export class LastOwnerError extends RepositoryError {
-  override readonly name = "LastOwnerError";
-  readonly code = "last-owner";
-
-  constructor() {
-    super("A workspace must keep at least one owner");
-  }
-}
-
-/** Why an invitation cannot be accepted. */
-export type InvitationProblem = "unknown" | "expired" | "email-mismatch";
-
-/**
- * An invitation token is unknown, already used or revoked (`unknown`), past its expiry, or was
- * issued to another email address. The message never contains the token or the addresses.
- */
-export class InvalidInvitationError extends RepositoryError {
-  override readonly name = "InvalidInvitationError";
-  readonly code = "invalid-invitation";
-  readonly problem: InvitationProblem;
-
-  constructor(problem: InvitationProblem) {
-    super(`The invitation cannot be accepted (${problem})`);
-    this.problem = problem;
   }
 }
 
