@@ -1,5 +1,19 @@
 # @fairhour/core
 
+## 0.2.0
+
+### Minor Changes
+
+- [#182](https://github.com/fabiovincenzi/fairhour/pull/182) [`9ca2ccd`](https://github.com/fabiovincenzi/fairhour/commit/9ca2ccd94945cb4e0a1ac629082b3d0d23a34159) Thanks [@fabiovincenzi](https://github.com/fabiovincenzi)! - Add a pure RFC 4180 CSV serializer for time entries that escapes cells spreadsheets would run as formulas (`=`, `+`, `-`, `@`, tab and carriage return) and documents its columns.
+
+### Patch Changes
+
+- [#180](https://github.com/fabiovincenzi/fairhour/pull/180) [`3c63aa6`](https://github.com/fabiovincenzi/fairhour/commit/3c63aa60369922c8c8df872e1dbb566e21041eae) Thanks [@fabiovincenzi](https://github.com/fabiovincenzi)! - Invoice draft review follow-ups: an `invalid-id` draft error names the offending id in its
+  `subject`, and a task line with a blank task name is described by its project like one without a
+  task name.
+- Updated dependencies [[`b3ea6b9`](https://github.com/fabiovincenzi/fairhour/commit/b3ea6b92a6c5624b185cc35429aa5fd3e5ea5034), [`345b337`](https://github.com/fabiovincenzi/fairhour/commit/345b337701a519c2d120d9b346c65a16d0e99e65)]:
+  - @fairhour/tax-core@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes
