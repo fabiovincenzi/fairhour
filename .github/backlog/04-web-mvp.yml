@@ -114,6 +114,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-012, DATA-006]
     body: |
       Magic link and OAuth sign-in screens, the check-your-inbox page, sign-out, an account page

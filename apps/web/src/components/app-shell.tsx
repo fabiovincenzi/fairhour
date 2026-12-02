@@ -15,6 +15,7 @@ import {
   ReportsIcon,
   SettingsIcon,
 } from "@/components/icons";
+import { AccountMenu, type AccountMenuUser } from "@/components/account-menu";
 import { Preferences } from "@/components/preferences/preferences";
 
 const navItems: readonly { href: string; label: string; icon: NavIcon }[] = [
@@ -124,10 +125,12 @@ export function AppShell({
   children,
   timeZones,
   currentTimeZone,
+  user,
 }: {
   readonly children: ReactNode;
   readonly timeZones: readonly string[];
   readonly currentTimeZone: string;
+  readonly user: AccountMenuUser;
 }) {
   const pathname = usePathname();
   const t = useTranslations("navigation");
@@ -148,7 +151,8 @@ export function AppShell({
         <nav aria-label={t("label")} className="flex-1 overflow-y-auto p-3">
           <NavList pathname={pathname} variant="sidebar" />
         </nav>
-        <div className="border-t border-border p-4">
+        <div className="space-y-4 border-t border-border p-4">
+          <AccountMenu user={user} />
           <Preferences timeZones={timeZones} currentTimeZone={currentTimeZone} />
         </div>
       </aside>
@@ -163,7 +167,8 @@ export function AppShell({
             >
               {t("openPreferences")}
             </summary>
-            <div className="absolute right-0 top-11 z-30 w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg">
+            <div className="absolute right-0 top-11 z-30 w-72 space-y-4 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg">
+              <AccountMenu user={user} />
               <Preferences timeZones={timeZones} currentTimeZone={currentTimeZone} />
             </div>
           </details>

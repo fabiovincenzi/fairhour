@@ -7,7 +7,7 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     coverage: {
       provider: "v8",
-      include: ["src/i18n/**/*.ts"],
+      include: ["src/i18n/**/*.ts", "src/lib/auth/paths.ts"],
       // The next-intl request configuration needs the Next.js request scope; E2E covers it.
       exclude: ["src/i18n/**/*.test.ts", "src/i18n/request.ts"],
       reporter: ["text-summary", "lcov"],

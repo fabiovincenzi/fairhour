@@ -1,17 +1,14 @@
-import type { ResolvedRequest, SessionResolver } from "@fairhour/api";
+import type { SessionResolver } from "@fairhour/api";
 
-const anonymous: ResolvedRequest = { session: null, workspace: null };
+import { getAuth } from "@/lib/auth/server";
 
 /**
- * The session resolver the route handler and the server caller inject into the tRPC context.
- *
- * Authentication lands in DATA-006 (Better Auth); until then every request is anonymous. This
- * resolver never trusts a cookie or header on its own, so an unfinished auth integration cannot
- * widen access. DATA-006 replaces the body with the Better Auth implementation, keeping the
- * `SessionResolver` contract the API already understands.
+ * The session resolver the route handler and the server caller inject into the tRPC context:
+ * Better Auth's database session plus the workspace resolved from the user's memberships.
+ * Resolved lazily so importing this module needs no secrets (for example at build time).
  */
 export function createSessionResolver(): SessionResolver {
   return {
-    resolve: () => Promise.resolve(anonymous),
+    resolve: (request) => getAuth().sessionResolver.resolve(request),
   };
 }

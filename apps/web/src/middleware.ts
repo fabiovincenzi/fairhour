@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isPublicPath, sessionCookieNames, signInPath } from "./lib/auth/paths";
+
 const isDevelopment = process.env.NODE_ENV === "development";
 
 /**
@@ -37,7 +39,33 @@ export function buildContentSecurityPolicy(nonce: string, development = isDevelo
   ].join("; ");
 }
 
+/** Files served from `public/` or by a metadata route (`/sw.js`, `/manifest.webmanifest`, icons). */
+function isStaticFile(pathname: string): boolean {
+  return /\.[a-z0-9]+$/i.test(pathname);
+}
+
+/**
+ * Optimistic route protection: a request for an app page without a session cookie is sent to the
+ * sign-in page, remembering where it was going. The cookie is only a hint; the `(app)` layout
+ * validates the session against the database and the `(auth)` layout sends signed-in users away
+ * from the auth pages, so a stale cookie never causes a redirect loop.
+ */
+export function signInRedirect(request: NextRequest): NextResponse | null {
+  const { pathname, search } = request.nextUrl;
+  if (isPublicPath(pathname) || isStaticFile(pathname)) return null;
+  if (sessionCookieNames.some((name) => request.cookies.has(name))) return null;
+
+  const url = request.nextUrl.clone();
+  url.pathname = signInPath;
+  url.search = "";
+  if (pathname !== "/") url.searchParams.set("next", `${pathname}${search}`);
+  return NextResponse.redirect(url);
+}
+
 export function middleware(request: NextRequest): NextResponse {
+  const redirect = signInRedirect(request);
+  if (redirect !== null) return redirect;
+
   const nonce = createNonce();
   const contentSecurityPolicy = buildContentSecurityPolicy(nonce);
 

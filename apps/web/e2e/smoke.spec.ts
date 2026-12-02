@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { signIn } from "./auth";
+
 async function showPreferences(page: Page) {
   if ((await page.locator('[data-testid="locale-select"]:visible').count()) > 0) return;
   await page.locator('[data-testid="preferences-toggle"]:visible').click();
@@ -13,7 +15,7 @@ async function cookieValue(page: Page, name: string): Promise<string | undefined
 }
 
 test("renders the app shell without accessibility violations", async ({ page, request }) => {
-  await page.goto("/");
+  await signIn(page);
 
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" }).first()).toBeVisible();
@@ -32,7 +34,7 @@ test("renders the app shell without accessibility violations", async ({ page, re
 });
 
 test("remembers the chosen locale and time zone", async ({ page }) => {
-  await page.goto("/");
+  await signIn(page);
   await showPreferences(page);
 
   await page.locator('[data-testid="locale-select"]:visible').selectOption("it");

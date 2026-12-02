@@ -1,7 +1,20 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { buildContentSecurityPolicy, config, createNonce, middleware } from "./middleware";
+import {
+  buildContentSecurityPolicy,
+  config,
+  createNonce,
+  middleware,
+  signInRedirect,
+} from "./middleware";
+
+/** A signed-in request for a page: the middleware sets the CSP instead of redirecting. */
+function signedInDocument(): NextRequest {
+  return new NextRequest("https://fairhour.example/", {
+    headers: { cookie: "better-auth.session_token=test" },
+  });
+}
 
 function nonceFromPolicy(policy: string): string | undefined {
   return /'nonce-([^']+)'/.exec(policy)?.[1];
@@ -44,7 +57,7 @@ describe("nonce", () => {
 
 describe("middleware", () => {
   it("sets the policy on the response and forwards the nonce to the renderer", () => {
-    const response = middleware(new NextRequest("https://fairhour.example/"));
+    const response = middleware(signedInDocument());
     const policy = response.headers.get("content-security-policy");
     const nonce = policy === null ? undefined : nonceFromPolicy(policy);
 
@@ -54,8 +67,8 @@ describe("middleware", () => {
   });
 
   it("uses a different nonce for each request", () => {
-    const first = middleware(new NextRequest("https://fairhour.example/"));
-    const second = middleware(new NextRequest("https://fairhour.example/"));
+    const first = middleware(signedInDocument());
+    const second = middleware(signedInDocument());
 
     expect(first.headers.get("content-security-policy")).not.toBe(
       second.headers.get("content-security-policy"),
@@ -66,5 +79,51 @@ describe("middleware", () => {
     const matcher = config.matcher[0];
 
     expect(matcher?.source).toBe("/((?!api|_next/static|_next/image|favicon.ico).*)");
+  });
+});
+
+describe("sign-in redirect", () => {
+  function request(path: string, cookie?: string): NextRequest {
+    return new NextRequest(new URL(path, "http://localhost:3000"), {
+      ...(cookie === undefined ? {} : { headers: { cookie } }),
+    });
+  }
+
+  it("sends a signed-out request for an app page to sign-in, remembering the page", () => {
+    const response = signInRedirect(request("/projects?tab=open"));
+    expect(response?.status).toBe(307);
+    const location = new URL(response?.headers.get("location") ?? "");
+    expect(location.pathname).toBe("/sign-in");
+    expect(location.searchParams.get("next")).toBe("/projects?tab=open");
+  });
+
+  it("does not add a next parameter for the dashboard", () => {
+    const location = signInRedirect(request("/"))?.headers.get("location") ?? "";
+    expect(new URL(location).search).toBe("");
+  });
+
+  it.each([
+    "/sign-in",
+    "/sign-up",
+    "/check-email",
+    "/offline",
+    "/sw.js",
+    "/manifest.webmanifest",
+    "/icons/icon.svg",
+  ])("lets %s through without a session", (path) => {
+    expect(signInRedirect(request(path))).toBeNull();
+  });
+
+  it.each(["better-auth.session_token=abc", "__Secure-better-auth.session_token=abc"])(
+    "lets a request with a session cookie through (%s)",
+    (cookie) => {
+      expect(signInRedirect(request("/account", cookie))).toBeNull();
+    },
+  );
+
+  it("redirects from the middleware before setting the CSP", () => {
+    const response = middleware(request("/account"));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("Content-Security-Policy")).toBeNull();
   });
 });
