@@ -17,7 +17,7 @@ describe("createContext", () => {
       userId: "user-1",
       expiresAt: new Date("2026-12-01T00:00:00.000Z"),
     };
-    const workspace = { id: "workspace-1", role: "member" } as const;
+    const workspace = { id: "workspace-1", membershipId: "membership-1", role: "member" } as const;
     const resolve = vi.fn(() => Promise.resolve({ session, workspace }));
     const resolver: SessionResolver = { resolve };
 
@@ -42,7 +42,7 @@ describe("createContext", () => {
   it("rejects a workspace without a session", async () => {
     const resolver = resolverReturning({
       session: null,
-      workspace: { id: "workspace-1", role: "owner" },
+      workspace: { id: "workspace-1", membershipId: "membership-1", role: "owner" },
     });
 
     await expect(createContext({ request, resolver, logger })).rejects.toThrow(

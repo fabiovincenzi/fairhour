@@ -3,13 +3,15 @@ import { drizzleAdapter, type DB } from "better-auth/adapters/drizzle";
 import type { SessionResolver } from "../context";
 import { createAuthOptions, type SendMagicLink } from "./config";
 import type { AuthEnv } from "./env";
-import { createSessionResolver } from "./session-resolver";
+import { createSessionResolver, type WorkspaceLookup } from "./session-resolver";
 
 /** Options for {@link createAuth}: the database adapter, the environment and the email sender. */
 export interface CreateAuthOptions {
   readonly database: DBAdapterInstance;
   readonly env: AuthEnv;
   readonly sendMagicLink: SendMagicLink;
+  /** Resolves the request's workspace from the user's memberships (DATA-008); omitted → none. */
+  readonly workspaceLookup?: WorkspaceLookup;
 }
 
 /** Everything the wiring layer needs to serve Better Auth and resolve sessions. */
@@ -27,7 +29,12 @@ export interface Auth {
  * `createDrizzleDatabase(db, schema)`), so this factory has no database dependency of its own and
  * tests can run it against an in-memory adapter.
  */
-export function createAuth({ database, env, sendMagicLink }: CreateAuthOptions): Auth {
+export function createAuth({
+  database,
+  env,
+  sendMagicLink,
+  workspaceLookup,
+}: CreateAuthOptions): Auth {
   const options: BetterAuthOptions = {
     ...createAuthOptions(env, { sendMagicLink }),
     database,
@@ -45,7 +52,7 @@ export function createAuth({ database, env, sendMagicLink }: CreateAuthOptions):
         userId: result.session.userId,
         expiresAt: result.session.expiresAt,
       };
-    }),
+    }, workspaceLookup),
   };
 }
 
