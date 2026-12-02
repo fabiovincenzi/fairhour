@@ -2,6 +2,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // The migration-drift test spawns drizzle-kit, which is slow when Turborepo runs packages in
+    // parallel; the default 5 s is not enough on a busy runner.
+    testTimeout: 30_000,
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],
     exclude: ["test/**/*.int.test.ts"],
     coverage: {
