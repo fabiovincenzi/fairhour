@@ -210,10 +210,14 @@ jobs:
           git checkout HEAD -- pnpm-lock.yaml
           pnpm format > /dev/null
           set -o pipefail
-          if ! (CI=1 pnpm install --no-frozen-lockfile && pnpm install --frozen-lockfile \
+          # Failing checks do not throw the work away: the pull request opens anyway, CI keeps it
+          # from merging and the "AI fix" workflow repairs it from the CI logs.
+          if (CI=1 pnpm install --no-frozen-lockfile && pnpm install --frozen-lockfile \
               && pnpm lint && pnpm typecheck && pnpm test) 2>&1 | tee .ai/checks.log; then
-            echo "reason=The checks (lint, typecheck, test) fail after the AI's changes." >> "$GITHUB_OUTPUT"
-            exit 1
+            echo "checks=passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "checks=failed" >> "$GITHUB_OUTPUT"
+            echo "::warning::The checks fail after the AI's changes; the pull request goes to AI fix."
           fi
 
       - name: Commit, open the pull request and enable auto-merge
@@ -222,6 +226,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           GIT_NAME: ${{ vars.GIT_NAME }}
           GIT_EMAIL: ${{ vars.GIT_EMAIL }}
+          CHECKS: ${{ steps.check.outputs.checks }}
         run: |
           # Conventional Commit title from the issue's type label and title (the PR title check
           # requires a known type and a subject starting with a lowercase letter).
@@ -260,6 +265,11 @@ jobs:
             echo "## Summary"
             echo
             if [ -s .ai/summary.md ]; then cat .ai/summary.md; else echo "Automated implementation."; fi
+            if [ "$CHECKS" = failed ]; then
+              echo
+              echo "> [!WARNING]"
+              echo "> lint, typecheck or tests failed in the implementation run; the \"AI fix\" workflow repairs this pull request from the CI logs."
+            fi
             echo
             echo "Closes #$N"
             echo
@@ -278,12 +288,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           REASON: ${{ steps.check.outputs.reason }}
+          AGENT_OUTCOME: ${{ steps.agent.outcome }}
         run: |
           gh issue edit "$N" --remove-label "status: in-progress" --add-label "status: ready"
           # Rate limits, overload, server errors and an empty balance are not the issue's fault:
           # try again on the next run.
-          if [ -f .ai/agent-errors.log ] &&
-            grep -qiE '\b(402|429|500|502|503)\b|Insufficient Balance|rate limit|overload|server is busy|quota' .ai/agent-errors.log; then
+          # Only when the agent itself failed, and only from its own error lines (the log also
+          # holds file contents that may mention "rate limit" or "500").
+          if [ "$AGENT_OUTCOME" = failure ] && [ -f .ai/agent-errors.log ] &&
+            grep -aE 'Error: ' .ai/agent-errors.log |
+            grep -qiE '\b(402|429|500|502|503)\b|Insufficient Balance|rate limit|overload|server is busy|quota'; then
             echo "::warning::The AI provider is unavailable or out of credit; #$N will be retried."
             exit 0
           fi

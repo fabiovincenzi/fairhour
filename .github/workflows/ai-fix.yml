@@ -370,10 +370,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           ROUNDS: ${{ steps.rounds.outputs.rounds }}
           REASON: ${{ steps.check.outputs.reason }}
+          AGENT_OUTCOME: ${{ steps.agent.outcome }}
         run: |
           # Provider trouble is not a failed round: the next run tries again.
-          if [ -f .ai/agent-errors.log ] &&
-            grep -qiE '\b(402|429|500|502|503)\b|Insufficient Balance|rate limit|overload|server is busy|quota' .ai/agent-errors.log; then
+          # Only when the agent itself failed, and only from its own error lines (the log also
+          # holds file contents that may mention "rate limit" or "500").
+          if [ "$AGENT_OUTCOME" = failure ] && [ -f .ai/agent-errors.log ] &&
+            grep -aE 'Error: ' .ai/agent-errors.log |
+            grep -qiE '\b(402|429|500|502|503)\b|Insufficient Balance|rate limit|overload|server is busy|quota'; then
             echo "::warning::The AI provider is unavailable or out of credit; #$PR will be retried."
             exit 0
           fi
