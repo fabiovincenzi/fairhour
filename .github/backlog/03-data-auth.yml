@@ -273,6 +273,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-017, DATA-002]
     body: |
       Better Auth with database sessions through the Drizzle adapter, on the auth tables created by
