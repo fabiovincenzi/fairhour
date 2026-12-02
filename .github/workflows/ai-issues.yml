@@ -26,6 +26,10 @@ on:
         description: Only this issue number (empty = the next eligible issues)
         required: false
         default: ""
+      model:
+        description: Model for this run, e.g. deepseek/deepseek-v4-pro (empty = AI_MODEL or the default)
+        required: false
+        default: ""
 
 permissions: {}
 
@@ -64,7 +68,7 @@ jobs:
             echo "::error::The GH_PAT and DEEPSEEK_API_KEY secrets are required."
             exit 1
           fi
-          issues=$(gh issue list --state open --limit 500 --json number,author,labels)
+          issues=$(gh issue list --state open --limit 500 --json number,author,labels,milestone)
           prs=$(gh pr list --state open --limit 200 --json title,body,headRefName)
           # Issue numbers an open pull request references (#N in title/body, issue-N in its branch).
           list=$(jq -c --arg owner "$OWNER" --arg only "$ONLY" --argjson max "$MAX" --argjson prs "$prs" '
@@ -79,8 +83,12 @@ jobs:
                 | select(any($skip[]; . as $s | $l | index($s)) | not)
                 | select(($taken | index($i.number)) | not)
                 | select($only == "" or ($i.number | tostring) == $only)
-                | {n: .number, p: ([$l[] | select(test("^P[0-3]$"))] | first // "P9")} ]
-            | sort_by(.p, .n) | map(.n) | .[0:$max]' <<< "$issues")
+                # Phase first (milestone "v0.3 ..." before "v0.10 ..."), then priority, then age.
+                | {n: .number,
+                   m: ([($i.milestone.title // "") | capture("^v(?<a>[0-9]+)\\.(?<b>[0-9]+)")]
+                       | first | if . == null then [999, 999] else [(.a | tonumber), (.b | tonumber)] end),
+                   p: ([$l[] | select(test("^P[0-3]$"))] | first // "P9")} ]
+            | sort_by(.m, .p, .n) | map(.n) | .[0:$max]' <<< "$issues")
           echo "Issues to implement: $list"
           echo "issues=$list" >> "$GITHUB_OUTPUT"
 
@@ -159,7 +167,7 @@ jobs:
         continue-on-error: true
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          MODEL: ${{ vars.AI_MODEL || 'deepseek/deepseek-flash' }}
+          MODEL: ${{ inputs.model || vars.AI_MODEL || 'deepseek/deepseek-flash' }}
           # Config outside the repository: edits and shell allowed, no web, no sharing.
           OPENCODE_CONFIG_CONTENT: >-
             {"$schema": "https://opencode.ai/config.json", "autoupdate": false,

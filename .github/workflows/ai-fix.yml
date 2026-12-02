@@ -4,12 +4,15 @@ name: AI fix
 # - merges main into a conflicting branch and regenerates pnpm-lock.yaml (no AI needed);
 # - when other files conflict, CI fails or "AI review" asks for changes, the AI agent fixes them;
 # - `/ai-fix <optional instructions>` in a pull request comment by the owner forces an attempt.
-# A round is one AI attempt; after AI_FIX_MAX_ROUNDS (default 2) the pull request is closed and
-# its issue labeled `ai-fallito` (remove the label to have the issue implemented again).
+# A round is one AI attempt: the last round uses a stronger model (AI_FIX_LAST_MODEL). After
+# AI_FIX_MAX_ROUNDS (default 3) failed rounds the pull request becomes a draft labeled `ai-fallito`
+# with auto-merge off, so the work is kept; `/ai-fix <instructions>` on it tries again and, when it
+# succeeds, makes it ready and re-enables auto-merge.
 #
 # Every run checks all open AI pull requests, so an event replaced in the queue is never lost.
 # Needs the GH_PAT and DEEPSEEK_API_KEY secrets and the GIT_NAME / GIT_EMAIL variables. Optional
-# variables: AI_MODEL (default deepseek/deepseek-flash), AI_FIX_MAX_ROUNDS.
+# variables: AI_MODEL (default deepseek/deepseek-flash), AI_FIX_LAST_MODEL (default
+# deepseek/deepseek-v4-pro), AI_FIX_MAX_ROUNDS.
 
 on:
   workflow_run:
@@ -67,8 +70,9 @@ jobs:
           result='[]'
           # Only the owner's own AI pull requests, never one from a fork: this job checks out and
           # runs the branch with secrets available.
-          for pr in $(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository,author |
-              jq -r --arg owner "$OWNER" '.[] | select((.headRefName | startswith("ai/issue-")) and (.isCrossRepository | not) and .author.login == $owner) | .number'); do
+          # Drafts are pull requests the AI gave up on: only the owner's /ai-fix retries them.
+          for pr in $(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository,author,isDraft |
+              jq -r --arg owner "$OWNER" --arg forced "$FORCED_PR" '.[] | select((.headRefName | startswith("ai/issue-")) and (.isCrossRepository | not) and .author.login == $owner and ((.isDraft | not) or (.number | tostring) == $forced)) | .number'); do
             # GitHub computes mergeability lazily: wait for an answer.
             for _ in 1 2 3 4 5 6; do
               info=$(gh pr view "$pr" --json headRefName,headRefOid,mergeable,statusCheckRollup)
@@ -148,7 +152,7 @@ jobs:
       BRANCH: ${{ matrix.item.branch }}
       REASONS: ${{ matrix.item.reasons }}
       COMMENT_ID: ${{ matrix.item.comment }}
-      MAX_ROUNDS: ${{ vars.AI_FIX_MAX_ROUNDS || '2' }}
+      MAX_ROUNDS: ${{ vars.AI_FIX_MAX_ROUNDS || '3' }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       # No token kept in the checkout: GH_PAT only reaches the steps that write to GitHub.
@@ -166,6 +170,8 @@ jobs:
         id: rounds
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
+          MODEL: ${{ vars.AI_MODEL || 'deepseek/deepseek-flash' }}
+          LAST_MODEL: ${{ vars.AI_FIX_LAST_MODEL || 'deepseek/deepseek-v4-pro' }}
         run: |
           rounds=$(gh pr view "$PR" --json labels --jq '[.labels[].name | select(startswith("ai-fix:"))] | length')
           echo "rounds=$rounds" >> "$GITHUB_OUTPUT"
@@ -174,6 +180,12 @@ jobs:
           # The owner's /ai-fix always gets an attempt.
           if [ "$rounds" -ge "$MAX_ROUNDS" ] && [ -z "$COMMENT_ID" ]; then
             echo "giveup=true" >> "$GITHUB_OUTPUT"
+          fi
+          # The last round, and any attempt the owner asks for, uses the stronger model.
+          if [ $((rounds + 1)) -ge "$MAX_ROUNDS" ] || [ -n "$COMMENT_ID" ]; then
+            echo "model=$LAST_MODEL" >> "$GITHUB_OUTPUT"
+          else
+            echo "model=$MODEL" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Merge main and regenerate the lockfile
@@ -272,7 +284,7 @@ jobs:
         continue-on-error: true
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          MODEL: ${{ vars.AI_MODEL || 'deepseek/deepseek-flash' }}
+          MODEL: ${{ steps.rounds.outputs.model }}
           OPENCODE_CONFIG_CONTENT: >-
             {"$schema": "https://opencode.ai/config.json", "autoupdate": false,
             "share": "disabled", "permission": {"edit": "allow", "bash": "allow",
@@ -325,6 +337,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           NEED_AI: ${{ steps.context.outputs.need_ai }}
           ROUNDS: ${{ steps.rounds.outputs.rounds }}
+          ISSUE: ${{ steps.rounds.outputs.issue }}
         run: |
           # The agent had a shell: never run git hooks it could have written while the token is set.
           git config core.hooksPath /dev/null
@@ -335,6 +348,13 @@ jobs:
           fi
           gh auth setup-git
           git push origin "HEAD:$BRANCH"
+          # A draft the AI had given up on is fixed now: back to the automatic path.
+          if [ "$(gh pr view "$PR" --json isDraft --jq .isDraft)" = true ]; then
+            gh pr ready "$PR"
+            gh pr edit "$PR" --remove-label ai-fallito
+            [ -n "$ISSUE" ] && gh issue edit "$ISSUE" --remove-label ai-fallito
+            gh pr merge "$PR" --auto --squash --delete-branch
+          fi
           if [ "$NEED_AI" = true ]; then
             round=$((ROUNDS + 1))
             gh label create "ai-fix:$round" --color BFD4F2 --description "AI fix round $round" --force > /dev/null
@@ -379,9 +399,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           ISSUE: ${{ steps.rounds.outputs.issue }}
         run: |
-          gh pr close "$PR" --delete-branch --comment "🤖 The AI could not make this pull request mergeable in $MAX_ROUNDS rounds ([run]($RUN_URL)). Closed; the issue is labeled \`ai-fallito\`."
+          # Keep the work: a draft with auto-merge off, which the selection skips from now on.
+          gh pr merge "$PR" --disable-auto || true
+          gh pr ready "$PR" --undo || true
+          gh label create ai-fallito --force > /dev/null
+          gh pr edit "$PR" --add-label ai-fallito
+          gh pr comment "$PR" --body "🤖 The AI could not make this pull request mergeable in $MAX_ROUNDS rounds ([run]($RUN_URL)). It is now a draft with auto-merge off. Comment \`/ai-fix <instructions>\` to try again with the stronger model, fix it by hand, or close it and remove \`ai-fallito\` from the issue to start over."
           if [ -n "$ISSUE" ]; then
-            gh issue edit "$ISSUE" --remove-label ai-pr --remove-label "status: in-progress" \
-              --add-label "status: ready" --add-label ai-fallito
-            gh issue comment "$ISSUE" --body "🤖 The AI pull request #$PR was closed after $MAX_ROUNDS failed fix rounds. Remove the \`ai-fallito\` label to have this issue implemented again from scratch."
+            gh issue edit "$ISSUE" --add-label ai-fallito
+            gh issue comment "$ISSUE" --body "🤖 The AI pull request #$PR is stuck after $MAX_ROUNDS fix rounds and was turned into a draft. See the pull request for what is left."
           fi
