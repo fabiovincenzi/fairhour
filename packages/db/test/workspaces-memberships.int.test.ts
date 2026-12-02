@@ -183,7 +183,7 @@ describe("WorkspaceSettingsRepository", () => {
     expect(untouched?.workspace.name).toBe("Untouched");
   });
 
-  it("maps a database constraint failure", async () => {
+  it("rejects an invalid currency before it reaches the database", async () => {
     const ownerId = await createUser(database);
     const created = await directory.createWorkspace({ name: "Locale" }, ownerId);
     const settings = forWorkspace(database.db, contextOf(created, ownerId)).repository(
