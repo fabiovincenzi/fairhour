@@ -1,5 +1,5 @@
 import { betterAuth, type BetterAuthOptions, type DBAdapterInstance } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { drizzleAdapter, type DB } from "better-auth/adapters/drizzle";
 import type { SessionResolver } from "../context";
 import { createAuthOptions, type SendMagicLink } from "./config";
 import type { AuthEnv } from "./env";
@@ -55,7 +55,7 @@ export function createAuth({ database, env, sendMagicLink }: CreateAuthOptions):
  * `@fairhour/db` at the wiring layer.
  */
 export function createDrizzleDatabase(
-  db: Record<string, unknown>,
+  db: DB,
   schema: Record<string, unknown>,
 ): ReturnType<typeof drizzleAdapter> {
   return drizzleAdapter(db, { provider: "pg", schema });

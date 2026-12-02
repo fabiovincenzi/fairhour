@@ -396,6 +396,9 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5
     devDependencies:
+      '@fairhour/api':
+        specifier: workspace:*
+        version: link:../api
       '@fairhour/config':
         specifier: workspace:*
         version: link:../config
