@@ -21,6 +21,7 @@ import {
   timeEntries,
   users,
   verifications,
+  webhooks,
   workspaceInvitations,
   workspaces,
 } from "../schema/index.ts";
@@ -160,43 +161,49 @@ export class GdprDataStore {
   }
 
   async collect(userId: string): Promise<GdprCollectedData | null> {
-    const [user] = await this.#db.select().from(users).where(eq(users.id, userId)).limit(1);
-    if (user === undefined) return null;
+    return this.#db.transaction(
+      async (tx) => {
+        const [user] = await tx.select().from(users).where(eq(users.id, userId)).limit(1);
+        if (user === undefined) return null;
 
-    const rows = await this.#db
-      .select({ workspace: workspaces, role: memberships.role })
-      .from(memberships)
-      .innerJoin(workspaces, eq(workspaces.id, memberships.workspaceId))
-      .where(eq(memberships.userId, userId))
-      .orderBy(asc(workspaces.createdAt), asc(workspaces.id));
+        const rows = await tx
+          .select({ workspace: workspaces, role: memberships.role })
+          .from(memberships)
+          .innerJoin(workspaces, eq(workspaces.id, memberships.workspaceId))
+          .where(eq(memberships.userId, userId))
+          .orderBy(asc(workspaces.createdAt), asc(workspaces.id));
 
-    const exported: GdprWorkspaceExportData[] = [];
-    for (const row of rows) {
-      const workspaceId = row.workspace.id;
-      const records = {
-        clients: await this.#rows("clients", workspaceId),
-        projects: await this.#rows("projects", workspaceId),
-        tasks: await this.#rows("tasks", workspaceId),
-        tags: await this.#rows("tags", workspaceId),
-        timeEntries: await this.#rows("timeEntries", workspaceId),
-        rates: await this.#rows("rates", workspaceId),
-        budgets: await this.#rows("budgets", workspaceId),
-        expenses: await this.#rows("expenses", workspaceId),
-        taxProfiles: await this.#rows("taxProfiles", workspaceId),
-        invoices: await this.#rows("invoices", workspaceId),
-        invoiceLines: await this.#rows("invoiceLines", workspaceId),
-        invoiceLineEntries: await this.#rows("invoiceLineEntries", workspaceId),
-      };
-      exported.push({
-        workspace: toWorkspace(row.workspace, row.role),
-        records,
-      });
-    }
+        const exported: GdprWorkspaceExportData[] = [];
+        for (const row of rows) {
+          const workspaceId = row.workspace.id;
+          const records = {
+            clients: await this.#rows(tx, "clients", workspaceId),
+            projects: await this.#rows(tx, "projects", workspaceId),
+            tasks: await this.#rows(tx, "tasks", workspaceId),
+            tags: await this.#rows(tx, "tags", workspaceId),
+            timeEntries: await this.#rows(tx, "timeEntries", workspaceId),
+            rates: await this.#rows(tx, "rates", workspaceId),
+            budgets: await this.#rows(tx, "budgets", workspaceId),
+            expenses: await this.#rows(tx, "expenses", workspaceId),
+            taxProfiles: await this.#rows(tx, "taxProfiles", workspaceId),
+            invoices: await this.#rows(tx, "invoices", workspaceId),
+            invoiceLines: await this.#rows(tx, "invoiceLines", workspaceId),
+            invoiceLineEntries: await this.#rows(tx, "invoiceLineEntries", workspaceId),
+          };
+          exported.push({
+            workspace: toWorkspace(row.workspace, row.role),
+            records,
+          });
+        }
 
-    return { account: toAccount(user), workspaces: exported };
+        return { account: toAccount(user), workspaces: exported };
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
   }
 
   async #rows(
+    tx: Queryable,
     collection:
       | "clients"
       | "projects"
@@ -214,7 +221,7 @@ export class GdprDataStore {
   ): Promise<GdprJsonRecord[]> {
     switch (collection) {
       case "clients": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(clients)
           .where(eq(clients.workspaceId, workspaceId))
@@ -222,7 +229,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "projects": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(projects)
           .where(eq(projects.workspaceId, workspaceId))
@@ -230,7 +237,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "tasks": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(tasks)
           .where(eq(tasks.workspaceId, workspaceId))
@@ -238,7 +245,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "tags": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(tags)
           .where(eq(tags.workspaceId, workspaceId))
@@ -246,7 +253,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "timeEntries": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(timeEntries)
           .where(eq(timeEntries.workspaceId, workspaceId))
@@ -254,7 +261,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "rates": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(rates)
           .where(eq(rates.workspaceId, workspaceId))
@@ -262,7 +269,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "budgets": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(budgets)
           .where(eq(budgets.workspaceId, workspaceId))
@@ -270,7 +277,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "expenses": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(expenses)
           .where(eq(expenses.workspaceId, workspaceId))
@@ -278,7 +285,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "taxProfiles": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(taxProfiles)
           .where(eq(taxProfiles.workspaceId, workspaceId))
@@ -286,7 +293,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "invoices": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(invoices)
           .where(eq(invoices.workspaceId, workspaceId))
@@ -294,7 +301,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "invoiceLines": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(invoiceLines)
           .where(eq(invoiceLines.workspaceId, workspaceId))
@@ -302,7 +309,7 @@ export class GdprDataStore {
         return rows.map(toGdprRecord);
       }
       case "invoiceLineEntries": {
-        const rows = await this.#db
+        const rows = await tx
           .select()
           .from(invoiceLineEntries)
           .where(eq(invoiceLineEntries.workspaceId, workspaceId))
@@ -355,9 +362,147 @@ export class GdprDataStore {
           .set({ email: input.replacementEmail, revokedAt: input.at })
           .where(eq(workspaceInvitations.email, user.email));
         await tx
+          .update(expenses)
+          .set({ description: "", notes: null })
+          .where(or(eq(expenses.createdBy, userId), eq(expenses.updatedBy, userId)));
+        await tx
           .update(timeEntries)
-          .set({ description: "", deletedAt: input.at, deletedBy: null })
+          .set({
+            description: "",
+            deletedAt: input.at,
+            deletedBy: null,
+            createdBy: null,
+            updatedBy: null,
+          })
           .where(eq(timeEntries.userId, userId));
+
+        // Detach the user from the workspace records they authored, edited, archived or deleted.
+        // Invoices and their lines are immutable legal records, so they are never updated here;
+        // after the account is anonymized they reference only a pseudonymous id, not a person.
+        for (const update of [
+          tx
+            .update(budgets)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(budgets.createdBy, userId),
+                eq(budgets.updatedBy, userId),
+                eq(budgets.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(clients)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(clients.createdBy, userId),
+                eq(clients.updatedBy, userId),
+                eq(clients.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(expenses)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(expenses.createdBy, userId),
+                eq(expenses.updatedBy, userId),
+                eq(expenses.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(projects)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(projects.createdBy, userId),
+                eq(projects.updatedBy, userId),
+                eq(projects.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(rates)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(rates.createdBy, userId),
+                eq(rates.updatedBy, userId),
+                eq(rates.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(tags)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(tags.createdBy, userId),
+                eq(tags.updatedBy, userId),
+                eq(tags.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(tasks)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(tasks.createdBy, userId),
+                eq(tasks.updatedBy, userId),
+                eq(tasks.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(taxProfiles)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(taxProfiles.createdBy, userId),
+                eq(taxProfiles.updatedBy, userId),
+                eq(taxProfiles.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(webhooks)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(webhooks.createdBy, userId),
+                eq(webhooks.updatedBy, userId),
+                eq(webhooks.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(workspaces)
+            .set({ createdBy: null, updatedBy: null, archivedBy: null })
+            .where(
+              or(
+                eq(workspaces.createdBy, userId),
+                eq(workspaces.updatedBy, userId),
+                eq(workspaces.archivedBy, userId),
+              ),
+            ),
+          tx
+            .update(timeEntries)
+            .set({ createdBy: null, updatedBy: null, deletedBy: null })
+            .where(
+              or(
+                eq(timeEntries.createdBy, userId),
+                eq(timeEntries.updatedBy, userId),
+                eq(timeEntries.deletedBy, userId),
+              ),
+            ),
+          tx
+            .update(workspaceInvitations)
+            .set({ createdBy: null, updatedBy: null })
+            .where(
+              or(
+                eq(workspaceInvitations.createdBy, userId),
+                eq(workspaceInvitations.updatedBy, userId),
+              ),
+            ),
+        ]) {
+          await update;
+        }
+
         await tx
           .update(auditLog)
           .set({ actorUserId: null })

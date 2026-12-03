@@ -174,6 +174,17 @@ describe("GdprDataStore.erase", () => {
       values (${workspaceId}, ${userId}, 'Private meeting', '2026-01-02T09:00:00Z', '2026-01-02T10:00:00Z', 3600)
     `;
     await database.sql`
+      insert into expenses (
+        workspace_id, kind, spent_on, description, unit,
+        unit_price_amount, unit_price_currency, amount_minor, amount_currency,
+        notes, created_by, updated_by
+      ) values (
+        ${workspaceId}, 'expense', '2026-01-03', 'Dinner with a client', 'item',
+        '20.00', 'EUR', 2000, 'EUR', 'Client phone number: 555-0100', ${userId}, ${userId}
+      )
+    `;
+    await database.sql`update clients set created_by = ${userId}, updated_by = ${userId} where id = ${clientId}`;
+    await database.sql`
       insert into audit_log (workspace_id, actor_user_id, action, entity_type, entity_id, diff)
       values (${workspaceId}, ${userId}, 'time_entry.created', 'time_entry', ${randomUUID()}, '{}'::jsonb)
     `;
@@ -232,6 +243,26 @@ describe("GdprDataStore.erase", () => {
     >`select description, deleted_at from time_entries where user_id = ${userId}`;
     expect(timeEntry?.description).toBe("");
     expect(timeEntry?.deleted_at).not.toBeNull();
+
+    const [expense] = await database.sql<
+      {
+        description: string;
+        notes: string | null;
+        created_by: string | null;
+        updated_by: string | null;
+      }[]
+    >`select description, notes, created_by, updated_by from expenses where workspace_id = ${workspaceId}`;
+    expect(expense).toEqual({
+      description: "",
+      notes: null,
+      created_by: null,
+      updated_by: null,
+    });
+
+    const [client] = await database.sql<
+      { created_by: string | null; updated_by: string | null }[]
+    >`select created_by, updated_by from clients where id = ${clientId}`;
+    expect(client).toEqual({ created_by: null, updated_by: null });
 
     const [audit] = await database.sql<{ actor_user_id: string | null }[]>`
       select actor_user_id from audit_log where workspace_id = ${workspaceId}
