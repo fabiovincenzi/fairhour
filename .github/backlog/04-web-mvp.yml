@@ -135,6 +135,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-013, DATA-008]
     body: |
       tRPC routers over the DATA-013 repositories: list (with archived filter), get, create,

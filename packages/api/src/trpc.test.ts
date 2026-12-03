@@ -1,4 +1,5 @@
 import { MissingRateError } from "@fairhour/core";
+import type { Queryable } from "@fairhour/db";
 import { RuleExecutionError } from "@fairhour/tax-core";
 import { TRPCError } from "@trpc/server";
 import { describe, expect, it } from "vitest";
@@ -15,13 +16,15 @@ import {
 } from "./trpc";
 
 const logger = createLogger({ level: "silent" });
+const db = {} as Queryable;
 
-const anonymous: Context = { session: null, workspace: null, logger };
+const anonymous: Context = { session: null, workspace: null, logger, db };
 const session = { id: "session-1", userId: "user-1", expiresAt: new Date("2026-12-01") };
 const member: Context = {
   session,
   workspace: { id: "workspace-1", membershipId: "membership-1", role: "member" },
   logger,
+  db,
 };
 
 const testRouter = router({
@@ -85,7 +88,7 @@ describe("procedure builders", () => {
   });
 
   it("rejects a session without a selected workspace with FORBIDDEN", async () => {
-    const noWorkspace: Context = { session, workspace: null, logger };
+    const noWorkspace: Context = { session, workspace: null, logger, db };
 
     await expect(createTestCaller(noWorkspace).tenant()).rejects.toMatchObject({
       code: "FORBIDDEN",
@@ -98,6 +101,7 @@ describe("procedure builders", () => {
       session: null,
       workspace: { id: "workspace-1", membershipId: "membership-1", role: "owner" },
       logger,
+      db,
     };
 
     await expect(createTestCaller(workspaceWithoutSession).tenant()).rejects.toMatchObject({
