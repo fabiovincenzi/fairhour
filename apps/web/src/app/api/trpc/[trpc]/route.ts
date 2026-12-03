@@ -1,6 +1,7 @@
 import { appRouter, createContext } from "@fairhour/api";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
+import { getGdprService } from "@/lib/trpc/gdpr";
 import { logger } from "@/lib/trpc/logger";
 import { createSessionResolver } from "@/lib/trpc/session";
 
@@ -15,7 +16,8 @@ function handler(request: Request): Promise<Response> {
     endpoint: "/api/trpc",
     req: request,
     router: appRouter,
-    createContext: () => createContext({ request, resolver, logger }),
+    createContext: () =>
+      createContext({ request, resolver, logger, gdprService: getGdprService() }),
   });
 }
 

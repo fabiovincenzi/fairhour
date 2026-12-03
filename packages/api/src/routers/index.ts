@@ -1,3 +1,4 @@
+import { createGdprRouter } from "../gdpr/router";
 import { createCallerFactory, healthProcedure, router } from "../trpc";
 import { taxPacksRouter } from "./tax-packs";
 
@@ -8,6 +9,7 @@ import { taxPacksRouter } from "./tax-packs";
 export const appRouter = router({
   health: healthProcedure,
   taxPacks: taxPacksRouter,
+  gdpr: createGdprRouter(),
 });
 
 export type AppRouter = typeof appRouter;

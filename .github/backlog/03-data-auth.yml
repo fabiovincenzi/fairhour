@@ -353,11 +353,15 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-008]
     body: |
       Users can export everything as JSON and delete their account; retention is documented.
 
-      Files: `packages/api/src/gdpr/**`, `apps/docs/src/content/docs/guides/data-retention.md`.
+      Files: `packages/api/src/gdpr/**`, `apps/docs/src/content/docs/guides/data-retention.md`,
+      `packages/db/src/repositories/gdpr.ts`, `packages/db/test/gdpr.int.test.ts`,
+      `packages/db/migrations/**`, `packages/api/src/{context.ts,routers/index.ts}`,
+      `apps/web/src/{app/api/trpc/[trpc]/route.ts,lib/trpc/gdpr.ts,lib/trpc/server.ts}`.
     acceptance:
       - "Export endpoint produces a versioned JSON document of the user's data"
       - "Account deletion removes or anonymizes personal data, keeps invoice records the law requires"

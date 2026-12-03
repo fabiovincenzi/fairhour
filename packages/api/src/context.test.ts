@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ResolvedRequest, SessionResolver } from "./context";
+import type { GdprService } from "./gdpr/service";
 import { createContext } from "./context";
 import { createLogger } from "./logger";
 
@@ -27,6 +28,21 @@ describe("createContext", () => {
       logger,
     });
     expect(resolve).toHaveBeenCalledWith(request);
+  });
+
+  it("passes the wired GDPR service to procedures", async () => {
+    const resolver = resolverReturning({ session: null, workspace: null });
+    const gdprService: GdprService = {
+      exportData: () => Promise.resolve(null),
+      deleteAccount: () => Promise.resolve(null),
+    };
+
+    await expect(createContext({ request, resolver, logger, gdprService })).resolves.toEqual({
+      session: null,
+      workspace: null,
+      logger,
+      gdprService,
+    });
   });
 
   it("returns nulls for anonymous requests", async () => {
