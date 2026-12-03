@@ -21,10 +21,13 @@
     "clean": "node --eval \"for (const d of ['dist','coverage']) fs.rmSync(d, { recursive: true, force: true })\"",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@fairhour/core": "workspace:*",
+    "@fairhour/db": "workspace:*",
+    "@fairhour/money": "workspace:*",
     "@fairhour/tax-core": "workspace:*",
     "@fairhour/tax-pack-generic": "workspace:*",
     "@fairhour/tax-pack-it": "workspace:*",

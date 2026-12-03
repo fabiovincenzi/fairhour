@@ -1,5 +1,14 @@
 import { CoreError } from "@fairhour/core";
 import type { CoreErrorCode } from "@fairhour/core";
+import {
+  ConflictError,
+  ConstraintViolationError,
+  InvalidInvitationError,
+  InvalidWorkspaceContextError,
+  LastOwnerError,
+  NotFoundError,
+  ReferencedRowError,
+} from "@fairhour/db";
 import { InvalidInputError, RuleExecutionError, TaxEngineError } from "@fairhour/tax-core";
 import type { TaxEngineErrorCode } from "@fairhour/tax-core";
 import { TRPCError } from "@trpc/server";
@@ -71,6 +80,30 @@ describe("toTRPCError", () => {
       expect(mapped.message).toBe("Internal server error");
     } else {
       expect(mapped.message).toBe(`stub core error ${code}`);
+    }
+  });
+
+  it.each<[string, Error, TRPCError["code"]]>([
+    ["not-found", new NotFoundError("client", "id"), "NOT_FOUND"],
+    ["referenced-row", new ReferencedRowError(), "CONFLICT"],
+    ["conflict", new ConflictError(), "CONFLICT"],
+    ["last-owner", new LastOwnerError(), "CONFLICT"],
+    ["constraint-violation", new ConstraintViolationError(), "BAD_REQUEST"],
+    ["invalid-invitation", new InvalidInvitationError("expired"), "BAD_REQUEST"],
+    [
+      "invalid-workspace-context",
+      new InvalidWorkspaceContextError(["workspaceId: invalid"]),
+      "INTERNAL_SERVER_ERROR",
+    ],
+  ])("maps the repository error %s to %s", (_name, error, expected) => {
+    const mapped = toTRPCError(error);
+
+    expect(mapped.code).toBe(expected);
+    if (expected === "INTERNAL_SERVER_ERROR") {
+      expect(mapped.message).toBe("Internal server error");
+      expect(mapped.message).not.toContain("workspaceId");
+    } else {
+      expect(mapped.message).toBe(error.message);
     }
   });
 
