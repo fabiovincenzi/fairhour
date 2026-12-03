@@ -353,6 +353,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-008]
     body: |
       Users can export everything as JSON and delete their account; retention is documented.
