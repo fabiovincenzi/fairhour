@@ -1,4 +1,12 @@
-import { boolean, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 /**
  * `created_at` / `updated_at` columns keyed by their snake_case column names. Every other table in
@@ -71,6 +79,34 @@ export const accounts = pgTable(
   (t) => [
     uniqueIndex("accounts_provider_account_unique").on(t.provider_id, t.account_id),
     index("accounts_user_id_idx").on(t.user_id),
+  ],
+);
+
+/**
+ * WebAuthn credentials registered through Better Auth's passkey plugin (DATA-007). The plugin's
+ * model fields are camel-case; `PASSKEY_TABLE_FIELD_MAP` in `@fairhour/api` maps them to these
+ * snake-case columns, as for the other auth tables.
+ */
+export const passkeys = pgTable(
+  "passkeys",
+  {
+    id: text().primaryKey(),
+    name: text(),
+    public_key: text("public_key").notNull(),
+    user_id: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    credential_id: text("credential_id").notNull(),
+    counter: integer().notNull(),
+    device_type: text("device_type").notNull(),
+    backed_up: boolean("backed_up").notNull(),
+    transports: text(),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    aaguid: text(),
+  },
+  (t) => [
+    uniqueIndex("passkeys_credential_id_unique").on(t.credential_id),
+    index("passkeys_user_id_idx").on(t.user_id),
   ],
 );
 

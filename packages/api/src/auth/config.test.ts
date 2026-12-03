@@ -89,10 +89,9 @@ describe("createAuthOptions", () => {
     expect(options.emailAndPassword?.enabled).toBe(false);
   });
 
-  it("registers the magic-link plugin", () => {
+  it("registers the magic-link and passkey plugins", () => {
     const options = createAuthOptions(env(), { sendMagicLink: noop });
-    expect(options.plugins).toHaveLength(1);
-    expect(options.plugins?.[0]?.id).toBe("magic-link");
+    expect(options.plugins?.map((plugin) => plugin.id)).toEqual(["magic-link", "passkey"]);
   });
 
   it("adds OAuth providers only when configured", () => {
