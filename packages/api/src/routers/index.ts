@@ -1,4 +1,7 @@
 import { createCallerFactory, healthProcedure, router } from "../trpc";
+import { budgetsRouter } from "./budgets";
+import { expensesRouter } from "./expenses";
+import { ratesRouter } from "./rates";
 import { taxPacksRouter } from "./tax-packs";
 
 /**
@@ -8,6 +11,9 @@ import { taxPacksRouter } from "./tax-packs";
 export const appRouter = router({
   health: healthProcedure,
   taxPacks: taxPacksRouter,
+  rates: ratesRouter,
+  budgets: budgetsRouter,
+  expenses: expensesRouter,
 });
 
 export type AppRouter = typeof appRouter;
