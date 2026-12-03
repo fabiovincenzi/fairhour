@@ -3,6 +3,7 @@ import type { Context } from "../context";
 import { createLogger } from "../logger";
 import { createCallerFactory } from "../trpc";
 import { createGdprRouter } from "./router";
+import { appRouter } from "../routers";
 import type { GdprService } from "./service";
 import {
   GDPR_INVOICE_RETENTION,
@@ -53,10 +54,15 @@ function serviceWith(overrides: ServiceOverrides = {}): GdprService {
 }
 
 function callerFor(service: GdprService) {
-  return createCallerFactory(createGdprRouter(service));
+  const createCaller = createCallerFactory(createGdprRouter());
+  return (context: Context = authed) => createCaller({ ...context, gdprService: service });
 }
 
 describe("GDPR router", () => {
+  it("is mounted on the app router", () => {
+    expect(appRouter._def.record.gdpr).toBeDefined();
+  });
+
   it("requires a session for both endpoints", async () => {
     const createCaller = callerFor(serviceWith());
 
@@ -132,5 +138,14 @@ describe("GDPR router", () => {
     await expect(
       createCaller(authed).deleteAccount({ confirmation: "DELETE" }),
     ).rejects.toMatchObject({ code: "NOT_FOUND", message: "Account not found" });
+  });
+
+  it("reports a missing GDPR service as a wiring error", async () => {
+    const createCaller = createCallerFactory(createGdprRouter());
+
+    await expect(createCaller(authed).exportData()).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "GDPR service is not configured",
+    });
   });
 });

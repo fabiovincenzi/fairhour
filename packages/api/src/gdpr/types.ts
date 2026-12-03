@@ -28,7 +28,7 @@ export const gdprAccountSchema = z
     id: z.string().min(1),
     name: z.string(),
     email: z.email().max(254),
-    locale: z.string().min(1),
+    locale: localeSchema,
     timeZone: z.string().min(1),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
