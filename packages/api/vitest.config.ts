@@ -3,10 +3,22 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],
+    exclude: ["test/**/*.int.test.ts"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/**/*.d.ts"],
+      // The catalog routers need a real database: `test:integration` exercises every procedure
+      // with the workspace repositories and the isolation fixtures, so unit coverage measures the
+      // rest of the API.
+      exclude: [
+        "src/**/*.test.ts",
+        "src/**/*.d.ts",
+        "src/routers/catalog.ts",
+        "src/routers/clients.ts",
+        "src/routers/projects.ts",
+        "src/routers/tasks.ts",
+        "src/routers/tags.ts",
+      ],
       reporter: ["text-summary", "lcov"],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },
     },

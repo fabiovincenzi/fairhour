@@ -1,6 +1,7 @@
 import { createCaller, createContext, parseEnv } from "@fairhour/api";
 import { headers } from "next/headers";
 
+import { getDatabase } from "@/lib/db";
 import { logger } from "./logger";
 import { createSessionResolver } from "./session";
 
@@ -24,6 +25,7 @@ export async function createServerCaller() {
     request,
     resolver: createSessionResolver(),
     logger,
+    db: getDatabase().db,
   });
 
   return createCaller(context);
