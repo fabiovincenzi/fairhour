@@ -11,7 +11,7 @@ export interface UserProfile {
   readonly id: UserId;
   readonly name: string;
   readonly email: string;
-  readonly locale: "en" | "it";
+  readonly locale: "en" | "it" | "pt-BR";
   readonly timeZone: string;
 }
 
@@ -27,13 +27,13 @@ function isTimeZone(value: string): boolean {
 export const userProfilePatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
-    locale: z.enum(["en", "it"]),
+    locale: z.enum(["en", "it", "pt-BR"]),
     timeZone: z.string().min(1).max(64).refine(isTimeZone, { error: "Expected an IANA time zone" }),
   })
   .partial();
 export type UserProfilePatch = z.input<typeof userProfilePatchSchema>;
 
-const localeSchema = z.enum(["en", "it"]);
+const localeSchema = z.enum(["en", "it", "pt-BR"]);
 
 /**
  * A user's own profile. Users are not tenant rows: every method takes the signed-in user's id

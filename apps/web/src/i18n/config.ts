@@ -1,5 +1,5 @@
 /** Locales the app ships with. English is the source; add a line here for a new translation. */
-export const locales = ["en", "it"] as const;
+export const locales = ["en", "it", "pt-BR"] as const;
 
 export type Locale = (typeof locales)[number];
 
