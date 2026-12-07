@@ -254,6 +254,9 @@ importers:
       '@fairhour/core':
         specifier: workspace:*
         version: link:../core
+      '@fairhour/money':
+        specifier: workspace:*
+        version: link:../money
       '@fairhour/tax-core':
         specifier: workspace:*
         version: link:../tax-core

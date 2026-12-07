@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@fairhour/core": "workspace:*",
+    "@fairhour/money": "workspace:*",
     "@fairhour/tax-core": "workspace:*",
     "@fairhour/tax-pack-generic": "workspace:*",
     "@fairhour/tax-pack-it": "workspace:*",
