@@ -14,6 +14,7 @@ import {
   forWorkspace,
   type Client,
   type ClientListOptions,
+  type DatabaseClient,
   type New,
   type Patch,
   type Project,
@@ -21,8 +22,6 @@ import {
   type Task,
   type TaskListOptions,
 } from "@fairhour/db";
-
-import { getDatabase } from "@/lib/db";
 
 type Row = Record<string, unknown>;
 type SqlParameter = string | number | boolean | bigint | Date | null;
@@ -82,16 +81,23 @@ function secondsBetween(startedAt: string, endedAt: string): bigint {
   return BigInt(Math.max(0, Math.floor((Date.parse(endedAt) - Date.parse(startedAt)) / 1000)));
 }
 
-async function query(text: string, parameters: readonly SqlParameter[]): Promise<readonly Row[]> {
-  const sql = getDatabase().sql;
-  return await sql.unsafe(text, [...parameters]);
+async function query(
+  database: DatabaseClient,
+  text: string,
+  parameters: readonly SqlParameter[],
+): Promise<readonly Row[]> {
+  return await database.sql.unsafe(text, [...parameters]);
 }
 
-function createTimeEntryStore(context: RestBackendContext): ResourceStore {
+export function createTimeEntryStore(
+  context: RestBackendContext,
+  database: DatabaseClient,
+): ResourceStore {
   const { workspaceId, userId } = context;
 
   async function find(id: string): Promise<Row | undefined> {
     const rows = await query(
+      database,
       `select ${TIME_ENTRY_COLUMNS} from time_entries
        where workspace_id = $1 and id = $2 and deleted_at is null`,
       [workspaceId, id],
@@ -147,6 +153,7 @@ function createTimeEntryStore(context: RestBackendContext): ResourceStore {
 
       parameters.push(limit + 1);
       const rows = await query(
+        database,
         `select ${TIME_ENTRY_COLUMNS} from time_entries
          where ${conditions.join(" and ")}
          order by started_at desc, id desc
@@ -173,6 +180,7 @@ function createTimeEntryStore(context: RestBackendContext): ResourceStore {
       const duration =
         value.durationSeconds ?? (endedAt === null ? 0n : secondsBetween(startedAt, endedAt));
       const rows = await query(
+        database,
         `insert into time_entries
            (workspace_id, user_id, project_id, task_id, description, started_at, ended_at,
             duration_seconds, billable, source, created_by, updated_by)
@@ -207,6 +215,7 @@ function createTimeEntryStore(context: RestBackendContext): ResourceStore {
           ? 0n
           : secondsBetween(iso(merged.startedAt), iso(merged.endedAt)));
       const rows = await query(
+        database,
         `update time_entries set
            project_id = $3::uuid,
            task_id = $4::uuid,
@@ -239,6 +248,7 @@ function createTimeEntryStore(context: RestBackendContext): ResourceStore {
 
     async delete(id) {
       const rows = await query(
+        database,
         `update time_entries set deleted_at = now(), deleted_by = $3, updated_by = $3,
            updated_at = now()
          where workspace_id = $1 and id = $2 and deleted_at is null
@@ -255,12 +265,15 @@ function createTimeEntryStore(context: RestBackendContext): ResourceStore {
  * use the shared repositories; time entries use the same table with the same tenant key until
  * their repository lands (DATA-014), so no query can cross the workspace boundary.
  */
-export function createRestBackend(context: RestBackendContext): RestBackend {
-  const scope = forWorkspace(getDatabase().db, {
+export function createRestBackend(
+  context: RestBackendContext,
+  database: DatabaseClient,
+): RestBackend {
+  const scope = forWorkspace(database.db, {
     workspaceId: context.workspaceId,
     userId: context.userId,
     membershipId: context.membershipId,
-    role: context.role as "owner" | "admin" | "member" | "viewer",
+    role: context.role,
   });
 
   const clients = scope.repository(ClientsRepository);
@@ -298,6 +311,6 @@ export function createRestBackend(context: RestBackendContext): RestBackend {
         return true;
       },
     },
-    timeEntries: createTimeEntryStore(context),
+    timeEntries: createTimeEntryStore(context, database),
   };
 }

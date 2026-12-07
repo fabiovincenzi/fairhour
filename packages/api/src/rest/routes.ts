@@ -1,6 +1,7 @@
 import { groupEntries } from "@fairhour/core";
 import { computationToJson } from "@fairhour/tax-core";
 import type * as z from "zod";
+import type { WorkspaceRole } from "../context";
 import { httpProblem, PROBLEM_TYPES } from "./problem";
 import { toPageDto } from "./serialize";
 import {
@@ -58,7 +59,7 @@ export interface RestBackendContext {
   readonly userId: string;
   readonly workspaceId: string;
   readonly membershipId: string;
-  readonly role: string;
+  readonly role: WorkspaceRole;
 }
 
 export interface RouteExecution {
@@ -98,6 +99,15 @@ function notFound(singular: string): never {
   throw httpProblem(404, PROBLEM_TYPES.notFound, `${singular} not found`);
 }
 
+/** `"Time entries"` → `"TimeEntries"`; keeps operationIds valid (`^[A-Za-z0-9._-]+$`). */
+function pascalCase(value: string): string {
+  return value
+    .split(/[^A-Za-z0-9]+/)
+    .filter((word) => word !== "")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join("");
+}
+
 function resourceRoutes({
   tag,
   path,
@@ -108,11 +118,13 @@ function resourceRoutes({
   dto,
   store,
 }: ResourceRouteOptions): readonly RouteDefinition[] {
+  const collection = pascalCase(tag);
+  const resource = pascalCase(singular);
   return [
     {
       method: "GET",
       path,
-      operationId: `list${tag}`,
+      operationId: `list${collection}`,
       summary: `List ${tag.toLowerCase()}`,
       tags: [tag],
       query: listQuery,
@@ -123,7 +135,7 @@ function resourceRoutes({
     {
       method: "POST",
       path,
-      operationId: `create${singular.replaceAll(" ", "")}`,
+      operationId: `create${resource}`,
       summary: `Create a ${singular.toLowerCase()}`,
       tags: [tag],
       body: create,
@@ -134,7 +146,7 @@ function resourceRoutes({
     {
       method: "GET",
       path: `${path}/{id}`,
-      operationId: `get${singular.replaceAll(" ", "")}`,
+      operationId: `get${resource}`,
       summary: `Get a ${singular.toLowerCase()}`,
       tags: [tag],
       params: idParamsSchema,
@@ -149,7 +161,7 @@ function resourceRoutes({
     {
       method: "PATCH",
       path: `${path}/{id}`,
-      operationId: `update${singular.replaceAll(" ", "")}`,
+      operationId: `update${resource}`,
       summary: `Update a ${singular.toLowerCase()}`,
       tags: [tag],
       params: idParamsSchema,
@@ -165,7 +177,7 @@ function resourceRoutes({
     {
       method: "DELETE",
       path: `${path}/{id}`,
-      operationId: `delete${singular.replaceAll(" ", "")}`,
+      operationId: `delete${resource}`,
       summary: `Delete a ${singular.toLowerCase()}`,
       tags: [tag],
       params: idParamsSchema,

@@ -391,7 +391,7 @@
         }
       },
       "post": {
-        "operationId": "createclient",
+        "operationId": "createClient",
         "summary": "Create a client",
         "tags": ["Clients"],
         "requestBody": {
@@ -871,7 +871,7 @@
     },
     "/clients/{id}": {
       "get": {
-        "operationId": "getclient",
+        "operationId": "getClient",
         "summary": "Get a client",
         "tags": ["Clients"],
         "parameters": [
@@ -1186,7 +1186,7 @@
         }
       },
       "patch": {
-        "operationId": "updateclient",
+        "operationId": "updateClient",
         "summary": "Update a client",
         "tags": ["Clients"],
         "parameters": [
@@ -1647,7 +1647,7 @@
         }
       },
       "delete": {
-        "operationId": "deleteclient",
+        "operationId": "deleteClient",
         "summary": "Delete a client",
         "tags": ["Clients"],
         "parameters": [
@@ -2081,7 +2081,7 @@
         }
       },
       "post": {
-        "operationId": "createproject",
+        "operationId": "createProject",
         "summary": "Create a project",
         "tags": ["Projects"],
         "requestBody": {
@@ -2513,7 +2513,7 @@
     },
     "/projects/{id}": {
       "get": {
-        "operationId": "getproject",
+        "operationId": "getProject",
         "summary": "Get a project",
         "tags": ["Projects"],
         "parameters": [
@@ -2804,7 +2804,7 @@
         }
       },
       "patch": {
-        "operationId": "updateproject",
+        "operationId": "updateProject",
         "summary": "Update a project",
         "tags": ["Projects"],
         "parameters": [
@@ -3227,7 +3227,7 @@
         }
       },
       "delete": {
-        "operationId": "deleteproject",
+        "operationId": "deleteProject",
         "summary": "Delete a project",
         "tags": ["Projects"],
         "parameters": [
@@ -3553,7 +3553,7 @@
         }
       },
       "post": {
-        "operationId": "createtask",
+        "operationId": "createTask",
         "summary": "Create a task",
         "tags": ["Tasks"],
         "requestBody": {
@@ -3778,7 +3778,7 @@
     },
     "/tasks/{id}": {
       "get": {
-        "operationId": "gettask",
+        "operationId": "getTask",
         "summary": "Get a task",
         "tags": ["Tasks"],
         "parameters": [
@@ -3961,7 +3961,7 @@
         }
       },
       "patch": {
-        "operationId": "updatetask",
+        "operationId": "updateTask",
         "summary": "Update a task",
         "tags": ["Tasks"],
         "parameters": [
@@ -4188,7 +4188,7 @@
         }
       },
       "delete": {
-        "operationId": "deletetask",
+        "operationId": "deleteTask",
         "summary": "Delete a task",
         "tags": ["Tasks"],
         "parameters": [
@@ -4282,7 +4282,7 @@
     },
     "/time-entries": {
       "get": {
-        "operationId": "listTime entries",
+        "operationId": "listTimeEntries",
         "summary": "List time entries",
         "tags": ["Time entries"],
         "parameters": [
@@ -4591,7 +4591,7 @@
         }
       },
       "post": {
-        "operationId": "createtimeentry",
+        "operationId": "createTimeEntry",
         "summary": "Create a time entry",
         "tags": ["Time entries"],
         "requestBody": {
@@ -4877,7 +4877,7 @@
     },
     "/time-entries/{id}": {
       "get": {
-        "operationId": "gettimeentry",
+        "operationId": "getTimeEntry",
         "summary": "Get a time entry",
         "tags": ["Time entries"],
         "parameters": [
@@ -5097,7 +5097,7 @@
         }
       },
       "patch": {
-        "operationId": "updatetimeentry",
+        "operationId": "updateTimeEntry",
         "summary": "Update a time entry",
         "tags": ["Time entries"],
         "parameters": [
@@ -5385,7 +5385,7 @@
         }
       },
       "delete": {
-        "operationId": "deletetimeentry",
+        "operationId": "deleteTimeEntry",
         "summary": "Delete a time entry",
         "tags": ["Time entries"],
         "parameters": [

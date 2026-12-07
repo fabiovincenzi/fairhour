@@ -1,6 +1,7 @@
 import { createRestHandler } from "@fairhour/api";
 
 import { createRestBackend } from "../_backend";
+import { getDatabase } from "@/lib/db";
 import { logger } from "@/lib/trpc/logger";
 import { createSessionResolver } from "@/lib/trpc/session";
 
@@ -10,7 +11,7 @@ export const runtime = "nodejs";
 
 const handler = createRestHandler({
   resolver: createSessionResolver(),
-  backend: (context) => createRestBackend(context),
+  backend: (context) => createRestBackend(context, getDatabase()),
   logger,
 });
 

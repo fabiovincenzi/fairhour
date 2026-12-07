@@ -163,6 +163,21 @@ describe("the OpenAPI document", () => {
     expect(saved).toEqual(document);
   });
 
+  it("uses unique operationIds that match the OpenAPI pattern", () => {
+    const document = buildOpenApiDocument();
+    const paths = document.paths as Record<string, Record<string, { operationId: string }>>;
+    const operationIds = Object.values(paths).flatMap((operations) =>
+      Object.values(operations).map((operation) => operation.operationId),
+    );
+
+    expect(operationIds).toContain("listTimeEntries");
+    expect(operationIds).toContain("createClient");
+    for (const operationId of operationIds) {
+      expect(operationId).toMatch(/^[A-Za-z0-9._-]+$/);
+    }
+    expect(new Set(operationIds).size).toBe(operationIds.length);
+  });
+
   it("generates input schemas for request bodies and output schemas for responses", () => {
     const document = buildOpenApiDocument();
     const paths = document.paths as Record<
