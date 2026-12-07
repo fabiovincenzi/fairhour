@@ -163,6 +163,9 @@ importers:
       '@fairhour/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@fairhour/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@fairhour/db':
         specifier: workspace:*
         version: link:../../packages/db

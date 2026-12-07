@@ -1,5 +1,6 @@
 import type { Logger } from "pino";
 import type { SessionResolver } from "../context";
+import { can } from "../permissions";
 import { API_PREFIX, buildOpenApiDocument } from "./openapi";
 import { httpProblem, PROBLEM_TYPES, problemResponse, toProblem } from "./problem";
 import { restRoutes, type RestBackendFactory, type RouteDefinition } from "./routes";
@@ -116,6 +117,11 @@ export function createRestHandler({ resolver, backend, logger }: RestHandlerOpti
         throw httpProblem(403, PROBLEM_TYPES.forbidden, "No workspace selected");
       }
 
+      const { route, params } = match;
+      if (route.authorize !== undefined && !can(resolved.workspace.role, route.authorize)) {
+        throw httpProblem(403, PROBLEM_TYPES.forbidden, "Your role does not allow this operation");
+      }
+
       const services = backend({
         userId: resolved.session.userId,
         workspaceId: resolved.workspace.id,
@@ -123,7 +129,6 @@ export function createRestHandler({ resolver, backend, logger }: RestHandlerOpti
         role: resolved.workspace.role,
       });
 
-      const { route, params } = match;
       const parsedParams = route.params === undefined ? params : route.params.parse(params);
       const parsedQuery =
         route.query === undefined ? undefined : route.query.parse(queryObject(url));

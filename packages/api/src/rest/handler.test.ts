@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import type { Logger } from "pino";
 import { describe, expect, it, vi } from "vitest";
-import type { SessionResolver } from "../context";
+import type { SessionResolver, WorkspaceRole } from "../context";
 import { createRestHandler, type RestHandlerOptions } from "./handler";
 import { buildOpenApiDocument } from "./openapi";
 import { HttpProblem, PROBLEM_TYPES, httpProblem, jsonPointer, toProblem } from "./problem";
@@ -23,12 +23,19 @@ function fakeLogger(): Logger {
   return { error: vi.fn() } as unknown as Logger;
 }
 
-function resolver(options: { session?: boolean; workspace?: boolean } = {}): SessionResolver {
+function resolver(
+  options: { session?: boolean; workspace?: boolean; role?: WorkspaceRole } = {},
+): SessionResolver {
   return {
     resolve: () =>
       Promise.resolve({
         session: options.session === false ? null : SESSION,
-        workspace: options.workspace === false ? null : WORKSPACE,
+        workspace:
+          options.workspace === false
+            ? null
+            : options.role === undefined
+              ? WORKSPACE
+              : { ...WORKSPACE, role: options.role },
       }),
   };
 }
@@ -62,6 +69,7 @@ function setup(
   options: {
     session?: boolean;
     workspace?: boolean;
+    role?: WorkspaceRole;
     stores?: Partial<Record<keyof RestBackend, ResourceStore>>;
   } = {},
 ): {
@@ -285,6 +293,61 @@ describe("authentication and routing", () => {
       { method: "GET", path: "/api/v1/clients", status: 500 },
       "public API request failed",
     );
+  });
+});
+
+describe("authorization", () => {
+  it("rejects a viewer write with 403 before calling the store", async () => {
+    const { handler, harness } = setup({ role: "viewer" });
+
+    const response = await handler(
+      request("/api/v1/clients", { method: "POST", body: JSON.stringify(CLIENT) }),
+    );
+
+    expect(response.status).toBe(403);
+    expect((await body(response)).type).toBe(PROBLEM_TYPES.forbidden);
+    expect(harness.clients.create).not.toHaveBeenCalled();
+  });
+
+  it("forbids a member from managing projects and tasks but allows tracking time", async () => {
+    const { handler, harness } = setup({ role: "member" });
+
+    const project = await handler(
+      request("/api/v1/projects", { method: "POST", body: JSON.stringify({}) }),
+    );
+    expect(project.status).toBe(403);
+    expect(harness.projects.create).not.toHaveBeenCalled();
+
+    const task = await handler(
+      request("/api/v1/tasks", { method: "POST", body: JSON.stringify({}) }),
+    );
+    expect(task.status).toBe(403);
+    expect(harness.tasks.create).not.toHaveBeenCalled();
+
+    const entry = await handler(
+      request("/api/v1/time-entries", {
+        method: "POST",
+        body: JSON.stringify({
+          projectId: null,
+          taskId: null,
+          description: "Work",
+          startedAt: "2026-03-02T09:00:00Z",
+          endedAt: "2026-03-02T10:00:00Z",
+          billable: true,
+        }),
+      }),
+    );
+    expect(entry.status).toBe(201);
+    expect(harness.timeEntries.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps reads available to a viewer", async () => {
+    const { handler, harness } = setup({ role: "viewer" });
+    harness.clients.list.mockResolvedValueOnce({ items: [], nextCursor: null });
+
+    const response = await handler(request("/api/v1/clients"));
+
+    expect(response.status).toBe(200);
   });
 });
 

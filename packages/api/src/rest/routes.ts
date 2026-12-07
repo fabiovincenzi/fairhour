@@ -2,6 +2,7 @@ import { groupEntries } from "@fairhour/core";
 import { computationToJson } from "@fairhour/tax-core";
 import type * as z from "zod";
 import type { WorkspaceRole } from "../context";
+import type { WorkspaceAction } from "../permissions";
 import { httpProblem, PROBLEM_TYPES } from "./problem";
 import { toPageDto } from "./serialize";
 import {
@@ -79,6 +80,8 @@ export interface RouteDefinition {
   readonly params?: z.ZodType;
   readonly query?: z.ZodType;
   readonly body?: z.ZodType;
+  /** The workspace action the caller's role must grant before the route runs (PERMISSION_MATRIX). */
+  readonly authorize?: WorkspaceAction;
   readonly successStatus: number;
   readonly response?: z.ZodType;
   run(input: RouteExecution): unknown;
@@ -93,6 +96,8 @@ interface ResourceRouteOptions {
   readonly patch: z.ZodType;
   readonly dto: z.ZodType;
   readonly store: (backend: RestBackend) => ResourceStore;
+  readonly readAction: WorkspaceAction;
+  readonly writeAction: WorkspaceAction;
 }
 
 function notFound(singular: string): never {
@@ -117,6 +122,8 @@ function resourceRoutes({
   patch,
   dto,
   store,
+  readAction,
+  writeAction,
 }: ResourceRouteOptions): readonly RouteDefinition[] {
   const collection = pascalCase(tag);
   const resource = pascalCase(singular);
@@ -128,6 +135,7 @@ function resourceRoutes({
       summary: `List ${tag.toLowerCase()}`,
       tags: [tag],
       query: listQuery,
+      authorize: readAction,
       successStatus: 200,
       response: pageSchema(dto),
       run: async ({ query, backend }) => toPageDto(await store(backend).list(query)),
@@ -139,6 +147,7 @@ function resourceRoutes({
       summary: `Create a ${singular.toLowerCase()}`,
       tags: [tag],
       body: create,
+      authorize: writeAction,
       successStatus: 201,
       response: dto,
       run: async ({ body, backend }) => store(backend).create(body),
@@ -150,6 +159,7 @@ function resourceRoutes({
       summary: `Get a ${singular.toLowerCase()}`,
       tags: [tag],
       params: idParamsSchema,
+      authorize: readAction,
       successStatus: 200,
       response: dto,
       run: async ({ params, backend }) => {
@@ -166,6 +176,7 @@ function resourceRoutes({
       tags: [tag],
       params: idParamsSchema,
       body: patch,
+      authorize: writeAction,
       successStatus: 200,
       response: dto,
       run: async ({ params, body, backend }) => {
@@ -181,6 +192,7 @@ function resourceRoutes({
       summary: `Delete a ${singular.toLowerCase()}`,
       tags: [tag],
       params: idParamsSchema,
+      authorize: writeAction,
       successStatus: 204,
       run: async ({ params, backend }) => {
         const { id } = idParamsSchema.parse(params);
@@ -198,6 +210,7 @@ const timeReportRoute: RouteDefinition = {
   summary: "Group tracked time into a report",
   tags: ["Reports"],
   body: timeReportBodySchema,
+  authorize: "reports:read",
   successStatus: 200,
   response: timeReportDtoSchema,
   run: ({ body }) => {
@@ -219,6 +232,7 @@ const invoiceComputeRoute: RouteDefinition = {
   summary: "Compute an invoice with an installed tax pack",
   tags: ["Invoices"],
   body: invoiceComputeBodySchema,
+  authorize: "workspace:read",
   successStatus: 200,
   response: invoiceComputationDtoSchema,
   run: ({ body }) => {
@@ -246,6 +260,8 @@ export const restRoutes: readonly RouteDefinition[] = [
     patch: clientPatchSchema,
     dto: clientDtoSchema,
     store: (backend) => backend.clients,
+    readAction: "workspace:read",
+    writeAction: "projects:manage",
   }),
   ...resourceRoutes({
     tag: "Projects",
@@ -256,6 +272,8 @@ export const restRoutes: readonly RouteDefinition[] = [
     patch: projectPatchSchema,
     dto: projectDtoSchema,
     store: (backend) => backend.projects,
+    readAction: "workspace:read",
+    writeAction: "projects:manage",
   }),
   ...resourceRoutes({
     tag: "Tasks",
@@ -266,6 +284,8 @@ export const restRoutes: readonly RouteDefinition[] = [
     patch: taskPatchSchema,
     dto: taskDtoSchema,
     store: (backend) => backend.tasks,
+    readAction: "workspace:read",
+    writeAction: "projects:manage",
   }),
   ...resourceRoutes({
     tag: "Time entries",
@@ -276,6 +296,8 @@ export const restRoutes: readonly RouteDefinition[] = [
     patch: timeEntryPatchSchema,
     dto: timeEntryDtoSchema,
     store: (backend) => backend.timeEntries,
+    readAction: "workspace:read",
+    writeAction: "time:track",
   }),
   timeReportRoute,
   invoiceComputeRoute,

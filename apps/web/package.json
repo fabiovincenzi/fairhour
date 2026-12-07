@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@fairhour/api": "workspace:*",
+    "@fairhour/core": "workspace:*",
     "@fairhour/db": "workspace:*",
     "@fairhour/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.4",

@@ -1,4 +1,5 @@
 import {
+  can,
   encodeCursor,
   decodeCursor,
   httpProblem,
@@ -7,11 +8,13 @@ import {
   type RestBackend,
   type RestBackendContext,
 } from "@fairhour/api";
+import { epochSeconds } from "@fairhour/core";
 import {
   ClientsRepository,
   ProjectsRepository,
   TasksRepository,
   forWorkspace,
+  toRepositoryError,
   type Client,
   type ClientListOptions,
   type DatabaseClient,
@@ -78,7 +81,9 @@ function iso(value: unknown): string {
 }
 
 function secondsBetween(startedAt: string, endedAt: string): bigint {
-  return BigInt(Math.max(0, Math.floor((Date.parse(endedAt) - Date.parse(startedAt)) / 1000)));
+  const start = epochSeconds(startedAt);
+  const end = epochSeconds(endedAt);
+  return end > start ? end - start : 0n;
 }
 
 async function query(
@@ -86,7 +91,12 @@ async function query(
   text: string,
   parameters: readonly SqlParameter[],
 ): Promise<readonly Row[]> {
-  return await database.sql.unsafe(text, [...parameters]);
+  try {
+    return await database.sql.unsafe(text, [...parameters]);
+  } catch (error) {
+    const mapped = toRepositoryError(error);
+    throw mapped ?? error;
+  }
 }
 
 export function createTimeEntryStore(
@@ -103,6 +113,13 @@ export function createTimeEntryStore(
       [workspaceId, id],
     );
     return rows[0];
+  }
+
+  /** Members may only change their own entries; managing other people's needs `time:manage-others`. */
+  function assertCanManage(row: Row): void {
+    if (String(row.userId) !== userId && !can(context.role, "time:manage-others")) {
+      throw httpProblem(403, PROBLEM_TYPES.forbidden, "You can only manage your own time entries");
+    }
   }
 
   return {
@@ -207,6 +224,7 @@ export function createTimeEntryStore(
     async update(id, input) {
       const current = await find(id);
       if (current === undefined) return null;
+      assertCanManage(current);
       const patch = input as TimeEntryWrite;
       const merged = { ...current, ...patch };
       const duration =
@@ -247,6 +265,9 @@ export function createTimeEntryStore(
     },
 
     async delete(id) {
+      const current = await find(id);
+      if (current === undefined) return false;
+      assertCanManage(current);
       const rows = await query(
         database,
         `update time_entries set deleted_at = now(), deleted_by = $3, updated_by = $3,

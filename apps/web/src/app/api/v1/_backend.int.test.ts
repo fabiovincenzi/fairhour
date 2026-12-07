@@ -225,4 +225,38 @@ describe("time entries store: tenant isolation", () => {
     expect(await firstStore.get(own.id)).toBeNull();
     expect(await secondStore.get(own.id)).toBeNull();
   });
+
+  it("forbids a member from changing another user's entry", async () => {
+    const { first, second } = await createWorkspacePair("ownership");
+    const ownerStore = storeFor(first);
+    const entry = await createEntry(ownerStore, {
+      description: "Original",
+      startedAt: "2026-04-01T08:00:00Z",
+      endedAt: "2026-04-01T09:00:00Z",
+    });
+
+    const memberStore = createTimeEntryStore(
+      { ...first, userId: second.userId, role: "member" },
+      database.client,
+    );
+    await expect(memberStore.update(entry.id, { description: "stolen" })).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(memberStore.delete(entry.id)).rejects.toMatchObject({ status: 403 });
+    expect(await ownerStore.get(entry.id)).toMatchObject({ description: "Original" });
+  });
+
+  it("maps a database constraint violation to a repository error", async () => {
+    const { first } = await createWorkspacePair("constraint");
+    const store = storeFor(first);
+    const entry = await createEntry(store, {
+      description: "Work",
+      startedAt: "2026-04-02T09:00:00Z",
+      endedAt: "2026-04-02T10:00:00Z",
+    });
+
+    await expect(store.update(entry.id, { endedAt: "2026-04-02T08:00:00Z" })).rejects.toMatchObject(
+      { code: "constraint-violation" },
+    );
+  });
 });
