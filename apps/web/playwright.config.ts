@@ -19,6 +19,11 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      // The whole suite signs in from the same address (localhost), so it would otherwise trip
+      // the production auth rate limit and get a 429 instead of the check-email page or a redirect.
+      RATE_LIMIT_AUTH_MAX: "1000",
+    },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
