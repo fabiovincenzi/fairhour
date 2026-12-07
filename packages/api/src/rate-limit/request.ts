@@ -14,3 +14,16 @@ export function clientRateLimitKey(request: Request): string {
 
   return "unknown";
 }
+
+/**
+ * The public API key: the bearer token when the request carries one, so each personal access token
+ * gets its own bucket, and the client identifier otherwise. The limiter hashes the result before
+ * storing it, so the token never reaches the store in clear text.
+ */
+export function apiRateLimitKey(request: Request): string {
+  const authorization = request.headers.get("authorization")?.trim();
+  const bearer = authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+  if (bearer !== undefined && bearer !== "") return bearer;
+
+  return clientRateLimitKey(request);
+}

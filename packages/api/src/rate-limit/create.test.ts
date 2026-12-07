@@ -32,7 +32,8 @@ describe("createRateLimitStore", () => {
   });
 
   it("builds the postgres store when a client is provided", async () => {
-    const sql = fakeSql([undefined, [{ count: 4 }]]);
+    // create table, create index, prune, then the upsert that returns the counter.
+    const sql = fakeSql([undefined, undefined, undefined, [{ count: 4 }]]);
     const store = createRateLimitStore(postgresEnv, { sql });
 
     await expect(

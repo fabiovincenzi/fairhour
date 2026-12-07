@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientRateLimitKey } from "./request";
+import { apiRateLimitKey, clientRateLimitKey } from "./request";
 
 function request(headers: Record<string, string> = {}): Request {
   return new Request("http://localhost/api/auth/sign-in", { headers });
@@ -27,5 +27,18 @@ describe("clientRateLimitKey", () => {
   it("shares the unknown bucket when no address is present", () => {
     expect(clientRateLimitKey(request())).toBe("unknown");
     expect(clientRateLimitKey(request({ "x-forwarded-for": "  " }))).toBe("unknown");
+  });
+});
+
+describe("apiRateLimitKey", () => {
+  it("uses the bearer token, so each personal access token has its own bucket", () => {
+    expect(apiRateLimitKey(request({ authorization: "Bearer pat_12345" }))).toBe("pat_12345");
+    expect(apiRateLimitKey(request({ authorization: "bearer   pat_12345 " }))).toBe("pat_12345");
+  });
+
+  it("falls back to the client identifier when the request carries no token", () => {
+    expect(apiRateLimitKey(request({ "x-forwarded-for": "203.0.113.7" }))).toBe("203.0.113.7");
+    expect(apiRateLimitKey(request({ authorization: "Basic abc" }))).toBe("unknown");
+    expect(apiRateLimitKey(request({ authorization: "Bearer   " }))).toBe("unknown");
   });
 });

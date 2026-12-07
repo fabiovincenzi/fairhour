@@ -13,26 +13,41 @@ export interface RateLimitSql {
 }
 
 /**
- * A shared counter table. `window_start` identifies the fixed window; an upsert increments it or
- * resets it when the window moved on, in one atomic statement, so instances cannot race.
+ * A shared counter table. `window_start` identifies the fixed window and `window_ms` its length,
+ * so expired counters can be deleted; an upsert increments the current window or resets it when the
+ * window moved on, in one atomic statement, so instances cannot race.
  */
 const CREATE_TABLE_SQL = `
 create table if not exists ${RATE_LIMIT_TABLE} (
   key text primary key,
   window_start timestamptz not null,
+  window_ms integer not null check (window_ms > 0),
   count integer not null check (count >= 0)
 )`;
 
+const CREATE_INDEX_SQL = `
+create index if not exists ${RATE_LIMIT_TABLE}_window_start_idx
+on ${RATE_LIMIT_TABLE} (window_start)`;
+
+/** Delete every counter whose window has ended, so unique keys cannot grow the table forever. */
+const PRUNE_SQL = `
+delete from ${RATE_LIMIT_TABLE}
+where window_start + (window_ms * interval '1 millisecond') <= $1`;
+
 const INCREMENT_SQL = `
-insert into ${RATE_LIMIT_TABLE} (key, window_start, count)
-values ($1, $2, 1)
+insert into ${RATE_LIMIT_TABLE} (key, window_start, window_ms, count)
+values ($1, $2, $3, 1)
 on conflict (key) do update set
   count = case
     when ${RATE_LIMIT_TABLE}.window_start = excluded.window_start then ${RATE_LIMIT_TABLE}.count + 1
     else 1
   end,
-  window_start = excluded.window_start
+  window_start = excluded.window_start,
+  window_ms = excluded.window_ms
 returning count`;
+
+/** How often one instance sweeps expired rows; more instances simply sweep more often. */
+export const PRUNE_INTERVAL_MS = 60_000;
 
 const incrementRowSchema = z.object({ count: z.coerce.number().int().nonnegative() });
 
@@ -48,24 +63,29 @@ export interface PostgresRateLimitStore extends RateLimitStore {
  */
 export function createPostgresRateLimitStore(sql: RateLimitSql): PostgresRateLimitStore {
   let ready: Promise<void> | undefined;
+  let lastPrune = Number.NEGATIVE_INFINITY;
 
   const init = (): Promise<void> => {
-    ready ??= sql.unsafe(CREATE_TABLE_SQL).then(
-      () => undefined,
-      (error: unknown) => {
-        // Do not cache a failure: a transient database error must not disable limiting forever.
-        ready = undefined;
-        throw error;
-      },
-    );
+    ready ??= (async () => {
+      await sql.unsafe(CREATE_TABLE_SQL);
+      await sql.unsafe(CREATE_INDEX_SQL);
+    })().catch((error: unknown) => {
+      // Do not cache a failure: a transient database error must not disable limiting forever.
+      ready = undefined;
+      throw error;
+    });
     return ready;
   };
 
   return {
     init,
-    async increment({ key, windowStart }: RateLimitIncrement): Promise<number> {
+    async increment({ key, windowStart, windowMs, now }: RateLimitIncrement): Promise<number> {
       await init();
-      const rows = await sql.unsafe(INCREMENT_SQL, [key, new Date(windowStart)]);
+      if (now - lastPrune >= PRUNE_INTERVAL_MS) {
+        await sql.unsafe(PRUNE_SQL, [new Date(now)]);
+        lastPrune = now;
+      }
+      const rows = await sql.unsafe(INCREMENT_SQL, [key, new Date(windowStart), windowMs]);
       const row = incrementRowSchema.safeParse(Array.isArray(rows) ? rows[0] : undefined);
       if (!row.success) {
         throw new Error("Invalid rate limit counter row from PostgreSQL");
