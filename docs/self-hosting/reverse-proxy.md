@@ -56,6 +56,8 @@ Static configuration needs the entry point and the Let's Encrypt resolver:
 ```yaml
 # /etc/traefik/traefik.yml
 entryPoints:
+  web:
+    address: ":80"
   websecure:
     address: ":443"
 certificatesResolvers:

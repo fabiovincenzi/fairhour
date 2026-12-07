@@ -74,8 +74,8 @@ Notes:
   `.env.example`; add them by hand. The [environment reference](environment.md) documents every
   variable with its default.
 - Never keep the `replace-me-…` placeholders from `.env.example`: production rejects a
-  `BETTER_AUTH_SECRET` shorter than 32 characters, and any placeholder secret fails at the first
-  sign-in.
+  `BETTER_AUTH_SECRET` shorter than 32 characters, and any placeholder secret makes the container
+  fail at startup.
 - `BETTER_AUTH_SECRET` signs sessions: changing it signs everybody out. `SHARE_LINK_SECRET` signs
   read-only report links: changing it invalidates every existing link.
 - Leave `SMTP_USER` and `SMTP_PASSWORD` empty only for a relay that needs no authentication.
