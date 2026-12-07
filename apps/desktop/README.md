@@ -14,6 +14,14 @@ configured server.
 The token is currently stored in the WebView's local storage. OS keychain/secret-service storage
 is a follow-up item, together with the rest of the desktop hardening.
 
+## Activity suggestions
+
+Activity suggestions are **off by default**. When enabled, the Rust backend reports only the name
+of the frontmost app (an IDE, design tool or video editor) about once a minute; window titles,
+file names and keystrokes are never read. The WebView keeps the samples in local storage on the
+device, turns them into time entries you confirm or dismiss, and offers a one-click wipe. Nothing
+is uploaded: only an entry you confirm is meant for your Fairhour server.
+
 ## Commands
 
 ```bash
