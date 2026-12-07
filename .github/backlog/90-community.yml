@@ -264,6 +264,7 @@ items:
     priority: P3
     size: S
     status: ready
+    state: done
     labels: ["good first issue"]
     depends_on: [CORE-002]
     body: |
