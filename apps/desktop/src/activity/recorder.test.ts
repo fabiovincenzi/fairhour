@@ -95,10 +95,10 @@ describe("recordFrontmost", () => {
     expect(next.samples).toEqual([sample(0, 6)]);
   });
 
-  it("closes the last sample when no frontmost app is reported", () => {
+  it("keeps the last sample at its last in-front time when no app is reported", () => {
     const next = recordFrontmost(state(true, [sample(0, 1)]), null, iso(3));
 
-    expect(next.samples).toEqual([sample(0, 3)]);
+    expect(next.samples).toEqual([sample(0, 1)]);
   });
 
   it("ignores a missing app when there is no history", () => {
@@ -106,10 +106,18 @@ describe("recordFrontmost", () => {
     expect(recordFrontmost(initial, null, iso(3))).toBe(initial);
   });
 
-  it("closes the last sample when another, non-work app comes forward", () => {
+  it("keeps the last sample when another, non-work app comes forward", () => {
     const next = recordFrontmost(state(true, [sample(0, 1)]), app("Slack"), iso(4));
 
-    expect(next.samples).toEqual([sample(0, 4)]);
+    expect(next.samples).toEqual([sample(0, 1)]);
+  });
+
+  it("does not grow the last sample across consecutive non-work polls", () => {
+    const initial = state(true, [sample(0, 1)]);
+    const firstNonWork = recordFrontmost(initial, app("Slack"), iso(4));
+    const secondNonWork = recordFrontmost(firstNonWork, app("Google Chrome"), iso(20));
+
+    expect(secondNonWork.samples).toEqual([sample(0, 1)]);
   });
 
   it("does not move the end backwards when the clock jumps back", () => {

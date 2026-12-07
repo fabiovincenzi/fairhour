@@ -13,19 +13,10 @@ export interface RecordOptions {
   readonly mergeGapSeconds?: number;
 }
 
-function closeLastSample(state: ActivityState, at: string, atMilliseconds: number): ActivityState {
-  const samples = state.samples;
-  const last = samples[samples.length - 1];
-  if (last === undefined) return state;
-  const lastEnd = Date.parse(last.endedAt);
-  if (!Number.isFinite(lastEnd) || atMilliseconds <= lastEnd) return state;
-  const closed: ActivitySample = { ...last, endedAt: at };
-  return { ...state, samples: [...samples.slice(0, -1), closed] };
-}
-
 /**
  * Records one poll of the frontmost app into the local log. When collection is off, or the app is
- * not a recognised work app, nothing is stored beyond closing the previous range.
+ * not a recognised work app, nothing is stored: the last sample keeps the end time of its last
+ * in-front poll, so time in other apps is never attributed to it.
  */
 export function recordFrontmost(
   state: ActivityState,
@@ -37,12 +28,10 @@ export function recordFrontmost(
   const atMilliseconds = Date.parse(at);
   if (!Number.isFinite(atMilliseconds)) return state;
 
-  if (app === null) return closeLastSample(state, at, atMilliseconds);
+  if (app === null) return state;
 
   const category = categorizeApp(app);
-  if (!isSuggestableCategory(category)) {
-    return closeLastSample(state, at, atMilliseconds);
-  }
+  if (!isSuggestableCategory(category)) return state;
 
   const samples = state.samples;
   const last = samples[samples.length - 1];
