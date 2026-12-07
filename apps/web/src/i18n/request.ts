@@ -3,10 +3,11 @@ import { getRequestConfig } from "next-intl/server";
 
 import en from "../../messages/en.json";
 import it from "../../messages/it.json";
+import nl from "../../messages/nl.json";
 import { defaultLocale, isLocale, localeCookieName, timeZoneCookieName } from "./config";
 import { fallbackTimeZone, isValidTimeZone } from "./time-zones";
 
-const messages = { en, it };
+const messages = { en, it, nl };
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
