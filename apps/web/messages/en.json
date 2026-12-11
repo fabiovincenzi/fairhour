@@ -201,5 +201,42 @@
     "deliveryError": "Error: {message}",
     "showDeliveries": "Show deliveries",
     "hideDeliveries": "Hide deliveries"
+  },
+  "tokens": {
+    "title": "API tokens",
+    "description": "Personal access tokens for scripts and the desktop app.",
+    "createTitle": "Create a token",
+    "createDescription": "Choose what the token can do and when it expires.",
+    "createdTitle": "Your new token",
+    "createdDescription": "Copy it now: for security, it will not be shown again.",
+    "tokenValue": "Token",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Could not copy the token. Select it and copy it manually.",
+    "name": "Name",
+    "nameHint": "A label to recognize the token later.",
+    "namePlaceholder": "Deploy bot",
+    "scopes": "Scopes",
+    "scopesHint": "Read tokens can fetch data; write tokens can also change it.",
+    "scopesRequired": "Choose at least one scope.",
+    "scope": {
+      "read": "Read",
+      "write": "Write"
+    },
+    "expiry": "Expiry date",
+    "expiryHint": "Optional. The token stops working at the end of this day (UTC).",
+    "create": "Create token",
+    "creating": "Creating…",
+    "listTitle": "Your tokens",
+    "listDescription": "Tokens you created in this workspace. Revoked tokens cannot be used.",
+    "loading": "Loading tokens…",
+    "empty": "You have not created a token yet.",
+    "expiresOn": "Expires {date}",
+    "noExpiry": "No expiry",
+    "lastUsed": "Last used {date}",
+    "neverUsed": "Never used",
+    "revoked": "Revoked",
+    "revoke": "Revoke",
+    "revoking": "Revoking…"
   }
 }

@@ -201,5 +201,42 @@
     "deliveryError": "Errore: {message}",
     "showDeliveries": "Mostra le consegne",
     "hideDeliveries": "Nascondi le consegne"
+  },
+  "tokens": {
+    "title": "Token API",
+    "description": "Token di accesso personale per script e per l'app desktop.",
+    "createTitle": "Crea un token",
+    "createDescription": "Scegli cosa può fare il token e quando scade.",
+    "createdTitle": "Il tuo nuovo token",
+    "createdDescription": "Copialo ora: per sicurezza non verrà più mostrato.",
+    "tokenValue": "Token",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyFailed": "Impossibile copiare il token. Selezionalo e copialo manualmente.",
+    "name": "Nome",
+    "nameHint": "Un'etichetta per riconoscere il token in seguito.",
+    "namePlaceholder": "Bot di deploy",
+    "scopes": "Ambiti",
+    "scopesHint": "I token di lettura possono leggere i dati; quelli di scrittura possono anche modificarli.",
+    "scopesRequired": "Scegli almeno un ambito.",
+    "scope": {
+      "read": "Lettura",
+      "write": "Scrittura"
+    },
+    "expiry": "Data di scadenza",
+    "expiryHint": "Facoltativa. Il token smette di funzionare alla fine di questo giorno (UTC).",
+    "create": "Crea token",
+    "creating": "Creazione…",
+    "listTitle": "I tuoi token",
+    "listDescription": "I token che hai creato in questo workspace. I token revocati non possono essere usati.",
+    "loading": "Caricamento dei token…",
+    "empty": "Non hai ancora creato un token.",
+    "expiresOn": "Scade il {date}",
+    "noExpiry": "Nessuna scadenza",
+    "lastUsed": "Ultimo uso {date}",
+    "neverUsed": "Mai usato",
+    "revoked": "Revocato",
+    "revoke": "Revoca",
+    "revoking": "Revoca…"
   }
 }

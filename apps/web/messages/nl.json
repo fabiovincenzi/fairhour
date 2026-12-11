@@ -201,5 +201,42 @@
     "deliveryError": "Fout: {message}",
     "showDeliveries": "Leveringen tonen",
     "hideDeliveries": "Leveringen verbergen"
+  },
+  "tokens": {
+    "title": "API-tokens",
+    "description": "Persoonlijke toegangstokens voor scripts en de desktopapp.",
+    "createTitle": "Een token aanmaken",
+    "createDescription": "Kies wat het token mag en wanneer het verloopt.",
+    "createdTitle": "Je nieuwe token",
+    "createdDescription": "Kopieer het nu: om veiligheidsredenen wordt het niet opnieuw getoond.",
+    "tokenValue": "Token",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "copyFailed": "Het token kon niet worden gekopieerd. Selecteer het en kopieer het handmatig.",
+    "name": "Naam",
+    "nameHint": "Een label om het token later te herkennen.",
+    "namePlaceholder": "Deploy-bot",
+    "scopes": "Bereiken",
+    "scopesHint": "Leestokens kunnen gegevens ophalen; schrijftokens kunnen ze ook wijzigen.",
+    "scopesRequired": "Kies ten minste één bereik.",
+    "scope": {
+      "read": "Lezen",
+      "write": "Schrijven"
+    },
+    "expiry": "Vervaldatum",
+    "expiryHint": "Optioneel. Het token stopt aan het einde van deze dag (UTC).",
+    "create": "Token aanmaken",
+    "creating": "Aanmaken…",
+    "listTitle": "Je tokens",
+    "listDescription": "Tokens die je in deze werkruimte hebt aangemaakt. Ingetrokken tokens kunnen niet worden gebruikt.",
+    "loading": "Tokens laden…",
+    "empty": "Je hebt nog geen token aangemaakt.",
+    "expiresOn": "Verloopt op {date}",
+    "noExpiry": "Geen vervaldatum",
+    "lastUsed": "Laatst gebruikt {date}",
+    "neverUsed": "Nooit gebruikt",
+    "revoked": "Ingetrokken",
+    "revoke": "Intrekken",
+    "revoking": "Intrekken…"
   }
 }

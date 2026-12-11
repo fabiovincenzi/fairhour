@@ -38,6 +38,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [API-002]
     body: |
       Users create scoped tokens; only a hash is stored; tokens are shown once.
@@ -72,6 +73,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [API-002]
     body: |
       Render the OpenAPI spec on the docs site with authentication and webhook guides.
