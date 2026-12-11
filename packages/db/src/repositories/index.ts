@@ -15,4 +15,5 @@ export * from "./rates.ts";
 export * from "./tags.ts";
 export * from "./tasks.ts";
 export * from "./users.ts";
+export * from "./webhooks.ts";
 export * from "./workspaces.ts";

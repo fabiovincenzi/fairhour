@@ -4,6 +4,7 @@ import { projectsRouter } from "./projects";
 import { tagsRouter } from "./tags";
 import { tasksRouter } from "./tasks";
 import { taxPacksRouter } from "./tax-packs";
+import { webhooksRouter } from "../webhooks/router";
 
 export * from "./clients";
 export * from "./projects";
@@ -21,6 +22,7 @@ export const appRouter = router({
   projects: projectsRouter,
   tasks: tasksRouter,
   tags: tagsRouter,
+  webhooks: webhooksRouter,
 });
 
 export type AppRouter = typeof appRouter;
