@@ -11,6 +11,16 @@ export interface ResolvedAddress {
 /** Resolve a host name to every address a connection could use. */
 export type HostResolver = (hostname: string) => Promise<readonly ResolvedAddress[]>;
 
+/**
+ * A validated webhook target. `addresses` holds the exact addresses the caller must connect to; a
+ * host name is never resolved again, so a rebinding host cannot swap a public address for a
+ * private one after validation.
+ */
+export interface SafeWebhookTarget {
+  readonly url: URL;
+  readonly addresses: readonly ResolvedAddress[];
+}
+
 /** A webhook target is malformed, not HTTPS or points into a private network. */
 export class UnsafeWebhookUrlError extends Error {
   override readonly name = "UnsafeWebhookUrlError";
@@ -102,14 +112,14 @@ async function resolveWithDns(hostname: string): Promise<readonly ResolvedAddres
 }
 
 /**
- * Validate and resolve a webhook target before a request is sent. The caller must also use the
- * returned URL for the request and must not follow redirects, so a public host cannot bounce the
- * request into a private network.
+ * Validate and resolve a webhook target before a request is sent. The returned target carries the
+ * exact addresses the caller must connect to; the caller must not re-resolve the host name and must
+ * not follow redirects, so a rebinding host cannot bounce the request into a private network.
  */
 export async function assertSafeWebhookUrl(
   value: string,
   resolveHost: HostResolver = resolveWithDns,
-): Promise<URL> {
+): Promise<SafeWebhookTarget> {
   const result = webhookUrlSchema.safeParse(value);
   if (!result.success) {
     throw new UnsafeWebhookUrlError(
@@ -127,9 +137,10 @@ export async function assertSafeWebhookUrl(
     throw new UnsafeWebhookUrlError();
   }
 
-  if (isIP(hostname) !== 0) {
+  const family = isIP(hostname);
+  if (family !== 0) {
     if (isBlockedIp(hostname)) throw new UnsafeWebhookUrlError();
-    return url;
+    return { url, addresses: [{ address: hostname, family }] };
   }
 
   let addresses: readonly ResolvedAddress[];
@@ -141,5 +152,5 @@ export async function assertSafeWebhookUrl(
   if (addresses.length === 0 || addresses.some((entry) => isBlockedIp(entry.address))) {
     throw new UnsafeWebhookUrlError();
   }
-  return url;
+  return { url, addresses };
 }

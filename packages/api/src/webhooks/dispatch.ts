@@ -14,6 +14,10 @@ export interface WebhookEventStore {
  * Queue a domain event for every active webhook subscribed to it. A paused or archived webhook
  * is skipped (the repository returns null), so it receives no event. Returns how many deliveries
  * were queued.
+ *
+ * This is the integration point for domain events: once the time-entry and invoice routers emit
+ * `time_entry.created`, `invoice.computed` and the other event names, they call this with the
+ * event payload. Until those routers land it is exercised by the tests only.
  */
 export async function dispatchWebhookEvent({
   repository,

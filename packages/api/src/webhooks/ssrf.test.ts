@@ -61,17 +61,18 @@ describe("isBlockedIp", () => {
 });
 
 describe("assertSafeWebhookUrl", () => {
-  it("accepts a public HTTPS host", async () => {
-    const url = await assertSafeWebhookUrl("https://example.com/fairhour/events", publicHost);
-    expect(url.href).toBe("https://example.com/fairhour/events");
+  it("accepts a public HTTPS host and returns its resolved addresses", async () => {
+    const target = await assertSafeWebhookUrl("https://example.com/fairhour/events", publicHost);
+    expect(target.url.href).toBe("https://example.com/fairhour/events");
+    expect(target.addresses).toEqual([{ address: "93.184.216.34", family: 4 }]);
   });
 
   it("accepts a public IP literal without doing DNS", async () => {
     const resolver: HostResolver = () =>
       Promise.reject(new Error("DNS must not run for a literal IP"));
-    await expect(assertSafeWebhookUrl("https://8.8.8.8/hook", resolver)).resolves.toBeInstanceOf(
-      URL,
-    );
+    const target = await assertSafeWebhookUrl("https://8.8.8.8/hook", resolver);
+    expect(target.url.href).toBe("https://8.8.8.8/hook");
+    expect(target.addresses).toEqual([{ address: "8.8.8.8", family: 4 }]);
   });
 
   it("rejects private IP literals", async () => {

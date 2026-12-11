@@ -311,4 +311,40 @@ describe("webhooks repository", () => {
       deliveredAt: "2026-01-01T00:01:00.000Z",
     });
   });
+
+  it("reclaims a delivery stranded in delivering after a crashed worker", async () => {
+    const repo = repository(first);
+    const webhook = await repo.create({
+      name: "Stranded",
+      url: "https://example.com/hooks/stranded",
+      events: ["time_entry.created"],
+    });
+    const delivery = await repo.enqueueDelivery({
+      webhookId: webhook.webhook.id,
+      event: "time_entry.created",
+      payload: { id: "entry-1" },
+    });
+    if (delivery === null) throw new Error("expected a delivery");
+
+    // A worker claims the row and crashes before writing any terminal or pending outcome.
+    await repo.markDelivery(delivery.id, {
+      status: "delivering",
+      at: "2026-01-01T00:00:00.000Z",
+    });
+
+    const queue = new WebhookDeliveryQueue(database.db);
+    const now = new Date("2026-01-01T00:05:00.000Z");
+    const claimed = await queue.claimDue(now, 10);
+    const reclaimed = claimed.find((item) => item.delivery.id === delivery.id);
+    expect(reclaimed).toMatchObject({
+      delivery: { status: "delivering", id: delivery.id },
+      webhook: { id: webhook.webhook.id, active: true, archivedAt: null },
+    });
+
+    await queue.markDelivery(first.workspaceId, delivery.id, {
+      status: "succeeded",
+      at: "2026-01-01T00:06:00.000Z",
+      responseStatus: 204,
+    });
+  });
 });

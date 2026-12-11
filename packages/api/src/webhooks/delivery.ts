@@ -1,5 +1,12 @@
 import type { JsonObject, Webhook, WebhookDelivery, WebhookDeliveryResult } from "@fairhour/db";
-import { assertSafeWebhookUrl, type HostResolver } from "./ssrf.ts";
+import type { LookupFunction } from "node:net";
+import { Agent, type Dispatcher } from "undici";
+import {
+  assertSafeWebhookUrl,
+  type HostResolver,
+  type ResolvedAddress,
+  type SafeWebhookTarget,
+} from "./ssrf.ts";
 import {
   signWebhookPayload,
   unixTimestamp,
@@ -90,18 +97,54 @@ function retryAt(
   return new Date(now.getTime() + Math.min(delay, WEBHOOK_BACKOFF_MAX_MS));
 }
 
-function retryAfterFromHeaders(headers: Headers): number | undefined {
+function retryAfterFromHeaders(headers: Headers, now: Date): number | undefined {
   const value = headers.get("retry-after");
   if (value === null) return undefined;
   if (/^\d+$/u.test(value.trim())) return Number(value) * 1000;
   const date = Date.parse(value);
-  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
+  return Number.isNaN(date) ? undefined : Math.max(0, date - now.getTime());
 }
 
 /**
- * Send one signed webhook request. SSRF is checked before every attempt, redirects are not
- * followed, and a failed attempt gets an exponential `nextAttemptAt` until the attempt budget is
- * exhausted.
+ * A DNS lookup that returns only the addresses validated by {@link assertSafeWebhookUrl}. Wiring it
+ * into the undici connector pins the connection so the host name is never resolved a second time.
+ */
+export function pinnedLookup(addresses: readonly ResolvedAddress[]): LookupFunction {
+  return (_hostname, options, callback) => {
+    if (options.all) {
+      callback(
+        null,
+        addresses.map(({ address, family }) => ({ address, family })),
+      );
+      return;
+    }
+    const first = addresses[0];
+    if (first === undefined) {
+      callback(new Error("The webhook host resolved to no address"), []);
+      return;
+    }
+    callback(null, first.address, first.family);
+  };
+}
+
+/** A one-shot dispatcher whose connector uses only the validated addresses. */
+function createPinnedDispatcher(target: SafeWebhookTarget): Dispatcher {
+  return new Agent({ connect: { lookup: pinnedLookup(target.addresses) } });
+}
+
+/** Close a dispatcher after the request is done; a failed close must not mask the outcome. */
+async function closeDispatcher(dispatcher: Dispatcher): Promise<void> {
+  try {
+    await dispatcher.close();
+  } catch {
+    // Best effort: the socket is closed when the process exits even if graceful close fails.
+  }
+}
+
+/**
+ * Send one signed webhook request. SSRF is checked before every attempt and the connection is
+ * pinned to the validated addresses, redirects are not followed, and a failed attempt gets an
+ * exponential `nextAttemptAt` until the attempt budget is exhausted.
  */
 export async function deliverWebhook({
   target,
@@ -114,9 +157,9 @@ export async function deliverWebhook({
 }: DeliverWebhookOptions): Promise<WebhookDeliveryOutcome> {
   const attempt = Math.max(1, delivery.attempts + 1);
 
-  let url: URL;
+  let safeTarget: SafeWebhookTarget;
   try {
-    url = await assertSafeWebhookUrl(target.url, resolveHost);
+    safeTarget = await assertSafeWebhookUrl(target.url, resolveHost);
   } catch (error) {
     return {
       status: "failed",
@@ -132,9 +175,16 @@ export async function deliverWebhook({
   const timestamp = unixTimestamp(now);
   const signature = signWebhookPayload(target.secret, timestamp, body);
 
+  // Pin the connection to the addresses validated above so a rebinding host cannot swap a public
+  // address for a private one between validation and the request being sent.
+  const dispatcher = createPinnedDispatcher(safeTarget);
+
   let response: Response;
   try {
-    response = await fetchImpl(url, {
+    // The undici dispatcher pins the connection to the validated addresses. It is a Node-only
+    // `RequestInit` member, so the whole options object is asserted through `unknown` rather than
+    // fighting the DOM `RequestInit` that apps/web typechecks this package with.
+    const init = {
       method: "POST",
       headers: {
         "content-type": "application/json; charset=utf-8",
@@ -147,8 +197,11 @@ export async function deliverWebhook({
       body,
       redirect: "manual",
       signal: AbortSignal.timeout(timeoutMs),
-    });
+      dispatcher,
+    } as unknown as RequestInit;
+    response = await fetchImpl(safeTarget.url, init);
   } catch (error) {
+    await closeDispatcher(dispatcher);
     return {
       status: "failed",
       at: now,
@@ -165,6 +218,7 @@ export async function deliverWebhook({
   } catch {
     responseText = "";
   }
+  await closeDispatcher(dispatcher);
   const responseExcerpt =
     responseText === "" ? null : responseText.slice(0, WEBHOOK_RESPONSE_EXCERPT_LIMIT);
 
@@ -187,7 +241,7 @@ export async function deliverWebhook({
     responseExcerpt,
     error: `The webhook endpoint answered with HTTP ${response.status}`,
     nextAttemptAt: retryable
-      ? retryAt(attempt, now, maxAttempts, retryAfterFromHeaders(response.headers))
+      ? retryAt(attempt, now, maxAttempts, retryAfterFromHeaders(response.headers, now))
       : null,
   };
 }

@@ -161,6 +161,12 @@ const cursorSchema = z.object({ createdAt: z.iso.datetime(), id: z.uuid() });
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 200;
+/**
+ * A delivery claimed by the worker must be written back within this window. Rows left in
+ * `delivering` for longer are stranded (for example a crashed worker) and are reclaimed as pending
+ * by the next {@link WebhookDeliveryQueue.claimDue}.
+ */
+export const WEBHOOK_DELIVERY_LEASE_MS = 60_000;
 const SECRET_PREFIX = "whsec_";
 const SECRET_BYTES = 32;
 const CIPHER_VERSION = "v1";
@@ -635,15 +641,30 @@ export class WebhookDeliveryQueue {
 
   /**
    * Claim up to `limit` due pending deliveries of active, non-archived webhooks, atomically.
-   * `SKIP LOCKED` lets several workers poll the same queue without delivering a row twice.
+   * `SKIP LOCKED` lets several workers poll the same queue without delivering a row twice. Rows
+   * stranded in `delivering` for longer than {@link WEBHOOK_DELIVERY_LEASE_MS} (a worker that
+   * crashed after the claim) are first reset to `pending` so they are delivered again.
    */
   async claimDue(
     now: Date = new Date(),
     limit: number = DEFAULT_PAGE_SIZE,
+    leaseTimeoutMs: number = WEBHOOK_DELIVERY_LEASE_MS,
   ): Promise<readonly ClaimedWebhookDelivery[]> {
     const batch = pageLimit(limit);
+    const staleBefore = new Date(now.getTime() - leaseTimeoutMs);
     return guardQuery(() =>
       this.#db.transaction(async (tx) => {
+        // Reclaim deliveries stranded in `delivering` by a crashed worker.
+        await tx
+          .update(webhookDeliveries)
+          .set({ status: "pending", nextAttemptAt: now })
+          .where(
+            and(
+              eq(webhookDeliveries.status, "delivering"),
+              lte(webhookDeliveries.lastAttemptAt, staleBefore),
+            ),
+          );
+
         const due = await tx
           .select({ id: webhookDeliveries.id })
           .from(webhookDeliveries)

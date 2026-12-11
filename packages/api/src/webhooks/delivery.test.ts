@@ -5,6 +5,7 @@ import {
   deliverWebhook,
   isRetryableWebhookStatus,
   MAX_WEBHOOK_ATTEMPTS,
+  pinnedLookup,
   processWebhookDelivery,
   WEBHOOK_RESPONSE_EXCERPT_LIMIT,
 } from "./delivery.ts";
@@ -53,6 +54,34 @@ describe("retry policy", () => {
     for (const status of [200, 201, 400, 401, 403, 404, 409, 410, 422]) {
       expect(isRetryableWebhookStatus(status)).toBe(false);
     }
+  });
+});
+
+describe("pinnedLookup", () => {
+  it("returns only the validated addresses", () => {
+    const addresses = [
+      { address: "93.184.216.34", family: 4 },
+      { address: "2606:4700:4700::1111", family: 6 },
+    ];
+    const lookup = pinnedLookup(addresses);
+
+    lookup("example.com", { all: true }, (error, resolved) => {
+      expect(error).toBeNull();
+      expect(resolved).toEqual(addresses);
+    });
+
+    lookup("example.com", { all: false }, (error, resolved, family) => {
+      expect(error).toBeNull();
+      expect(resolved).toBe("93.184.216.34");
+      expect(family).toBe(4);
+    });
+  });
+
+  it("reports an error for an empty address list", () => {
+    const lookup = pinnedLookup([]);
+    lookup("example.com", { all: false }, (error) => {
+      expect(error).toBeInstanceOf(Error);
+    });
   });
 });
 
@@ -155,6 +184,21 @@ describe("deliverWebhook", () => {
     expect(outcome.nextAttemptAt?.toISOString()).toBe("2026-01-01T00:02:00.000Z");
   });
 
+  it("honours a future Retry-After HTTP date using the injected clock", async () => {
+    const outcome = await deliverWebhook({
+      target,
+      delivery,
+      now,
+      fetchImpl: () =>
+        Promise.resolve(
+          jsonResponse(429, "slow down", { "retry-after": "Thu, 01 Jan 2026 00:05:00 GMT" }),
+        ),
+      resolveHost: resolvePublic,
+    });
+
+    expect(outcome.nextAttemptAt?.toISOString()).toBe("2026-01-01T00:05:00.000Z");
+  });
+
   it("retries a network failure and truncates a long response excerpt", async () => {
     const network = await deliverWebhook({
       target,
@@ -229,6 +273,20 @@ describe("deliverWebhook", () => {
       resolveHost: resolvePublic,
     });
     expect(past.nextAttemptAt?.toISOString()).toBe("2026-01-01T00:00:30.000Z");
+  });
+
+  it("pins the connection to the validated addresses", async () => {
+    const requests: CapturedRequest[] = [];
+    const fetchImpl: typeof fetch = (input, init) => {
+      requests.push({ input, init });
+      return Promise.resolve(jsonResponse(200));
+    };
+
+    await deliverWebhook({ target, delivery, now, fetchImpl, resolveHost: resolvePublic });
+
+    const request = requests[0];
+    expect(request?.init?.dispatcher).toBeDefined();
+    expect((request?.input as URL).href).toBe("https://example.com/hook");
   });
 
   it("refuses a private target before the request is sent", async () => {
