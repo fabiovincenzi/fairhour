@@ -21,6 +21,7 @@
     "clean": "node --eval \"for (const d of ['.next', 'coverage', 'playwright-report', 'test-results']) fs.rmSync(d, { recursive: true, force: true })\""
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.29",
     "@fairhour/api": "workspace:*",
     "@fairhour/db": "workspace:*",
     "@fairhour/ui": "workspace:*",

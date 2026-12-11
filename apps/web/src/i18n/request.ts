@@ -1,13 +1,15 @@
 import { cookies } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
 
+import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import it from "../../messages/it.json";
+import nl from "../../messages/nl.json";
 import { defaultLocale, isLocale, localeCookieName, timeZoneCookieName } from "./config";
 import { fallbackTimeZone, isValidTimeZone } from "./time-zones";
 
-const messages = { en, fr, it };
+const messages = { en, fr, it, de, nl };
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();

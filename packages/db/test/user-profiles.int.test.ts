@@ -52,6 +52,7 @@ describe("UserProfiles", () => {
   it("exports the Better Auth tables", () => {
     expect(Object.keys(authTables).sort()).toEqual([
       "accounts",
+      "passkeys",
       "sessions",
       "users",
       "verifications",

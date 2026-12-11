@@ -11,6 +11,7 @@ items:
     status: blocked
     labels: ["good first issue", "help wanted", "translation"]
     depends_on: [WEB-002]
+    state: done
     body: |
       Add `apps/web/messages/de.json` translated from `en.json` and register the locale.
       Guide: [docs/contributing/translations.md](../../docs/contributing/translations.md).
@@ -81,6 +82,7 @@ items:
     priority: P3
     size: S
     status: blocked
+    state: done
     labels: ["good first issue", "help wanted", "translation"]
     depends_on: [WEB-002]
     body: |
@@ -265,6 +267,7 @@ items:
     priority: P3
     size: S
     status: ready
+    state: done
     labels: ["good first issue"]
     depends_on: [CORE-002]
     body: |
