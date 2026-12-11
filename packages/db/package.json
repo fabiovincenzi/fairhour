@@ -19,6 +19,10 @@
     "./testing": {
       "types": "./test/harness.ts",
       "default": "./test/harness.ts"
+    },
+    "./webhooks": {
+      "types": "./src/repositories/webhooks.ts",
+      "default": "./src/repositories/webhooks.ts"
     }
   },
   "scripts": {

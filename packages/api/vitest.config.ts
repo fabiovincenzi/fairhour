@@ -19,6 +19,7 @@ export default defineConfig({
         "src/routers/projects.ts",
         "src/routers/tasks.ts",
         "src/routers/tags.ts",
+        "src/webhooks/router.ts",
       ],
       reporter: ["text-summary", "lcov"],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },

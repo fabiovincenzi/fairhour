@@ -55,6 +55,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [API-002]
     body: |
       `time_entry.created`, `time_entry.updated`, `invoice.computed`, … delivered with HMAC

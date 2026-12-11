@@ -23,6 +23,7 @@ export default defineConfig({
         "src/repositories/memberships.ts",
         "src/repositories/workspaces.ts",
         "src/repositories/users.ts",
+        "src/repositories/webhooks.ts",
       ],
       reporter: ["text-summary", "lcov"],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },

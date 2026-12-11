@@ -15,3 +15,4 @@ export * from "./rest";
 export * from "./routers";
 export * from "./telemetry";
 export * from "./trpc";
+export * from "./webhooks";
