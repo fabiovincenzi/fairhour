@@ -1,6 +1,7 @@
 import { appRouter, createContext, enforceRateLimit, rateLimitHeaders } from "@fairhour/api";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
+import { getDatabase } from "@/lib/db";
 import { getRateLimitGuard } from "@/lib/rate-limit";
 import { logger } from "@/lib/trpc/logger";
 import { createSessionResolver } from "@/lib/trpc/session";
@@ -20,7 +21,7 @@ async function handler(request: Request): Promise<Response> {
     endpoint: "/api/trpc",
     req: request,
     router: appRouter,
-    createContext: () => createContext({ request, resolver, logger }),
+    createContext: () => createContext({ request, resolver, logger, db: getDatabase().db }),
   });
 
   for (const [name, value] of Object.entries(rateLimitHeaders(decision))) {
