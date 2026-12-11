@@ -5,6 +5,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
+    // Integration tests need PostgreSQL and run with `vitest.integration.config.ts`.
+    exclude: ["src/**/*.int.test.ts"],
     coverage: {
       provider: "v8",
       include: ["src/i18n/**/*.ts", "src/lib/auth/paths.ts"],
