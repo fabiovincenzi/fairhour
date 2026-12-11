@@ -3,8 +3,9 @@
  *
  * Source: ISO 4217 List One ("Current currency & funds code list") published by SIX, the ISO 4217
  * maintenance agency. Snapshot taken on 2026-10-09 from the `datasets/currency-codes` mirror of
- * that list (`data/codes-all.csv`, rows without a withdrawal date); to be re-checked against
- * SIX's `list-one.xml` at the next snapshot update.
+ * that list (`data/codes-all.csv`, rows without a withdrawal date). Re-checked on 2026-12-07
+ * against SIX's authoritative `list-one.xml` (published 2026-09-17): the set of alphabetic codes,
+ * their numeric codes and their minor units agree, so no additional active code is outstanding.
  *
  * Contents: every active alphabetic code with a numeric minor unit. Excluded, because ISO gives
  * them no minor unit ("N.A."): precious metals (XAU, XAG, XPD, XPT), bond-market units

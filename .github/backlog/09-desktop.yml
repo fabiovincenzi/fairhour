@@ -68,6 +68,7 @@ items:
     priority: P3
     size: L
     status: blocked
+    state: done
     depends_on: [DESK-002]
     body: |
       Detect the frontmost app (IDE, design tool, video editor) and propose time entries. Activity

@@ -10,14 +10,14 @@ import {
 } from "./config";
 
 describe("locales", () => {
-  it("ships English as the source locale and Italian as the first translation", () => {
-    expect(locales).toEqual(["en", "it"]);
+  it("ships English as the source locale with Italian, German and Dutch translations", () => {
+    expect(locales).toEqual(["en", "it", "de", "nl"]);
     expect(defaultLocale).toBe("en");
   });
 
   it("accepts only supported locale codes", () => {
     for (const locale of locales) expect(isLocale(locale)).toBe(true);
-    expect(isLocale("de")).toBe(false);
+    expect(isLocale("fr")).toBe(false);
     expect(isLocale("EN")).toBe(false);
     expect(isLocale(undefined)).toBe(false);
   });

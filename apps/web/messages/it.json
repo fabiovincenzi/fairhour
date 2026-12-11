@@ -106,6 +106,8 @@
     "signInInstead": "Accedi",
     "sendFailed": "Non siamo riusciti a inviare il link. Controlla l'indirizzo e riprova.",
     "signInFailed": "Accesso non riuscito: il link potrebbe non essere valido o essere scaduto. Richiedine uno nuovo.",
+    "signInWithPasskey": "Accedi con una passkey",
+    "passkeyFailed": "L'accesso con passkey non è riuscito. Usa un link via email o riprova.",
     "checkEmailTitle": "Controlla la posta",
     "checkEmailDescription": "Abbiamo inviato un link di accesso a {email}. Scade tra pochi minuti.",
     "checkEmailDescriptionNoEmail": "Ti abbiamo inviato un link di accesso. Scade tra pochi minuti.",
@@ -124,6 +126,23 @@
     "save": "Salva",
     "saving": "Salvataggio…",
     "saved": "Salvato",
-    "invalid": "Controlla i campi e riprova."
+    "invalid": "Controlla i campi e riprova.",
+    "passkeysTitle": "Passkey",
+    "passkeysDescription": "Accedi senza email, con l'impronta, il volto o il PIN del dispositivo.",
+    "passkeysUnsupported": "Questo browser non supporta le passkey.",
+    "passkeysLoading": "Caricamento delle passkey…",
+    "passkeysLoadFailed": "Impossibile caricare le tue passkey. Ricarica la pagina e riprova.",
+    "noPasskeys": "Non hai ancora aggiunto una passkey.",
+    "passkeyName": "Etichetta della passkey",
+    "passkeyNameHint": "Un'etichetta per riconoscere il dispositivo, ad esempio “Portatile di lavoro”.",
+    "passkeyNamePlaceholder": "Portatile di lavoro",
+    "addPasskey": "Aggiungi passkey",
+    "addingPasskey": "In attesa del dispositivo…",
+    "removePasskey": "Rimuovi",
+    "unnamedPasskey": "Passkey",
+    "passkeyCreated": "Aggiunta il {date}",
+    "passkeyAdded": "Passkey aggiunta",
+    "passkeyRemoved": "Passkey rimossa",
+    "passkeyError": "L'operazione sulla passkey non è riuscita. Riprova."
   }
 }
