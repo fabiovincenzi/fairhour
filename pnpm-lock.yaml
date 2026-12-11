@@ -263,6 +263,9 @@ importers:
       '@fairhour/core':
         specifier: workspace:*
         version: link:../core
+      '@fairhour/db':
+        specifier: workspace:*
+        version: link:../db
       '@fairhour/money':
         specifier: workspace:*
         version: link:../money
@@ -411,9 +414,6 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5
     devDependencies:
-      '@fairhour/api':
-        specifier: workspace:*
-        version: link:../api
       '@fairhour/config':
         specifier: workspace:*
         version: link:../config

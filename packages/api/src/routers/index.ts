@@ -1,5 +1,14 @@
 import { createCallerFactory, healthProcedure, router } from "../trpc";
+import { clientsRouter } from "./clients";
+import { projectsRouter } from "./projects";
+import { tagsRouter } from "./tags";
+import { tasksRouter } from "./tasks";
 import { taxPacksRouter } from "./tax-packs";
+
+export * from "./clients";
+export * from "./projects";
+export * from "./tags";
+export * from "./tasks";
 
 /**
  * The API root router. Add one property per domain router here; never reorder the existing ones
@@ -8,6 +17,10 @@ import { taxPacksRouter } from "./tax-packs";
 export const appRouter = router({
   health: healthProcedure,
   taxPacks: taxPacksRouter,
+  clients: clientsRouter,
+  projects: projectsRouter,
+  tasks: tasksRouter,
+  tags: tagsRouter,
 });
 
 export type AppRouter = typeof appRouter;

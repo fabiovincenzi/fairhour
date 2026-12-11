@@ -1,3 +1,4 @@
+import type { Queryable } from "@fairhour/db";
 import { describe, expect, it } from "vitest";
 import type { Context, WorkspaceRole } from "./context";
 import { createLogger } from "./logger";
@@ -37,10 +38,11 @@ const combinations = WORKSPACE_ACTIONS.flatMap((action) =>
 );
 
 const logger = createLogger({ level: "silent" });
+const db = {} as Queryable;
 const session = { id: "session-1", userId: "user-1", expiresAt: new Date("2026-12-01") };
 
 function contextFor(role: WorkspaceRole): Context {
-  return { session, workspace: { id: "workspace-1", membershipId: "m-1", role }, logger };
+  return { session, workspace: { id: "workspace-1", membershipId: "m-1", role }, logger, db };
 }
 
 const guardedRouter = router(
@@ -105,15 +107,17 @@ describe("permittedProcedure", () => {
   );
 
   it("rejects an anonymous caller before the role check", async () => {
-    const caller = createCaller({ session: null, workspace: null, logger }) as unknown as Record<
-      WorkspaceAction,
-      () => Promise<unknown>
-    >;
+    const caller = createCaller({
+      session: null,
+      workspace: null,
+      logger,
+      db,
+    }) as unknown as Record<WorkspaceAction, () => Promise<unknown>>;
     await expect(caller["workspace:read"]()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 
   it("rejects a session without a workspace", async () => {
-    const caller = createCaller({ session, workspace: null, logger }) as unknown as Record<
+    const caller = createCaller({ session, workspace: null, logger, db }) as unknown as Record<
       WorkspaceAction,
       () => Promise<unknown>
     >;
