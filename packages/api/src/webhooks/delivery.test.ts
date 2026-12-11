@@ -315,4 +315,26 @@ describe("processWebhookDelivery", () => {
     });
     expect(result.status).toBe("failed");
   });
+
+  it("does not send to a paused webhook", async () => {
+    const store = fakeStore(target.secret);
+    let calls = 0;
+    const result = await processWebhookDelivery({
+      repository: store,
+      webhook: { id: target.id, url: target.url, active: false },
+      delivery: stored,
+      now,
+      fetchImpl: () => {
+        calls += 1;
+        return Promise.resolve(jsonResponse(200));
+      },
+      resolveHost: resolvePublic,
+    });
+
+    expect(calls).toBe(0);
+    expect(store.marks).toEqual([
+      { status: "failed", at: now.toISOString(), error: "The webhook is paused" },
+    ]);
+    expect(result.status).toBe("failed");
+  });
 });

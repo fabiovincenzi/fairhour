@@ -1,8 +1,8 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { webhookDeliveries, webhooks } from "../schema/webhooks.ts";
-import { WorkspaceRepository } from "./base.ts";
+import { WorkspaceRepository, type Queryable } from "./base.ts";
 import type {
   ArchiveFields,
   AuditFields,
@@ -12,6 +12,7 @@ import type {
   ListOptions,
   Page,
 } from "./context.ts";
+import { NotFoundError } from "./errors.ts";
 import { guardQuery } from "./guard.ts";
 
 /** The event names a webhook can subscribe to. Unknown future events stay valid strings. */
@@ -113,6 +114,12 @@ export interface WebhookDeliveryResult {
 export interface CreatedWebhook {
   readonly webhook: Webhook;
   readonly secret: string;
+}
+
+/** One due delivery claimed by the worker, with the active webhook it targets. */
+export interface ClaimedWebhookDelivery {
+  readonly delivery: WebhookDelivery;
+  readonly webhook: Pick<Webhook, "id" | "workspaceId" | "url" | "active" | "archivedAt">;
 }
 
 const webhookNameSchema = z.string().trim().min(1).max(120);
@@ -285,6 +292,63 @@ function toDelivery(row: WebhookDeliveryRow): WebhookDelivery {
   };
 }
 
+async function readSigningSecret(
+  db: Queryable,
+  workspaceId: Id,
+  webhookId: Id,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ secretCiphertext: webhooks.secretCiphertext })
+    .from(webhooks)
+    .where(and(eq(webhooks.workspaceId, workspaceId), eq(webhooks.id, webhookId)))
+    .limit(1);
+  return row === undefined ? null : decryptWebhookSecret(row.secretCiphertext);
+}
+
+async function updateDelivery(
+  db: Queryable,
+  workspaceId: Id,
+  id: Id,
+  result: WebhookDeliveryResult,
+): Promise<WebhookDelivery> {
+  const value = markDeliverySchema.parse(result);
+  const nextAttemptAt =
+    value.nextAttemptAt === undefined || value.nextAttemptAt === null
+      ? null
+      : new Date(value.nextAttemptAt);
+  const status = value.status === "failed" && nextAttemptAt !== null ? "pending" : value.status;
+  const excerpt =
+    value.responseExcerpt === undefined || value.responseExcerpt === null
+      ? null
+      : value.responseExcerpt.slice(0, 1000);
+  const error =
+    value.error === undefined || value.error === null ? null : value.error.slice(0, 1000);
+
+  const row = await guardQuery(async () => {
+    const [updated] = await db
+      .update(webhookDeliveries)
+      .set({
+        status,
+        attempts: sql`${webhookDeliveries.attempts} + CASE
+          WHEN ${value.status} = 'delivering' THEN 1
+          WHEN ${webhookDeliveries.status} = 'delivering' THEN 0
+          ELSE 1
+        END`,
+        lastAttemptAt: new Date(value.at),
+        nextAttemptAt,
+        responseStatus: value.responseStatus ?? null,
+        responseExcerpt: excerpt,
+        lastError: error,
+        deliveredAt: value.status === "succeeded" ? new Date(value.at) : null,
+      })
+      .where(and(eq(webhookDeliveries.workspaceId, workspaceId), eq(webhookDeliveries.id, id)))
+      .returning();
+    return updated;
+  });
+  if (row === undefined) throw new NotFoundError("webhook delivery", id);
+  return toDelivery(row);
+}
+
 function insertValues(
   value: WebhookInput,
   secret: string,
@@ -415,12 +479,67 @@ export class WebhooksRepository extends WorkspaceRepository {
 
   /** The decrypted signing secret for the delivery worker; never part of a serialized webhook. */
   async getSigningSecret(id: Id): Promise<string | null> {
-    const [row] = await this.db
-      .select({ secretCiphertext: webhooks.secretCiphertext })
+    return readSigningSecret(this.db, this.ctx.workspaceId, id);
+  }
+
+  /** The active, non-archived webhooks subscribed to `event`, oldest first. */
+  async listActiveForEvent(event: string): Promise<readonly Webhook[]> {
+    const value = webhookEventNameSchema.parse(event);
+    const rows = await this.db
+      .select()
       .from(webhooks)
-      .where(this.tenantWhere(webhooks, id))
-      .limit(1);
-    return row === undefined ? null : decryptWebhookSecret(row.secretCiphertext);
+      .where(
+        and(
+          eq(webhooks.workspaceId, this.ctx.workspaceId),
+          eq(webhooks.active, true),
+          isNull(webhooks.archivedAt),
+          sql`${value} = any(${webhooks.events})`,
+        ),
+      )
+      .orderBy(asc(webhooks.createdAt), asc(webhooks.id));
+    return rows.map((row) => toWebhook(row));
+  }
+
+  /**
+   * The pending deliveries due at `now` for this workspace's active webhooks, oldest first. Used
+   * by the retry worker together with {@link markDelivery}.
+   */
+  async listPendingDeliveries(
+    now: Date = new Date(),
+    limit: number = DEFAULT_PAGE_SIZE,
+  ): Promise<readonly ClaimedWebhookDelivery[]> {
+    const rows = await this.db
+      .select({ delivery: webhookDeliveries, webhook: webhooks })
+      .from(webhookDeliveries)
+      .innerJoin(
+        webhooks,
+        and(
+          eq(webhooks.workspaceId, webhookDeliveries.workspaceId),
+          eq(webhooks.id, webhookDeliveries.webhookId),
+        ),
+      )
+      .where(
+        and(
+          eq(webhookDeliveries.workspaceId, this.ctx.workspaceId),
+          eq(webhookDeliveries.status, "pending"),
+          lte(webhookDeliveries.nextAttemptAt, now),
+          eq(webhooks.active, true),
+          isNull(webhooks.archivedAt),
+        ),
+      )
+      .orderBy(asc(webhookDeliveries.nextAttemptAt), asc(webhookDeliveries.id))
+      .limit(pageLimit(limit));
+
+    return rows.map((row) => ({
+      delivery: toDelivery(row.delivery),
+      webhook: {
+        id: row.webhook.id,
+        workspaceId: row.webhook.workspaceId,
+        url: row.webhook.url,
+        active: row.webhook.active,
+        archivedAt: row.webhook.archivedAt?.toISOString() ?? null,
+      },
+    }));
   }
 
   async listDeliveries(webhookId: Id, options: ListOptions = {}): Promise<Page<WebhookDelivery>> {
@@ -454,12 +573,24 @@ export class WebhooksRepository extends WorkspaceRepository {
     };
   }
 
+  /**
+   * Queue one delivery. A paused or archived webhook receives no events, so nothing is inserted
+   * and the method returns null. A webhook of another workspace is left to the composite foreign
+   * key, which reports it as `ReferencedRowError`.
+   */
   async enqueueDelivery(input: {
     readonly webhookId: Id;
     readonly event: string;
     readonly payload: JsonObject;
-  }): Promise<WebhookDelivery> {
+  }): Promise<WebhookDelivery | null> {
     const value = enqueueDeliverySchema.parse(input);
+    const [webhook] = await this.db
+      .select({ active: webhooks.active, archivedAt: webhooks.archivedAt })
+      .from(webhooks)
+      .where(this.tenantWhere(webhooks, value.webhookId))
+      .limit(1);
+    if (webhook !== undefined && (!webhook.active || webhook.archivedAt !== null)) return null;
+
     const row = await guardQuery(async () => {
       const [created] = await this.db
         .insert(webhookDeliveries)
@@ -485,40 +616,106 @@ export class WebhooksRepository extends WorkspaceRepository {
    * one it becomes the terminal `failed` state.
    */
   async markDelivery(id: Id, result: WebhookDeliveryResult): Promise<WebhookDelivery> {
-    const value = markDeliverySchema.parse(result);
-    const nextAttemptAt =
-      value.nextAttemptAt === undefined || value.nextAttemptAt === null
-        ? null
-        : new Date(value.nextAttemptAt);
-    const status = value.status === "failed" && nextAttemptAt !== null ? "pending" : value.status;
-    const excerpt =
-      value.responseExcerpt === undefined || value.responseExcerpt === null
-        ? null
-        : value.responseExcerpt.slice(0, 1000);
-    const error =
-      value.error === undefined || value.error === null ? null : value.error.slice(0, 1000);
+    return updateDelivery(this.db, this.ctx.workspaceId, id, result);
+  }
+}
 
-    const row = await guardQuery(async () => {
-      const [updated] = await this.db
-        .update(webhookDeliveries)
-        .set({
-          status,
-          attempts: sql`${webhookDeliveries.attempts} + CASE
-            WHEN ${value.status} = 'delivering' THEN 1
-            WHEN ${webhookDeliveries.status} = 'delivering' THEN 0
-            ELSE 1
-          END`,
-          lastAttemptAt: new Date(value.at),
-          nextAttemptAt,
-          responseStatus: value.responseStatus ?? null,
-          responseExcerpt: excerpt,
-          lastError: error,
-          deliveredAt: value.status === "succeeded" ? new Date(value.at) : null,
-        })
-        .where(this.tenantWhere(webhookDeliveries, id))
-        .returning();
-      return updated;
-    });
-    return toDelivery(this.requireRow(row, "webhook delivery", id));
+/**
+ * The system-level delivery queue used by the background worker. It is the only webhook data
+ * access that is not bound to a user or workspace: it claims due rows across every workspace and
+ * writes the outcome back with the row's own workspace key. Tenant-facing reads stay in
+ * {@link WebhooksRepository}.
+ */
+export class WebhookDeliveryQueue {
+  readonly #db: Queryable;
+
+  constructor(db: Queryable) {
+    this.#db = db;
+  }
+
+  /**
+   * Claim up to `limit` due pending deliveries of active, non-archived webhooks, atomically.
+   * `SKIP LOCKED` lets several workers poll the same queue without delivering a row twice.
+   */
+  async claimDue(
+    now: Date = new Date(),
+    limit: number = DEFAULT_PAGE_SIZE,
+  ): Promise<readonly ClaimedWebhookDelivery[]> {
+    const batch = pageLimit(limit);
+    return guardQuery(() =>
+      this.#db.transaction(async (tx) => {
+        const due = await tx
+          .select({ id: webhookDeliveries.id })
+          .from(webhookDeliveries)
+          .innerJoin(
+            webhooks,
+            and(
+              eq(webhooks.workspaceId, webhookDeliveries.workspaceId),
+              eq(webhooks.id, webhookDeliveries.webhookId),
+            ),
+          )
+          .where(
+            and(
+              eq(webhookDeliveries.status, "pending"),
+              lte(webhookDeliveries.nextAttemptAt, now),
+              eq(webhooks.active, true),
+              isNull(webhooks.archivedAt),
+            ),
+          )
+          .orderBy(asc(webhookDeliveries.nextAttemptAt), asc(webhookDeliveries.id))
+          .limit(batch)
+          .for("update", { of: webhookDeliveries, skipLocked: true });
+
+        const ids = due.map((row) => row.id);
+        if (ids.length === 0) return [];
+
+        const claimed = await tx
+          .update(webhookDeliveries)
+          .set({ status: "delivering", lastAttemptAt: now })
+          .where(inArray(webhookDeliveries.id, ids))
+          .returning();
+        const webhookRows = await tx
+          .select()
+          .from(webhooks)
+          .where(
+            inArray(
+              webhooks.id,
+              claimed.map((row) => row.webhookId),
+            ),
+          );
+        const webhooksById = new Map(webhookRows.map((row) => [row.id, row]));
+
+        return claimed.flatMap((row) => {
+          const webhook = webhooksById.get(row.webhookId);
+          if (webhook === undefined || !webhook.active || webhook.archivedAt !== null) return [];
+          return [
+            {
+              delivery: toDelivery(row),
+              webhook: {
+                id: webhook.id,
+                workspaceId: webhook.workspaceId,
+                url: webhook.url,
+                active: webhook.active,
+                archivedAt: null,
+              },
+            },
+          ];
+        });
+      }),
+    );
+  }
+
+  /** The decrypted signing secret of a claimed delivery's webhook. */
+  async getSigningSecret(workspaceId: Id, webhookId: Id): Promise<string | null> {
+    return readSigningSecret(this.#db, workspaceId, webhookId);
+  }
+
+  /** Write a delivery attempt outcome back to the row of the given workspace. */
+  async markDelivery(
+    workspaceId: Id,
+    id: Id,
+    result: WebhookDeliveryResult,
+  ): Promise<WebhookDelivery> {
+    return updateDelivery(this.#db, workspaceId, id, result);
   }
 }

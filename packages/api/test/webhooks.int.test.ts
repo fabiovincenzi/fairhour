@@ -178,6 +178,8 @@ describe("webhooks router", () => {
         event: "time_entry.created",
         payload: { id: "entry-1" },
       });
+    expect(delivery).not.toBeNull();
+    if (delivery === null) throw new Error("expected a delivery");
 
     const page = await caller.webhooks.deliveries({ id: created.webhook.id });
     expect(page.items).toEqual([

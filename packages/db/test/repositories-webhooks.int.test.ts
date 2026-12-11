@@ -2,7 +2,11 @@ import { createTestDatabase, type TestDatabase } from "@fairhour/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { WorkspaceContext } from "../src/repositories/context.ts";
 import { NotFoundError, ReferencedRowError } from "../src/repositories/errors.ts";
-import { decryptWebhookSecret, WebhooksRepository } from "../src/repositories/webhooks.ts";
+import {
+  decryptWebhookSecret,
+  WebhookDeliveryQueue,
+  WebhooksRepository,
+} from "../src/repositories/webhooks.ts";
 import { createMembership, createUser, createWorkspace } from "./repository-fixtures.ts";
 
 let database: TestDatabase;
@@ -147,6 +151,8 @@ describe("webhooks repository", () => {
       event: "time_entry.created",
       payload: { id: "entry-1", durationSeconds: "3600" },
     });
+    expect(delivery).not.toBeNull();
+    if (delivery === null) throw new Error("expected a delivery");
     expect(delivery).toMatchObject({
       workspaceId: first.workspaceId,
       webhookId: webhook.webhook.id,
@@ -213,5 +219,96 @@ describe("webhooks repository", () => {
         payload: { id: "entry-1" },
       }),
     ).rejects.toBeInstanceOf(ReferencedRowError);
+  });
+
+  it("does not enqueue events for a paused webhook", async () => {
+    const repo = repository(first);
+    const webhook = await repo.create({
+      name: "Paused",
+      url: "https://example.com/hooks/paused",
+      events: ["time_entry.created"],
+      active: false,
+    });
+
+    await expect(
+      repo.enqueueDelivery({
+        webhookId: webhook.webhook.id,
+        event: "time_entry.created",
+        payload: { id: "entry-1" },
+      }),
+    ).resolves.toBeNull();
+    await expect(repo.listDeliveries(webhook.webhook.id)).resolves.toMatchObject({
+      items: [],
+      nextCursor: null,
+    });
+  });
+
+  it("lists only the active webhooks subscribed to an event", async () => {
+    const repo = repository(second);
+    const subscribed = await repo.create({
+      name: "Subscribed",
+      url: "https://example.com/hooks/subscribed",
+      events: ["invoice.computed"],
+    });
+    const paused = await repo.create({
+      name: "Paused subscriber",
+      url: "https://example.com/hooks/paused-subscriber",
+      events: ["invoice.computed"],
+      active: false,
+    });
+    const other = await repo.create({
+      name: "Other event",
+      url: "https://example.com/hooks/other",
+      events: ["invoice.issued"],
+    });
+
+    const ids = (await repo.listActiveForEvent("invoice.computed")).map((item) => item.id);
+    expect(ids).toContain(subscribed.webhook.id);
+    expect(ids).not.toContain(paused.webhook.id);
+    expect(ids).not.toContain(other.webhook.id);
+  });
+
+  it("claims due deliveries for the worker and writes the outcome", async () => {
+    const repo = repository(second);
+    const webhook = await repo.create({
+      name: "Worker",
+      url: "https://example.com/hooks/worker",
+      events: ["time_entry.created"],
+    });
+    const delivery = await repo.enqueueDelivery({
+      webhookId: webhook.webhook.id,
+      event: "time_entry.created",
+      payload: { id: "entry-1" },
+    });
+    expect(delivery).not.toBeNull();
+    if (delivery === null) throw new Error("expected a delivery");
+
+    const now = new Date(Date.now() + 60_000);
+    const pending = await repo.listPendingDeliveries(now);
+    expect(pending.map((item) => item.delivery.id)).toContain(delivery.id);
+
+    const queue = new WebhookDeliveryQueue(database.db);
+    const claimed = await queue.claimDue(now, 10);
+    const match = claimed.find((item) => item.delivery.id === delivery.id);
+    expect(match).toMatchObject({
+      delivery: { status: "delivering", id: delivery.id },
+      webhook: { id: webhook.webhook.id, active: true, archivedAt: null },
+    });
+
+    await expect(queue.getSigningSecret(second.workspaceId, webhook.webhook.id)).resolves.toBe(
+      webhook.secret,
+    );
+
+    await expect(
+      queue.markDelivery(second.workspaceId, delivery.id, {
+        status: "succeeded",
+        at: "2026-01-01T00:01:00.000Z",
+        responseStatus: 204,
+      }),
+    ).resolves.toMatchObject({
+      status: "succeeded",
+      responseStatus: 204,
+      deliveredAt: "2026-01-01T00:01:00.000Z",
+    });
   });
 });

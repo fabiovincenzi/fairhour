@@ -200,7 +200,7 @@ export interface WebhookDeliveryStore {
 
 export interface ProcessWebhookDeliveryOptions {
   readonly repository: WebhookDeliveryStore;
-  readonly webhook: Pick<Webhook, "id" | "url">;
+  readonly webhook: Pick<Webhook, "id" | "url"> & { readonly active?: boolean };
   readonly delivery: Pick<WebhookDelivery, "id" | "event" | "payload" | "attempts">;
   readonly now?: Date;
   readonly fetchImpl?: typeof fetch | undefined;
@@ -223,6 +223,14 @@ export async function processWebhookDelivery({
   timeoutMs,
   maxAttempts,
 }: ProcessWebhookDeliveryOptions): Promise<WebhookDelivery> {
+  if (webhook.active === false) {
+    return repository.markDelivery(delivery.id, {
+      status: "failed",
+      at: now.toISOString(),
+      error: "The webhook is paused",
+    });
+  }
+
   await repository.markDelivery(delivery.id, {
     status: "delivering",
     at: now.toISOString(),

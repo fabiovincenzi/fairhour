@@ -42,6 +42,18 @@ The first attempt runs immediately. Retryable failures (network errors, timeouts
 `4xx` answers are terminal. A `Retry-After` response header is honoured when it asks for a longer
 wait.
 
+## Delivery worker and paused webhooks
+
+The host process runs `runWebhookDeliveryCycle` on an interval. Each cycle calls
+`WebhookDeliveryQueue.claimDue` to atomically claim pending rows whose `next_attempt_at` is due
+(`SKIP LOCKED`, so several workers can run), then calls `processWebhookDelivery` for every claimed
+row. The next cycle picks up retries because `markDelivery` puts a retryable failure back to
+`pending` with its backoff instant. `dispatchWebhookEvent` fans a domain event out to the active
+webhooks subscribed to it.
+
+A paused (`active = false`) or archived webhook receives no events: `enqueueDelivery` inserts
+nothing for it, and the worker only claims deliveries of active, non-archived webhooks.
+
 ## SSRF protection
 
 Targets must be public HTTPS URLs without credentials or a fragment. Before every attempt the
