@@ -72,6 +72,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [API-002]
     body: |
       Render the OpenAPI spec on the docs site with authentication and webhook guides.
