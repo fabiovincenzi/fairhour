@@ -67,7 +67,33 @@ const NOT_TWO: Readonly<Record<0 | 3 | 4, readonly string[]>> = {
   4: ["CLF", "UYW"],
 };
 
+/**
+ * Every active alphabetic code with a numeric minor unit in ISO 4217 List One
+ * (`list-one.xml`, published 2026-09-17). BGN is the one deliberate extra in the table, kept so
+ * that historical invoices stay readable, and is asserted separately below.
+ */
+const ISO_4217_CODES: readonly string[] = (
+  "AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN " +
+  "BZD CAD CDF CHE CHF CHW CLF CLP CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR " +
+  "FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY " +
+  "KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU " +
+  "MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON " +
+  "RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP " +
+  "TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VED VES VND VUV WST XAD XAF XCD XCG XOF XPF " +
+  "YER ZAR ZMW ZWG"
+).split(" ");
+
 describe("currency table", () => {
+  it("covers every active ISO 4217 code plus the BGN exception", () => {
+    expect(CURRENCY_CODES).toEqual([...ISO_4217_CODES, "BGN"].sort());
+  });
+
+  it("has a currency for each minor-unit exponent 0, 2 and 3", () => {
+    expect(minorUnitExponent("JPY")).toBe(0);
+    expect(minorUnitExponent("EUR")).toBe(2);
+    expect(minorUnitExponent("KWD")).toBe(3);
+  });
+
   it.each(MANDATORY)("%s has numeric %s and exponent %i", (code, numeric, exponent) => {
     const info = currencyInfo(code);
     expect(info.code).toBe(code);

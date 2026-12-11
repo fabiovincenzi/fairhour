@@ -73,6 +73,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [HOST-003]
     body: |
       Installation, reverse proxy (Caddy/Traefik/nginx), email, backups, upgrades, troubleshooting.

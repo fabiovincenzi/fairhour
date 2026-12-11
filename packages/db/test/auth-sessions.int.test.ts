@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createAuth, createDrizzleDatabase, parseAuthEnv, type SendMagicLink } from "@fairhour/api";
-import * as schema from "../src/schema/index.ts";
+import { authTables } from "../src/auth.ts";
 import { createTestDatabase, type TestDatabase } from "./harness.ts";
 
 let database: TestDatabase;
@@ -39,12 +39,7 @@ describe("authentication against the DATA-002 tables", () => {
     };
 
     const { handler, sessionResolver } = createAuth({
-      database: createDrizzleDatabase(database.db, {
-        users: schema.users,
-        sessions: schema.sessions,
-        accounts: schema.accounts,
-        verifications: schema.verifications,
-      }),
+      database: createDrizzleDatabase(database.db, authTables),
       env,
       sendMagicLink,
     });

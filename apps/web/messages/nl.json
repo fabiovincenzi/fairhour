@@ -106,6 +106,8 @@
     "signInInstead": "Inloggen",
     "sendFailed": "We konden de link niet versturen. Controleer het adres en probeer het opnieuw.",
     "signInFailed": "Inloggen is niet gelukt: de link is mogelijk ongeldig of verlopen. Vraag een nieuwe aan.",
+    "signInWithPasskey": "Inloggen met een passkey",
+    "passkeyFailed": "Inloggen met een passkey is niet gelukt. Gebruik een inloglink of probeer het opnieuw.",
     "checkEmailTitle": "Controleer je inbox",
     "checkEmailDescription": "We hebben een inloglink naar {email} gestuurd. Deze verloopt over een paar minuten.",
     "checkEmailDescriptionNoEmail": "We hebben je een inloglink gestuurd. Deze verloopt over een paar minuten.",
@@ -124,6 +126,23 @@
     "save": "Opslaan",
     "saving": "Opslaan…",
     "saved": "Opgeslagen",
-    "invalid": "Controleer de velden en probeer het opnieuw."
+    "invalid": "Controleer de velden en probeer het opnieuw.",
+    "passkeysTitle": "Passkeys",
+    "passkeysDescription": "Log in zonder e-mail, met je vingerafdruk, gezicht of apparaat-pincode.",
+    "passkeysUnsupported": "Deze browser ondersteunt geen passkeys.",
+    "passkeysLoading": "Passkeys laden…",
+    "passkeysLoadFailed": "We konden je passkeys niet laden. Herlaad de pagina en probeer het opnieuw.",
+    "noPasskeys": "Je hebt nog geen passkey toegevoegd.",
+    "passkeyName": "Naam van de passkey",
+    "passkeyNameHint": "Een naam om het apparaat later te herkennen, bijvoorbeeld ‘Werk-laptop’.",
+    "passkeyNamePlaceholder": "Werk-laptop",
+    "addPasskey": "Passkey toevoegen",
+    "addingPasskey": "Wachten op je apparaat…",
+    "removePasskey": "Verwijderen",
+    "unnamedPasskey": "Passkey",
+    "passkeyCreated": "Toegevoegd op {date}",
+    "passkeyAdded": "Passkey toegevoegd",
+    "passkeyRemoved": "Passkey verwijderd",
+    "passkeyError": "De passkey-bewerking is niet gelukt. Probeer het opnieuw."
   }
 }
