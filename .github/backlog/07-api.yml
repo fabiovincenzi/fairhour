@@ -20,6 +20,7 @@ items:
     priority: P1
     size: L
     status: blocked
+    state: done
     depends_on: [DATA-008]
     body: |
       `/api/v1` resources for clients, projects, tasks, time entries, reports and invoice
