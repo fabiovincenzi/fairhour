@@ -25,6 +25,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.29",
     "@fairhour/core": "workspace:*",
     "@fairhour/db": "workspace:*",
     "@fairhour/money": "workspace:*",

@@ -1,6 +1,7 @@
 import { magicLink } from "better-auth/plugins";
 import type { BetterAuthOptions } from "better-auth";
 import type { AuthEnv } from "./env";
+import { createPasskeyPlugin } from "./passkeys";
 
 /** A magic-link email has already been built into a full URL by Better Auth; just deliver it. */
 export interface MagicLinkContext {
@@ -123,6 +124,7 @@ export function createAuthOptions(env: AuthEnv, deps: AuthDeps): BetterAuthOptio
       magicLink({
         sendMagicLink: ({ email, url }) => deps.sendMagicLink({ email, url }),
       }),
+      createPasskeyPlugin(env),
     ],
   };
 }

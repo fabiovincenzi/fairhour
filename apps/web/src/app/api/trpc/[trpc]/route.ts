@@ -1,7 +1,8 @@
-import { appRouter, createContext } from "@fairhour/api";
+import { appRouter, createContext, enforceRateLimit, rateLimitHeaders } from "@fairhour/api";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
 import { getDatabase } from "@/lib/db";
+import { getRateLimitGuard } from "@/lib/rate-limit";
 import { logger } from "@/lib/trpc/logger";
 import { createSessionResolver } from "@/lib/trpc/session";
 
@@ -11,13 +12,22 @@ export const runtime = "nodejs";
 
 const resolver = createSessionResolver();
 
-function handler(request: Request): Promise<Response> {
-  return fetchRequestHandler({
+async function handler(request: Request): Promise<Response> {
+  const decision = await getRateLimitGuard().checkApi(request);
+  const blocked = enforceRateLimit(decision);
+  if (blocked !== null) return blocked;
+
+  const response = await fetchRequestHandler({
     endpoint: "/api/trpc",
     req: request,
     router: appRouter,
     createContext: () => createContext({ request, resolver, logger, db: getDatabase().db }),
   });
+
+  for (const [name, value] of Object.entries(rateLimitHeaders(decision))) {
+    response.headers.set(name, value);
+  }
+  return response;
 }
 
 export { handler as GET, handler as POST };

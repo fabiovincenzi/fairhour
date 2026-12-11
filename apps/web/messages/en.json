@@ -106,6 +106,8 @@
     "signInInstead": "Sign in",
     "sendFailed": "We could not send the link. Check the address and try again.",
     "signInFailed": "Signing in did not work: the link may be invalid or expired. Request a new one.",
+    "signInWithPasskey": "Sign in with a passkey",
+    "passkeyFailed": "Passkey sign-in did not work. Use a magic link or try again.",
     "checkEmailTitle": "Check your inbox",
     "checkEmailDescription": "We sent a sign-in link to {email}. It expires in a few minutes.",
     "checkEmailDescriptionNoEmail": "We sent you a sign-in link. It expires in a few minutes.",
@@ -124,6 +126,23 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Saved",
-    "invalid": "Check the fields and try again."
+    "invalid": "Check the fields and try again.",
+    "passkeysTitle": "Passkeys",
+    "passkeysDescription": "Sign in without email, with your fingerprint, face or device PIN.",
+    "passkeysUnsupported": "This browser does not support passkeys.",
+    "passkeysLoading": "Loading passkeys…",
+    "passkeysLoadFailed": "Could not load your passkeys. Reload the page and try again.",
+    "noPasskeys": "You have not added a passkey yet.",
+    "passkeyName": "Passkey label",
+    "passkeyNameHint": "A label to recognize the device later, for example “Work laptop”.",
+    "passkeyNamePlaceholder": "Work laptop",
+    "addPasskey": "Add passkey",
+    "addingPasskey": "Waiting for your device…",
+    "removePasskey": "Remove",
+    "unnamedPasskey": "Passkey",
+    "passkeyCreated": "Added {date}",
+    "passkeyAdded": "Passkey added",
+    "passkeyRemoved": "Passkey removed",
+    "passkeyError": "The passkey operation did not work. Try again."
   }
 }
