@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { AccountForm } from "./account-form";
+import { PasskeySettings } from "./passkey-settings";
 import { listTimeZones } from "@/i18n/time-zones";
 import { signInPath } from "@/lib/auth/paths";
 import { getSignedInUser } from "@/lib/auth/server";
@@ -36,6 +37,7 @@ export default async function AccountPage() {
           timeZones.includes(profile.timeZone) ? timeZones : [profile.timeZone, ...timeZones]
         }
       />
+      <PasskeySettings />
     </div>
   );
 }

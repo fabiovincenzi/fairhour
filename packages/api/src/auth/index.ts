@@ -71,4 +71,5 @@ export function createDrizzleDatabase(
 export * from "./config";
 export * from "./email";
 export * from "./env";
+export * from "./passkeys";
 export * from "./session-resolver";
