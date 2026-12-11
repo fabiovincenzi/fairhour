@@ -144,5 +144,42 @@
     "passkeyAdded": "Clé d’accès ajoutée",
     "passkeyRemoved": "Clé d’accès supprimée",
     "passkeyError": "L’opération sur la clé d’accès n’a pas fonctionné. Réessayez."
+  },
+  "tokens": {
+    "title": "Tokens API",
+    "description": "Jetons d'accès personnels pour les scripts et l'application de bureau.",
+    "createTitle": "Créer un jeton",
+    "createDescription": "Choisissez ce que le jeton peut faire et sa date d'expiration.",
+    "createdTitle": "Votre nouveau jeton",
+    "createdDescription": "Copiez-le maintenant : pour des raisons de sécurité, il ne sera plus affiché.",
+    "tokenValue": "Jeton",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Impossible de copier le jeton. Sélectionnez-le et copiez-le manuellement.",
+    "name": "Nom",
+    "nameHint": "Un libellé pour reconnaître le jeton plus tard.",
+    "namePlaceholder": "Bot de déploiement",
+    "scopes": "Portées",
+    "scopesHint": "Les jetons de lecture peuvent récupérer les données ; les jetons d'écriture peuvent aussi les modifier.",
+    "scopesRequired": "Choisissez au moins une portée.",
+    "scope": {
+      "read": "Lecture",
+      "write": "Écriture"
+    },
+    "expiry": "Date d'expiration",
+    "expiryHint": "Facultative. Le jeton cesse de fonctionner à la fin de cette journée (UTC).",
+    "create": "Créer le jeton",
+    "creating": "Création…",
+    "listTitle": "Vos jetons",
+    "listDescription": "Les jetons que vous avez créés dans cet espace de travail. Les jetons révoqués ne peuvent pas être utilisés.",
+    "loading": "Chargement des jetons…",
+    "empty": "Vous n'avez pas encore créé de jeton.",
+    "expiresOn": "Expire le {date}",
+    "noExpiry": "Sans expiration",
+    "lastUsed": "Dernière utilisation {date}",
+    "neverUsed": "Jamais utilisé",
+    "revoked": "Révoqué",
+    "revoke": "Révoquer",
+    "revoking": "Révocation…"
   }
 }

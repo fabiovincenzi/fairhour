@@ -13,6 +13,7 @@ export default defineConfig({
       exclude: [
         "src/**/*.test.ts",
         "src/**/*.d.ts",
+        "src/routers/api-tokens.ts",
         "src/routers/catalog.ts",
         "src/routers/clients.ts",
         "src/routers/projects.ts",

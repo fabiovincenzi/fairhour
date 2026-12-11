@@ -144,5 +144,42 @@
     "passkeyAdded": "Passkey hinzugefügt",
     "passkeyRemoved": "Passkey entfernt",
     "passkeyError": "Der Passkey-Vorgang hat nicht funktioniert. Versuche es erneut."
+  },
+  "tokens": {
+    "title": "API-Tokens",
+    "description": "Persönliche Zugangstokens für Skripte und die Desktop-App.",
+    "createTitle": "Token erstellen",
+    "createDescription": "Wähle, was das Token darf und wann es abläuft.",
+    "createdTitle": "Dein neues Token",
+    "createdDescription": "Kopiere es jetzt: Aus Sicherheitsgründen wird es nicht erneut angezeigt.",
+    "tokenValue": "Token",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Das Token konnte nicht kopiert werden. Wähle es aus und kopiere es manuell.",
+    "name": "Name",
+    "nameHint": "Eine Bezeichnung, um das Token später wiederzuerkennen.",
+    "namePlaceholder": "Deploy-Bot",
+    "scopes": "Berechtigungen",
+    "scopesHint": "Lesetokens können Daten abrufen; Schreibtokens können sie auch ändern.",
+    "scopesRequired": "Wähle mindestens eine Berechtigung.",
+    "scope": {
+      "read": "Lesen",
+      "write": "Schreiben"
+    },
+    "expiry": "Ablaufdatum",
+    "expiryHint": "Optional. Das Token funktioniert bis zum Ende dieses Tages (UTC).",
+    "create": "Token erstellen",
+    "creating": "Wird erstellt…",
+    "listTitle": "Deine Tokens",
+    "listDescription": "Tokens, die du in diesem Workspace erstellt hast. Widerrufene Tokens können nicht verwendet werden.",
+    "loading": "Tokens werden geladen…",
+    "empty": "Du hast noch kein Token erstellt.",
+    "expiresOn": "Läuft ab am {date}",
+    "noExpiry": "Kein Ablaufdatum",
+    "lastUsed": "Zuletzt verwendet {date}",
+    "neverUsed": "Nie verwendet",
+    "revoked": "Widerrufen",
+    "revoke": "Widerrufen",
+    "revoking": "Wird widerrufen…"
   }
 }
