@@ -1,5 +1,12 @@
 # @fairhour/tax-pack-template
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`b3ea6b9`](https://github.com/fabiovincenzi/fairhour/commit/b3ea6b92a6c5624b185cc35429aa5fd3e5ea5034), [`345b337`](https://github.com/fabiovincenzi/fairhour/commit/345b337701a519c2d120d9b346c65a16d0e99e65)]:
+  - @fairhour/tax-core@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes

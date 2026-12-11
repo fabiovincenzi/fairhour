@@ -1,5 +1,17 @@
 # @fairhour/tax-core
 
+## 0.2.0
+
+### Minor Changes
+
+- [#168](https://github.com/fabiovincenzi/fairhour/pull/168) [`345b337`](https://github.com/fabiovincenzi/fairhour/commit/345b337701a519c2d120d9b346c65a16d0e99e65) Thanks [@fabiovincenzi](https://github.com/fabiovincenzi)! - The conformance suite also runs the summary-row tax check on golden fixtures (`fixtures.golden`)
+  and sample inputs (`samples.compute`), so a pack that drops tax while its pinned totals still
+  match now fails.
+
+### Patch Changes
+
+- [#166](https://github.com/fabiovincenzi/fairhour/pull/166) [`b3ea6b9`](https://github.com/fabiovincenzi/fairhour/commit/b3ea6b92a6c5624b185cc35429aa5fd3e5ea5034) Thanks [@fabiovincenzi](https://github.com/fabiovincenzi)! - Bound the JSON walk for non-plain objects and sparse arrays, and truncate long path segments in validation error messages.
+
 ## 0.1.1
 
 ### Patch Changes

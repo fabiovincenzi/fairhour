@@ -1,6 +1,6 @@
 {
   "name": "@fairhour/web",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Fairhour web app: Next.js App Router shell with next-intl, theming and PWA support.",
   "license": "AGPL-3.0-only",
