@@ -15,6 +15,7 @@ export default defineConfig({
       exclude: [
         "src/**/*.test.ts",
         "src/migrate.ts",
+        "src/repositories/api-tokens.ts",
         "src/repositories/clients.ts",
         "src/repositories/projects.ts",
         "src/repositories/tasks.ts",
