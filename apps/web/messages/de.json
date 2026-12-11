@@ -106,6 +106,8 @@
     "signInInstead": "Anmelden",
     "sendFailed": "Wir konnten den Link nicht senden. Prüfe die Adresse und versuche es erneut.",
     "signInFailed": "Die Anmeldung hat nicht funktioniert: Der Link ist möglicherweise ungültig oder abgelaufen. Fordere einen neuen an.",
+    "signInWithPasskey": "Mit einem Passkey anmelden",
+    "passkeyFailed": "Die Anmeldung mit dem Passkey hat nicht funktioniert. Nutze einen Anmeldelink oder versuche es erneut.",
     "checkEmailTitle": "Prüfe dein Postfach",
     "checkEmailDescription": "Wir haben einen Anmeldelink an {email} gesendet. Er läuft in wenigen Minuten ab.",
     "checkEmailDescriptionNoEmail": "Wir haben dir einen Anmeldelink gesendet. Er läuft in wenigen Minuten ab.",
@@ -124,6 +126,23 @@
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "saved": "Gespeichert",
-    "invalid": "Prüfe die Felder und versuche es erneut."
+    "invalid": "Prüfe die Felder und versuche es erneut.",
+    "passkeysTitle": "Passkeys",
+    "passkeysDescription": "Melde dich ohne E-Mail an, mit deinem Fingerabdruck, Gesicht oder Geräte-PIN.",
+    "passkeysUnsupported": "Dieser Browser unterstützt keine Passkeys.",
+    "passkeysLoading": "Passkeys werden geladen…",
+    "passkeysLoadFailed": "Deine Passkeys konnten nicht geladen werden. Lade die Seite neu und versuche es erneut.",
+    "noPasskeys": "Du hast noch keinen Passkey hinzugefügt.",
+    "passkeyName": "Bezeichnung des Passkeys",
+    "passkeyNameHint": "Eine Bezeichnung, um das Gerät später wiederzuerkennen, zum Beispiel „Arbeitslaptop“.",
+    "passkeyNamePlaceholder": "Arbeitslaptop",
+    "addPasskey": "Passkey hinzufügen",
+    "addingPasskey": "Warten auf dein Gerät…",
+    "removePasskey": "Entfernen",
+    "unnamedPasskey": "Passkey",
+    "passkeyCreated": "Hinzugefügt am {date}",
+    "passkeyAdded": "Passkey hinzugefügt",
+    "passkeyRemoved": "Passkey entfernt",
+    "passkeyError": "Der Passkey-Vorgang hat nicht funktioniert. Versuche es erneut."
   }
 }

@@ -10,8 +10,8 @@ import {
 } from "./config";
 
 describe("locales", () => {
-  it("ships English as the source locale with Italian and German translations", () => {
-    expect(locales).toEqual(["en", "it", "de"]);
+  it("ships English as the source locale with Italian, German and Dutch translations", () => {
+    expect(locales).toEqual(["en", "it", "de", "nl"]);
     expect(defaultLocale).toBe("en");
   });
 
