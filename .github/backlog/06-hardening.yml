@@ -70,6 +70,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [DATA-006]
     body: |
       Protect sign-in, magic link and token endpoints, plus per-token API limits.

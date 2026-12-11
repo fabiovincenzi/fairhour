@@ -46,6 +46,19 @@ export const FILES: readonly FileSource[] = [
   { file: "CONTRIBUTING.md", route: "contributing/guide", order: 1 },
   { file: "GOVERNANCE.md", route: "contributing/governance", order: 90 },
   { file: "SECURITY.md", route: "contributing/security", order: 91 },
+  // The self-hosting guide pages. The separate environment reference also documents the compose
+  // and runtime variables that `.env.example` does not list.
+  { file: "docs/self-hosting/installation.md", route: "self-hosting/installation", order: 2 },
+  { file: "docs/self-hosting/reverse-proxy.md", route: "self-hosting/reverse-proxy", order: 3 },
+  { file: "docs/self-hosting/email.md", route: "self-hosting/email", order: 4 },
+  { file: "docs/self-hosting/backups.md", route: "self-hosting/backups", order: 5 },
+  { file: "docs/self-hosting/upgrades.md", route: "self-hosting/upgrades", order: 6 },
+  {
+    file: "docs/self-hosting/troubleshooting.md",
+    route: "self-hosting/troubleshooting",
+    order: 7,
+  },
+  { file: "docs/self-hosting/environment.md", route: "self-hosting/environment", order: 9 },
   // The environment reference is generated from the example file: it cannot drift.
   {
     file: ".env.example",

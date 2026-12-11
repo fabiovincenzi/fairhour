@@ -24,6 +24,7 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.29",
     "@fairhour/core": "workspace:*",
     "@fairhour/money": "workspace:*",
     "@fairhour/tax-core": "workspace:*",

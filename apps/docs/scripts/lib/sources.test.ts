@@ -98,6 +98,13 @@ describe("the repository's own documents", () => {
     expect(outputs).toContain("contributing/guide.md");
     expect(outputs).toContain("contributing/governance.md");
     expect(outputs).toContain("contributing/security.md");
+    expect(outputs).toContain("self-hosting/installation.md");
+    expect(outputs).toContain("self-hosting/reverse-proxy.md");
+    expect(outputs).toContain("self-hosting/email.md");
+    expect(outputs).toContain("self-hosting/backups.md");
+    expect(outputs).toContain("self-hosting/upgrades.md");
+    expect(outputs).toContain("self-hosting/troubleshooting.md");
+    expect(outputs).toContain("self-hosting/environment.md");
     expect(outputs).toContain("self-hosting/environment-variables.md");
   });
 
