@@ -2,6 +2,7 @@ import { appRouter, createContext, enforceRateLimit, rateLimitHeaders } from "@f
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
 import { getRateLimitGuard } from "@/lib/rate-limit";
+import { getGdprService } from "@/lib/trpc/gdpr";
 import { logger } from "@/lib/trpc/logger";
 import { createSessionResolver } from "@/lib/trpc/session";
 
@@ -20,7 +21,8 @@ async function handler(request: Request): Promise<Response> {
     endpoint: "/api/trpc",
     req: request,
     router: appRouter,
-    createContext: () => createContext({ request, resolver, logger }),
+    createContext: () =>
+      createContext({ request, resolver, logger, gdprService: getGdprService() }),
   });
 
   for (const [name, value] of Object.entries(rateLimitHeaders(decision))) {

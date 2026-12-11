@@ -19,6 +19,7 @@ export default defineConfig({
         "src/repositories/projects.ts",
         "src/repositories/tasks.ts",
         "src/repositories/tags.ts",
+        "src/repositories/gdpr.ts",
         "src/repositories/memberships.ts",
         "src/repositories/workspaces.ts",
         "src/repositories/users.ts",

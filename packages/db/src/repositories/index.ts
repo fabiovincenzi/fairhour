@@ -9,6 +9,7 @@ export * from "./clients.ts";
 export * from "./context.ts";
 export * from "./errors.ts";
 export * from "./expenses.ts";
+export * from "./gdpr.ts";
 export * from "./memberships.ts";
 export * from "./projects.ts";
 export * from "./rates.ts";
