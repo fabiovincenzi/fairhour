@@ -20,6 +20,7 @@ const STATUS_ID: &str = "tray:status";
 const TOGGLE_ID: &str = "tray:toggle";
 const PROJECTS_ID: &str = "tray:projects";
 const NO_PROJECTS_ID: &str = "tray:none";
+const SHOW_ID: &str = "tray:show";
 const QUIT_ID: &str = "tray:quit";
 const PROJECT_PREFIX: &str = "tray:project:";
 
@@ -51,6 +52,7 @@ pub struct TrayMenu {
     pub primary_label: String,
     pub projects_label: String,
     pub no_projects_label: String,
+    pub show_label: String,
     pub quit_label: String,
     pub projects: Vec<TrayProject>,
 }
@@ -109,6 +111,10 @@ fn handle_menu_event(app: &AppHandle, id: &str) {
         app.exit(0);
         return;
     }
+    if id == SHOW_ID {
+        show_main_window(app);
+        return;
+    }
     if let Some(action) = action_for_menu_id(id) {
         if let Some(state) = app.try_state::<TrayState>() {
             state.push(action);
@@ -116,8 +122,17 @@ fn handle_menu_event(app: &AppHandle, id: &str) {
     }
 }
 
+/// Shows, restores and focuses the main window after the user closed it to the tray.
+pub(crate) fn show_main_window(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
 /// Maps a native menu id to the action the WebView should apply. The status, the "no projects"
-/// placeholder and the quit item have no action here.
+/// placeholder, the show and the quit items have no action here.
 fn action_for_menu_id(id: &str) -> Option<TrayAction> {
     if id == TOGGLE_ID {
         return Some(TrayAction::Toggle);
@@ -156,12 +171,14 @@ fn build_menu(app: &AppHandle, menu: &TrayMenu) -> tauri::Result<Menu<tauri::Wry
     }
 
     let quit = MenuItem::with_id(app, QUIT_ID, &menu.quit_label, true, None::<&str>)?;
+    let show = MenuItem::with_id(app, SHOW_ID, &menu.show_label, true, None::<&str>)?;
     let menu = Menu::new(app)?;
     menu.append(&status)?;
     menu.append(&primary)?;
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     menu.append(&projects)?;
     menu.append(&PredefinedMenuItem::separator(app)?)?;
+    menu.append(&show)?;
     menu.append(&quit)?;
     Ok(menu)
 }
@@ -238,7 +255,13 @@ mod tests {
 
     #[test]
     fn ignores_status_placeholder_and_quit_items() {
-        for id in ["tray:status", "tray:none", "tray:quit", "unknown"] {
+        for id in [
+            "tray:status",
+            "tray:none",
+            "tray:show",
+            "tray:quit",
+            "unknown",
+        ] {
             assert_eq!(action_for_menu_id(id), None, "{id}");
         }
     }

@@ -17,6 +17,7 @@ export interface TrayControllerOptions {
   readonly messages: TrayMessages;
   readonly now?: () => string;
   readonly intervalMs?: number;
+  readonly refreshIntervalMs?: number;
 }
 
 /** Drives the native tray: loads projects, reacts to menu actions and ticks the menubar title. */
@@ -42,11 +43,14 @@ export function createTrayController({
   messages,
   now = () => new Date().toISOString(),
   intervalMs = 1_000,
+  refreshIntervalMs = 15_000,
 }: TrayControllerOptions): TrayController {
   let snapshot: TraySnapshot = { projects: [], running: null, error: null };
   let selectedProjectId: string | null = null;
   let busy = false;
   let timer: ReturnType<typeof setInterval> | null = null;
+  let ticksSinceRefresh = 0;
+  const ticksPerRefresh = Math.max(1, Math.round(refreshIntervalMs / intervalMs));
   const listeners = new Set<() => void>();
 
   function update(patch: Partial<TraySnapshot>): void {
@@ -134,16 +138,27 @@ export function createTrayController({
   async function tick(): Promise<void> {
     if (busy) return;
     const action = await bridge.nextAction();
-    if (action === null) {
-      await syncTitle();
+    if (action !== null) {
+      busy = true;
+      try {
+        await handleAction(action);
+      } finally {
+        busy = false;
+      }
       return;
     }
-    busy = true;
-    try {
-      await handleAction(action);
-    } finally {
-      busy = false;
+    ticksSinceRefresh += 1;
+    if (ticksSinceRefresh >= ticksPerRefresh) {
+      ticksSinceRefresh = 0;
+      busy = true;
+      try {
+        await refresh();
+      } finally {
+        busy = false;
+      }
+      return;
     }
+    await syncTitle();
   }
 
   return {

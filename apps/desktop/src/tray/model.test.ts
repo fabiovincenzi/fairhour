@@ -142,6 +142,7 @@ describe("buildTrayMenu", () => {
     expect(menu.primaryLabel).toBe(messages.start);
     expect(menu.projectsLabel).toBe(messages.projects);
     expect(menu.noProjectsLabel).toBe(messages.noProjects);
+    expect(menu.showLabel).toBe(messages.show);
     expect(menu.quitLabel).toBe(messages.quit);
     expect(menu.projects).toEqual([
       { id: PROJECT_A, name: "Website", running: false },

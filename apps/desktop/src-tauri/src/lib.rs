@@ -5,7 +5,7 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .setup(|app| {
             app.manage(tray::TrayState::default());
             tray::init(app.handle())?;
@@ -32,6 +32,17 @@ pub fn run() {
             tray::tray_reset,
             tray::tray_next_action
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Fairhour Desktop");
+        .build(tauri::generate_context!())
+        .expect("error while building Fairhour Desktop");
+
+    app.run(|app_handle, event| {
+        // On macOS the dock icon reopens the hidden window. The tray menu's "Show Fairhour" item
+        // covers Windows and Linux, where there is no reopen event.
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = event {
+            tray::show_main_window(app_handle);
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = (app_handle, event);
+    });
 }

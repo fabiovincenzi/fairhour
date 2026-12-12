@@ -248,6 +248,22 @@ describe("start and stop", () => {
     expect(bridge.nextAction).toHaveBeenCalledTimes(1);
     controller.stop();
   });
+
+  it("re-syncs with the server so a timer started elsewhere shows up", async () => {
+    vi.useFakeTimers();
+    const { api, controller } = harness();
+    api.runningTimer.mockResolvedValueOnce(null).mockResolvedValue(runningB);
+
+    controller.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(controller.getState().running).toBeNull();
+
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    expect(api.runningTimer).toHaveBeenCalledTimes(2);
+    expect(controller.getState().running).toEqual(runningB);
+    controller.stop();
+  });
 });
 
 describe("subscribe", () => {

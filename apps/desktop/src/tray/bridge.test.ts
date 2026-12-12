@@ -10,6 +10,7 @@ const menu: TrayMenu = {
   primaryLabel: "Start timer",
   projectsLabel: "Projects",
   noProjectsLabel: "No projects yet",
+  showLabel: "Show Fairhour",
   quitLabel: "Quit Fairhour",
   projects: [{ id: PROJECT_A, name: "Website", running: false }],
 };

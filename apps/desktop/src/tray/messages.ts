@@ -8,6 +8,7 @@ export interface TrayMessages {
   readonly projects: string;
   readonly noProjects: string;
   readonly noProject: string;
+  readonly show: string;
   readonly quit: string;
   readonly tooltip: string;
   readonly loadFailed: string;
@@ -23,6 +24,7 @@ const en: TrayMessages = {
   projects: "Projects",
   noProjects: "No projects yet",
   noProject: "No project",
+  show: "Show Fairhour",
   quit: "Quit Fairhour",
   tooltip: "Fairhour",
   loadFailed: "Could not load your Fairhour projects. Check the server and reconnect.",
@@ -38,6 +40,7 @@ const it: TrayMessages = {
   projects: "Progetti",
   noProjects: "Ancora nessun progetto",
   noProject: "Nessun progetto",
+  show: "Mostra Fairhour",
   quit: "Esci da Fairhour",
   tooltip: "Fairhour",
   loadFailed: "Impossibile caricare i progetti Fairhour. Controlla il server e riconnettiti.",

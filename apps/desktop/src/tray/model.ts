@@ -52,6 +52,7 @@ export const trayMenuSchema = z.strictObject({
   primaryLabel: z.string().trim().min(1),
   projectsLabel: z.string().trim().min(1),
   noProjectsLabel: z.string().trim().min(1),
+  showLabel: z.string().trim().min(1),
   quitLabel: z.string().trim().min(1),
   projects: z.array(
     z.strictObject({
@@ -139,6 +140,7 @@ export function buildTrayMenu(input: {
     primaryLabel: running === null ? messages.start : messages.stop,
     projectsLabel: messages.projects,
     noProjectsLabel: messages.noProjects,
+    showLabel: messages.show,
     quitLabel: messages.quit,
     projects: projects.map((project) => ({
       id: project.id,
