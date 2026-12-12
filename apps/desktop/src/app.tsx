@@ -7,6 +7,7 @@ import type { Locale } from "./i18n/messages";
 import { clearCredentials, readCredentials, writeCredentials } from "./lib/auth/credentials";
 import type { Credentials, CredentialsStorage } from "./lib/auth/credentials";
 import { resolveTimeZone } from "./lib/quick-add/preview";
+import { TrayTimer } from "./tray/tray-timer";
 
 export interface AppProps {
   readonly locale: Locale;
@@ -51,14 +52,17 @@ export function App({
         {credentials === null ? (
           <ConnectForm messages={copy} onConnect={handleConnect} />
         ) : (
-          <ConnectedPanel
-            credentials={credentials}
-            messages={copy}
-            locale={locale}
-            now={now}
-            timeZone={timeZone}
-            onDisconnect={handleDisconnect}
-          />
+          <>
+            <TrayTimer credentials={credentials} locale={locale} />
+            <ConnectedPanel
+              credentials={credentials}
+              messages={copy}
+              locale={locale}
+              now={now}
+              timeZone={timeZone}
+              onDisconnect={handleDisconnect}
+            />
+          </>
         )}
       </div>
     </main>

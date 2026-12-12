@@ -14,6 +14,15 @@ configured server.
 The token is currently stored in the WebView's local storage. OS keychain/secret-service storage
 is a follow-up item, together with the rest of the desktop hardening.
 
+## Tray timer
+
+The desktop app keeps the timer one click away in the system tray (the menubar on macOS). The tray
+menu starts and stops the running timer and switches to another project; the elapsed time ticks in
+the menubar title on macOS and in the panel title on Linux, while Windows shows it in the tooltip.
+The WebView owns the timer and calls the same `/api/v1` endpoints as the web app with the personal
+access token, so the Rust side never sees it. Closing the window hides the app instead of quitting,
+which keeps the timer running; use **Quit Fairhour** in the tray to exit.
+
 ## Activity suggestions
 
 Activity suggestions are **off by default**. When enabled, the Rust backend reports only the name
