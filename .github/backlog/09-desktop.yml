@@ -38,6 +38,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DESK-002, API-003]
     body: |
       Start/stop and switch projects from the tray; running time in the menubar title.
