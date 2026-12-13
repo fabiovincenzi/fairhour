@@ -54,6 +54,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DESK-003]
     body: |
       "Idle for 12 min: keep or discard?" when the user returns while a timer runs.
