@@ -1,4 +1,5 @@
 mod activity;
+mod idle;
 mod tray;
 
 use tauri::Manager;
@@ -27,6 +28,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             activity::activity_frontmost_app,
+            idle::idle_seconds,
             tray::tray_sync,
             tray::tray_set_title,
             tray::tray_reset,

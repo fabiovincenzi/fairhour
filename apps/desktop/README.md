@@ -31,6 +31,14 @@ file names and keystrokes are never read. The WebView keeps the samples in local
 device, turns them into time entries you confirm or dismiss, and offers a one-click wipe. Nothing
 is uploaded: only an entry you confirm is meant for your Fairhour server.
 
+## Idle detection
+
+While a timer runs, the Rust backend reports how long it has been since the last keyboard or mouse
+input. When you come back after the configurable threshold (twelve minutes by default), the app asks
+whether to keep or discard the idle time. Keeping it leaves the running entry untouched; discarding
+trims the entry at the start of the idle period, so the away time is not billed. The threshold is
+stored on the device. On platforms where the idle counter is unavailable, no prompt is raised.
+
 ## Commands
 
 ```bash
