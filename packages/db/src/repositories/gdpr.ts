@@ -372,9 +372,6 @@ export class GdprDataStore {
           .set({
             description: "",
             deletedAt: input.at,
-            deletedBy: null,
-            createdBy: null,
-            updatedBy: null,
           })
           .where(eq(timeEntries.userId, userId));
 

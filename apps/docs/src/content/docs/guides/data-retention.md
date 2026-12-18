@@ -57,7 +57,8 @@ Fairhour:
 - removes your memberships, so you no longer appear in any workspace;
 - replaces your name and email with neutral values and a reserved, non-deliverable address, and
   clears audit actors to `null` (the history stays, without identifying you);
-- **keeps issued and void invoices** and the records needed to prove them, as described below.
+- **keeps every invoice** — issued, void and drafts — and the records needed to prove them, as
+  described below.
 
 If you own a workspace with other members, remove or transfer it before deleting your account so
 the remaining members keep an owner. Invoices already issued are never edited or deleted by an
@@ -65,15 +66,15 @@ account deletion.
 
 ## What is kept, and for how long
 
-| Data                                                                    | Retained                                                                         |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Profile, sessions, sign-in accounts, preferences                        | Until you delete your account (sessions also expire on their own)                |
-| Workspace content (clients, projects, tasks, tags, time entries, rates) | Until you delete the record, the workspace, or your account                      |
-| Time entries linked to an issued invoice                                | With the invoice, as its provenance; only the account's personal data is removed |
-| Issued and void invoices, lines and computation snapshots               | Ten years in Italy (see below), or the period local law requires                 |
-| Invoice numbering counters                                              | With the workspace's invoices, so numbering stays gapless                        |
-| Audit log                                                               | As long as the records it describes; the actor is anonymized to `null`           |
-| Backups                                                                 | Per the operator's rotation; self-hosters configure and purge their own backups  |
+| Data                                                                     | Retained                                                                         |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Profile, sessions, sign-in accounts, preferences                         | Until you delete your account (sessions also expire on their own)                |
+| Workspace content (clients, projects, tasks, tags, time entries, rates)  | Until you delete the record, the workspace, or your account                      |
+| Time entries linked to an issued invoice                                 | With the invoice, as its provenance; only the account's personal data is removed |
+| Invoices (issued, void and draft), their lines and computation snapshots | Ten years in Italy (see below), or the period local law requires                 |
+| Invoice numbering counters                                               | With the workspace's invoices, so numbering stays gapless                        |
+| Audit log                                                                | As long as the records it describes; the actor is anonymized to `null`           |
+| Backups                                                                  | Per the operator's rotation; self-hosters configure and purge their own backups  |
 
 ### Why invoices are kept
 
