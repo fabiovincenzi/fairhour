@@ -1,3 +1,4 @@
+import type { Queryable } from "@fairhour/db";
 import type { Logger } from "pino";
 
 /** Roles a person can have in a workspace (DATA-008 enforces the permission matrix). */
@@ -37,12 +38,15 @@ export interface Context {
   readonly session: Session | null;
   readonly workspace: Workspace | null;
   readonly logger: Logger;
+  /** The workspace-scoped database, injected by the wiring layer (the web app or tests). */
+  readonly db: Queryable;
 }
 
 export interface CreateContextOptions {
   readonly request: Request;
   readonly resolver: SessionResolver;
   readonly logger: Logger;
+  readonly db: Queryable;
 }
 
 /**
@@ -53,6 +57,7 @@ export async function createContext({
   request,
   resolver,
   logger,
+  db,
 }: CreateContextOptions): Promise<Context> {
   const resolved = await resolver.resolve(request);
 
@@ -60,5 +65,5 @@ export async function createContext({
     throw new Error("SessionResolver returned a workspace without a session");
   }
 
-  return { session: resolved.session, workspace: resolved.workspace, logger };
+  return { session: resolved.session, workspace: resolved.workspace, logger, db };
 }

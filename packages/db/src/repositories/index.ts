@@ -3,6 +3,7 @@
  * `forWorkspace` and extend `WorkspaceRepository`; the Drizzle tables themselves stay internal to
  * `@fairhour/db`.
  */
+export * from "./api-tokens.ts";
 export * from "./base.ts";
 export * from "./budgets.ts";
 export * from "./clients.ts";
@@ -15,4 +16,5 @@ export * from "./rates.ts";
 export * from "./tags.ts";
 export * from "./tasks.ts";
 export * from "./users.ts";
+export * from "./webhooks.ts";
 export * from "./workspaces.ts";

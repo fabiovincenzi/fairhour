@@ -1,3 +1,4 @@
+import type { Queryable } from "@fairhour/db";
 import { describe, expect, it } from "vitest";
 import type { Context } from "../context";
 import { createLogger } from "../logger";
@@ -6,7 +7,8 @@ import { appRouter } from "./index";
 import { taxPacksRouter } from "./tax-packs";
 
 const logger = createLogger({ level: "silent" });
-const anonymous: Context = { session: null, workspace: null, logger };
+const db = {} as Queryable;
+const anonymous: Context = { session: null, workspace: null, logger, db };
 const caller = createCallerFactory(taxPacksRouter)(anonymous);
 
 describe("taxPacks router", () => {

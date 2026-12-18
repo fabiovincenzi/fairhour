@@ -15,6 +15,13 @@
       "when": 1796052581523,
       "tag": "0001_core_domain_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796262790786,
+      "tag": "0002_lethal_luminals",
+      "breakpoints": true
     }
   ]
 }

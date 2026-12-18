@@ -297,6 +297,7 @@ items:
     priority: P3
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-006]
     body: |
       Let users register a passkey and sign in without email (Better Auth passkey plugin).
