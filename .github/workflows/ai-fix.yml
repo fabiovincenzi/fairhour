@@ -7,9 +7,11 @@ name: AI fix
 # A round is one AI attempt: the last round uses a stronger model (AI_FIX_LAST_MODEL). After
 # AI_FIX_MAX_ROUNDS (default 3) failed rounds the pull request becomes a draft labeled `ai-fallito`
 # with auto-merge off, so the work is kept; `/ai-fix <instructions>` on it tries again and, when it
-# succeeds, makes it ready and re-enables auto-merge.
+# succeeds, makes it ready, re-enables auto-merge and starts the round count again from zero.
 #
-# Every run checks all open AI pull requests, so an event replaced in the queue is never lost.
+# Every run checks all open AI pull requests, so an event replaced in the queue is never lost. That
+# includes `/ai-fix`: the newest one by the owner on a pull request is pending until the owner's
+# 🚀 reaction marks it handled (the fix job adds it when it starts), so any later run picks it up.
 # Needs the GH_PAT and DEEPSEEK_API_KEY secrets and the GIT_NAME / GIT_EMAIL variables. Optional
 # variables: AI_MODEL (default deepseek/deepseek-flash), AI_FIX_LAST_MODEL (default
 # deepseek/deepseek-v4-pro), AI_FIX_MAX_ROUNDS.
@@ -59,20 +61,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
-          FORCED_PR: ${{ github.event_name == 'issue_comment' && github.event.issue.number || '' }}
-          COMMENT_ID: ${{ github.event_name == 'issue_comment' && github.event.comment.id || '' }}
           HAS_SECRETS: ${{ secrets.GH_PAT != '' && secrets.DEEPSEEK_API_KEY != '' }}
         run: |
           if [ "$HAS_SECRETS" != "true" ]; then
             echo "::error::The GH_PAT and DEEPSEEK_API_KEY secrets are required."
             exit 1
           fi
+          # The id of the owner's newest /ai-fix on pull request $1, unless the owner's 🚀 marks it
+          # handled. Not tied to this run's event: a run GitHub replaced in the queue loses nothing.
+          # Only the owner's reaction counts, so nobody else can cancel a command.
+          pending_command() {
+            local id handled
+            id=$(gh api "repos/$GH_REPO/issues/$1/comments?per_page=100" --paginate |
+              jq -rs --arg owner "$OWNER" '[(add // [])[] | select(.user.login == $owner and (.body | startswith("/ai-fix")))] | last | .id // empty')
+            [ -n "$id" ] || return 0
+            handled=$(gh api "repos/$GH_REPO/issues/comments/$id/reactions?content=rocket&per_page=100" --paginate |
+              jq -rs --arg owner "$OWNER" '[(add // [])[] | select(.user.login == $owner)] | length')
+            if [ "$handled" = 0 ]; then echo "$id"; fi
+          }
           result='[]'
           # Only the owner's own AI pull requests, never one from a fork: this job checks out and
           # runs the branch with secrets available.
-          # Drafts are pull requests the AI gave up on: only the owner's /ai-fix retries them.
-          for pr in $(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository,author,isDraft |
-              jq -r --arg owner "$OWNER" --arg forced "$FORCED_PR" '.[] | select((.headRefName | startswith("ai/issue-")) and (.isCrossRepository | not) and .author.login == $owner and ((.isDraft | not) or (.number | tostring) == $forced)) | .number'); do
+          for item in $(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository,author,isDraft |
+              jq -r --arg owner "$OWNER" '.[] | select((.headRefName | startswith("ai/issue-")) and (.isCrossRepository | not) and .author.login == $owner) | "\(.number):\(.isDraft)"'); do
+            pr=${item%%:*}
+            command=$(pending_command "$pr")
+            # Drafts are pull requests the AI gave up on: only the owner's /ai-fix retries them.
+            if [ "${item#*:}" = true ] && [ -z "$command" ]; then
+              continue
+            fi
             # GitHub computes mergeability lazily: wait for an answer.
             for _ in 1 2 3 4 5 6; do
               info=$(gh pr view "$pr" --json headRefName,headRefOid,mergeable,statusCheckRollup)
@@ -106,13 +123,11 @@ jobs:
             [ "$conflict" = true ] && reasons+=(conflict)
             [ "$ci" = FAILURE ] && reasons+=(ci)
             [ "$review_changes" = true ] && reasons+=(review)
-            [ "$pr" = "$FORCED_PR" ] && reasons+=(command)
-            echo "#$pr: conflict=$conflict ci=$ci review=$review -> ${reasons[*]:-nothing to do}"
+            [ -n "$command" ] && reasons+=(command)
+            echo "#$pr: conflict=$conflict ci=$ci review=$review command=${command:-none} -> ${reasons[*]:-nothing to do}"
             if [ ${#reasons[@]} -gt 0 ]; then
-              comment=""
-              [ "$pr" = "$FORCED_PR" ] && comment=$COMMENT_ID
               result=$(jq -c --argjson pr "$pr" --arg branch "$branch" --arg reasons "${reasons[*]}" \
-                --arg comment "$comment" '. + [{pr: $pr, branch: $branch, reasons: $reasons, comment: $comment}]' <<< "$result")
+                --arg comment "$command" '. + [{pr: $pr, branch: $branch, reasons: $reasons, comment: $comment}]' <<< "$result")
             fi
           done
           echo "prs=$result" >> "$GITHUB_OUTPUT"
@@ -177,6 +192,10 @@ jobs:
           echo "rounds=$rounds" >> "$GITHUB_OUTPUT"
           issue=$(gh pr view "$PR" --json body --jq .body | grep -oiE 'closes #[0-9]+' | head -n 1 | grep -oE '[0-9]+' || true)
           echo "issue=$issue" >> "$GITHUB_OUTPUT"
+          # Mark the owner's /ai-fix handled now, so no later run repeats it, even if this one fails.
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X POST "repos/$GH_REPO/issues/comments/$COMMENT_ID/reactions" -f content=rocket > /dev/null
+          fi
           # The owner's /ai-fix always gets an attempt.
           if [ "$rounds" -ge "$MAX_ROUNDS" ] && [ -z "$COMMENT_ID" ]; then
             echo "giveup=true" >> "$GITHUB_OUTPUT"
@@ -364,7 +383,14 @@ jobs:
             [ -n "$ISSUE" ] && gh issue edit "$ISSUE" --remove-label ai-fallito
             gh pr merge "$PR" --auto --squash --delete-branch
           fi
-          if [ "$NEED_AI" = true ]; then
+          if [ -n "$COMMENT_ID" ]; then
+            # The owner's /ai-fix worked: the automatic rounds start again from zero, so the next
+            # problem gets its attempts instead of an immediate give-up.
+            used=$(gh pr view "$PR" --json labels --jq '[.labels[].name | select(startswith("ai-fix:"))] | join(",")')
+            if [ -n "$used" ]; then
+              gh pr edit "$PR" --remove-label "$used"
+            fi
+          elif [ "$NEED_AI" = true ]; then
             round=$((ROUNDS + 1))
             gh label create "ai-fix:$round" --color BFD4F2 --description "AI fix round $round" --force > /dev/null
             gh pr edit "$PR" --add-label "ai-fix:$round"
