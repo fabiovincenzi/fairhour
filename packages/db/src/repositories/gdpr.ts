@@ -11,6 +11,7 @@ import {
   invoiceLines,
   invoices,
   memberships,
+  passkeys,
   projects,
   rates,
   sessions,
@@ -350,6 +351,7 @@ export class GdprDataStore {
 
         await tx.delete(sessions).where(eq(sessions.user_id, userId));
         await tx.delete(accounts).where(eq(accounts.user_id, userId));
+        await tx.delete(passkeys).where(eq(passkeys.user_id, userId));
         await tx.delete(verifications).where(eq(verifications.identifier, user.email));
         await tx.delete(apiTokens).where(eq(apiTokens.userId, userId));
         await tx.delete(shareLinks).where(eq(shareLinks.createdBy, userId));

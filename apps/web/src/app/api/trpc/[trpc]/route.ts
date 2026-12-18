@@ -1,6 +1,7 @@
 import { appRouter, createContext, enforceRateLimit, rateLimitHeaders } from "@fairhour/api";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
+import { getDatabase } from "@/lib/db";
 import { getRateLimitGuard } from "@/lib/rate-limit";
 import { getGdprService } from "@/lib/trpc/gdpr";
 import { logger } from "@/lib/trpc/logger";
@@ -22,7 +23,13 @@ async function handler(request: Request): Promise<Response> {
     req: request,
     router: appRouter,
     createContext: () =>
-      createContext({ request, resolver, logger, gdprService: getGdprService() }),
+      createContext({
+        request,
+        resolver,
+        logger,
+        gdprService: getGdprService(),
+        db: getDatabase().db,
+      }),
   });
 
   for (const [name, value] of Object.entries(rateLimitHeaders(decision))) {

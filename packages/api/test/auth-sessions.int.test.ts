@@ -1,7 +1,9 @@
+import { authTables } from "@fairhour/db";
+import { createTestDatabase, type TestDatabase } from "@fairhour/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createAuth, createDrizzleDatabase, parseAuthEnv, type SendMagicLink } from "@fairhour/api";
-import { authTables } from "../src/auth.ts";
-import { createTestDatabase, type TestDatabase } from "./harness.ts";
+import { createAuth, createDrizzleDatabase } from "../src/auth/index.ts";
+import { parseAuthEnv } from "../src/auth/env.ts";
+import type { SendMagicLink } from "../src/auth/config.ts";
 
 let database: TestDatabase;
 

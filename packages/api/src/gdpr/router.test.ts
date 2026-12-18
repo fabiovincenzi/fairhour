@@ -1,3 +1,4 @@
+import type { Queryable } from "@fairhour/db";
 import { describe, expect, it } from "vitest";
 import type { Context } from "../context";
 import { createLogger } from "../logger";
@@ -13,9 +14,10 @@ import {
 } from "./types";
 
 const logger = createLogger({ level: "silent" });
+const db = {} as Queryable;
 const session = { id: "session-1", userId: "user-1", expiresAt: new Date("2026-12-01") };
-const authed: Context = { session, workspace: null, logger };
-const anonymous: Context = { session: null, workspace: null, logger };
+const authed: Context = { session, workspace: null, logger, db };
+const anonymous: Context = { session: null, workspace: null, logger, db };
 
 const document: GdprExportDocument = {
   format: "fairhour.gdpr.export",

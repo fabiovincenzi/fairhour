@@ -150,6 +150,10 @@ describe("GdprDataStore.erase", () => {
       values (${randomUUID()}, ${userId}, ${randomUUID()}, 'magic-link')
     `;
     await database.sql`
+      insert into passkeys (id, name, public_key, user_id, credential_id, counter, device_type, backed_up, transports, aaguid)
+      values (${randomUUID()}, 'YubiKey', ${"p".repeat(64)}, ${userId}, ${"q".repeat(64)}, 0, 'single_device', false, 'usb', '')
+    `;
+    await database.sql`
       insert into verifications (id, identifier, value, expires_at)
       values (${randomUUID()}, ${email}, 'secret', now() + interval '10 minutes')
     `;
@@ -212,6 +216,7 @@ describe("GdprDataStore.erase", () => {
       {
         sessions: number;
         accounts: number;
+        passkeys: number;
         verifications: number;
         apiTokens: number;
         shareLinks: number;
@@ -222,6 +227,7 @@ describe("GdprDataStore.erase", () => {
       select
         (select count(*)::int from sessions where user_id = ${userId}) as sessions,
         (select count(*)::int from accounts where user_id = ${userId}) as accounts,
+        (select count(*)::int from passkeys where user_id = ${userId}) as passkeys,
         (select count(*)::int from verifications where identifier = ${email}) as verifications,
         (select count(*)::int from api_tokens where user_id = ${userId}) as "apiTokens",
         (select count(*)::int from share_links where created_by = ${userId}) as "shareLinks",
@@ -231,6 +237,7 @@ describe("GdprDataStore.erase", () => {
     expect(counts).toEqual({
       sessions: 0,
       accounts: 0,
+      passkeys: 0,
       verifications: 0,
       apiTokens: 0,
       shareLinks: 0,

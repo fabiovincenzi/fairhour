@@ -1,6 +1,7 @@
 import { Button, Card, CardContent, CardHeader } from "@fairhour/ui";
 
 import { ActivityPanel } from "../activity/activity-panel";
+import { IdlePanel } from "../idle/idle-panel";
 import type { Locale, Messages } from "../i18n/messages";
 import type { Credentials } from "../lib/auth/credentials";
 import { QuickAddPreview } from "./quick-add-preview";
@@ -43,6 +44,7 @@ export function ConnectedPanel({
       </Card>
       <QuickAddPreview messages={messages} locale={locale} now={now} timeZone={timeZone} />
       <ActivityPanel locale={locale} />
+      <IdlePanel credentials={credentials} locale={locale} />
     </div>
   );
 }

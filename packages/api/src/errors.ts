@@ -1,5 +1,7 @@
 import { CoreError } from "@fairhour/core";
 import type { CoreErrorCode } from "@fairhour/core";
+import { RepositoryError } from "@fairhour/db";
+import type { RepositoryErrorCode } from "@fairhour/db";
 import { TaxEngineError } from "@fairhour/tax-core";
 import type { TaxEngineErrorCode } from "@fairhour/tax-core";
 import { TRPCError } from "@trpc/server";
@@ -40,6 +42,23 @@ function coreErrorCode(code: CoreErrorCode): TRPCError["code"] {
     case "duplicate-exchange-rate":
       return "CONFLICT";
     case "missing-clock":
+      return "INTERNAL_SERVER_ERROR";
+  }
+}
+
+/** How a `@fairhour/db` repository error reaches HTTP. */
+function repositoryErrorCode(code: RepositoryErrorCode): TRPCError["code"] {
+  switch (code) {
+    case "not-found":
+      return "NOT_FOUND";
+    case "referenced-row":
+    case "conflict":
+    case "last-owner":
+      return "CONFLICT";
+    case "constraint-violation":
+    case "invalid-invitation":
+      return "BAD_REQUEST";
+    case "invalid-workspace-context":
       return "INTERNAL_SERVER_ERROR";
   }
 }
@@ -86,6 +105,15 @@ export function toTRPCError(error: unknown): TRPCError {
       code: "BAD_REQUEST",
       message: "Invalid input",
       cause: { name: error.name, issues: mapIssues(error) },
+    });
+  }
+
+  if (error instanceof RepositoryError) {
+    const code = repositoryErrorCode(error.code);
+    return new TRPCError({
+      code,
+      message: code === "INTERNAL_SERVER_ERROR" ? INTERNAL_MESSAGE : error.message,
+      cause: { name: error.name, repositoryErrorCode: error.code },
     });
   }
 

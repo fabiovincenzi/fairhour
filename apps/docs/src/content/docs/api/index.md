@@ -1,61 +1,71 @@
 ---
 title: API
-description: The planned public REST API, personal access tokens and webhooks.
+description: The Fairhour public REST API v1, its authentication, webhooks and reference.
 sidebar:
   label: Overview
   order: 1
-  badge:
-    text: Planned
-    variant: caution
 ---
 
+The public REST API lives under `/api/v1` and is described by an **OpenAPI 3.1** document generated
+from the same zod schemas that validate the data in the app. The server publishes that document at
+`/api/v1/openapi.json`, and the [reference](/fairhour/api/clients/) on this site is rendered from
+the same snapshot, so the contract and the server cannot drift.
+
 :::caution[In development]
-The public API and its reference ship in v0.7 (Public API & Webhooks). This page describes what
-is planned; nothing here can be called yet.
+The REST API v1 is available. Personal access tokens and outgoing webhooks are part of the v0.7
+milestone and are still in development; their guides describe the contract they will ship with.
 :::
 
-Fairhour will have two API surfaces:
+Fairhour has two API surfaces:
 
-- **tRPC**, which serves the web app and the desktop companion. It is an internal contract and
-  may change in any release, so do not build on it.
-- A **public REST API**, versioned under `/api/v1`, which is the one for you.
+- **tRPC**, which serves the web app and the desktop companion. It is an internal contract and may
+  change in any release, so do not build on it.
+- The **public REST API**, versioned under `/api/v1`, which is the one for you.
 
-## REST API
+## Base URL
 
-- Resources for **clients, projects, tasks, time entries, reports and invoice computations**.
-- Described by an **OpenAPI 3.1** document generated from the same zod schemas that validate the
-  data in the app, and served at `/api/v1/openapi.json`. The reference on this site will be
-  rendered from it, with examples in curl and TypeScript.
-- **Cursor pagination** and a consistent error format
-  ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `problem+json`).
-- **Rate limited** per token; the limits are configurable by whoever runs the instance (see the
-  `RATE_LIMIT_API_*` variables in the
-  [environment variable reference](/fairhour/self-hosting/environment-variables/)).
+Replace `https://fairhour.example` with the address of your instance:
 
-Money amounts are never JSON numbers: they travel as strings and are parsed exactly, as described
-in [ADR-0003](/fairhour/adr/0003-money-representation/).
+```text
+https://fairhour.example/api/v1
+```
 
-## Personal access tokens
+## Reference
 
-You create tokens in your account settings.
+One page per resource, with parameters, request bodies and examples in curl and TypeScript:
 
-- A token has a **scope** (read or write) and an optional **expiry**.
-- It is **shown once**. Fairhour stores only a SHA-256 hash, plus the time it was last used, so a
-  leaked database does not leak tokens.
-- The desktop companion signs in to any Fairhour server with a token.
+- [Clients](/fairhour/api/clients/)
+- [Projects](/fairhour/api/projects/)
+- [Tasks](/fairhour/api/tasks/)
+- [Time entries](/fairhour/api/time-entries/)
+- [Reports](/fairhour/api/reports/)
+- [Invoices](/fairhour/api/invoices/)
+- [Meta](/fairhour/api/meta/)
+
+## Authentication
+
+Every operation except `GET /api/v1/openapi.json` needs a token. Integrations send a personal
+access token as `Authorization: Bearer fh_…`; see [Authentication](/fairhour/api/authentication/)
+for the token lifecycle, the header and the error responses.
 
 ## Webhooks
 
-Fairhour can notify your systems when something happens, for example `time_entry.created`,
-`time_entry.updated` and `invoice.computed`.
+Fairhour notifies your systems when something changes, for example `time_entry.created`,
+`time_entry.updated` and `invoice.computed`. Deliveries are signed, retried with backoff and
+protected against server-side request forgery; see [Webhooks](/fairhour/api/webhooks/) for the
+headers, signature verification and replay protection.
 
-- Each delivery is **signed** with an HMAC and carries a timestamp, so you can verify the sender
-  and reject replays. The guide will document the exact scheme.
-- Failed deliveries are **retried with backoff**, and a delivery log shows what happened.
-- Webhook targets may not be private network addresses, which protects against server-side
-  request forgery.
+## Conventions
 
-## What to read next
-
-- [Architecture decision records](/fairhour/adr/): why the API is built this way.
-- [Contributing](/fairhour/contributing/): the API is open source too.
+- **Money is never a JSON number.** Amounts travel as decimal strings and are parsed exactly, as
+  described in [ADR-0003](/fairhour/adr/0003-money-representation/).
+- **Cursor pagination.** Collection endpoints accept `limit` and `cursor` and return `items` plus
+  `nextCursor`; pass the cursor back to get the next page.
+- **Errors** use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`
+  bodies with a stable `type`, a `title`, a `status` and, for validation failures, an `errors`
+  array of JSON Pointers.
+- **Rate limits** apply per token; the `RATE_LIMIT_API_*` variables in the
+  [environment variable reference](/fairhour/self-hosting/environment-variables/) set the budget,
+  and a blocked request answers `429` with `Retry-After` and `RateLimit-*` headers.
+- **Workspaces.** A token belongs to one workspace, so the API always reads and writes that
+  workspace's data; it never accepts a workspace id from the request.

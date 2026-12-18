@@ -1,3 +1,4 @@
+import type { Queryable } from "@fairhour/db";
 import type { Logger } from "pino";
 import type { GdprService } from "./gdpr/service";
 
@@ -40,6 +41,8 @@ export interface Context {
   readonly logger: Logger;
   /** Account-wide GDPR use cases, wired by the app against the database store. */
   readonly gdprService?: GdprService;
+  /** The workspace-scoped database, injected by the wiring layer (the web app or tests). */
+  readonly db: Queryable;
 }
 
 export interface CreateContextOptions {
@@ -47,6 +50,7 @@ export interface CreateContextOptions {
   readonly resolver: SessionResolver;
   readonly logger: Logger;
   readonly gdprService?: GdprService;
+  readonly db: Queryable;
 }
 
 /**
@@ -58,6 +62,7 @@ export async function createContext({
   resolver,
   logger,
   gdprService,
+  db,
 }: CreateContextOptions): Promise<Context> {
   const resolved = await resolver.resolve(request);
 
@@ -69,6 +74,7 @@ export async function createContext({
     session: resolved.session,
     workspace: resolved.workspace,
     logger,
+    db,
     ...(gdprService === undefined ? {} : { gdprService }),
   };
 }

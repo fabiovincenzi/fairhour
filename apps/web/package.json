@@ -17,12 +17,14 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "clean": "node --eval \"for (const d of ['.next', 'coverage', 'playwright-report', 'test-results']) fs.rmSync(d, { recursive: true, force: true })\""
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.29",
     "@fairhour/api": "workspace:*",
+    "@fairhour/core": "workspace:*",
     "@fairhour/db": "workspace:*",
     "@fairhour/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
