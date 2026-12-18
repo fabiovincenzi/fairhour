@@ -70,7 +70,7 @@ export function compact<T extends object>(value: T): Defined<T> {
  * The workspace-scoped repositories for the request. The context carries the database from the
  * wiring layer, and the identity always comes from the validated session and membership.
  */
-export function workspaceScope(ctx: Context): WorkspaceScope {
+export function workspaceScope(ctx: Pick<Context, "session" | "workspace" | "db">): WorkspaceScope {
   if (ctx.session === null || ctx.workspace === null) {
     throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Internal server error" });
   }

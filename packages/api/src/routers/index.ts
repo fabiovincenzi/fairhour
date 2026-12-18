@@ -1,3 +1,4 @@
+import { createGdprRouter } from "../gdpr/router";
 import { createCallerFactory, healthProcedure, router } from "../trpc";
 import { apiTokensRouter } from "./api-tokens";
 import { budgetsRouter } from "./budgets";
@@ -23,6 +24,7 @@ export * from "./tasks";
 export const appRouter = router({
   health: healthProcedure,
   taxPacks: taxPacksRouter,
+  gdpr: createGdprRouter(),
   clients: clientsRouter,
   projects: projectsRouter,
   tasks: tasksRouter,
