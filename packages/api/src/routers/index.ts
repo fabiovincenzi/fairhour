@@ -1,7 +1,10 @@
 import { createCallerFactory, healthProcedure, router } from "../trpc";
 import { apiTokensRouter } from "./api-tokens";
+import { budgetsRouter } from "./budgets";
 import { clientsRouter } from "./clients";
+import { expensesRouter } from "./expenses";
 import { projectsRouter } from "./projects";
+import { ratesRouter } from "./rates";
 import { tagsRouter } from "./tags";
 import { tasksRouter } from "./tasks";
 import { taxPacksRouter } from "./tax-packs";
@@ -26,6 +29,9 @@ export const appRouter = router({
   tags: tagsRouter,
   webhooks: webhooksRouter,
   apiTokens: apiTokensRouter,
+  rates: ratesRouter,
+  budgets: budgetsRouter,
+  expenses: expensesRouter,
 });
 
 export type AppRouter = typeof appRouter;

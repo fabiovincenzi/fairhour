@@ -1,4 +1,5 @@
 import { CoreError } from "@fairhour/core";
+import type { CoreErrorCode } from "@fairhour/core";
 import {
   ConflictError,
   ConstraintViolationError,
@@ -8,7 +9,6 @@ import {
   NotFoundError,
   ReferencedRowError,
 } from "@fairhour/db";
-import type { CoreErrorCode } from "@fairhour/core";
 import { InvalidInputError, RuleExecutionError, TaxEngineError } from "@fairhour/tax-core";
 import type { TaxEngineErrorCode } from "@fairhour/tax-core";
 import { TRPCError } from "@trpc/server";
@@ -83,29 +83,6 @@ describe("toTRPCError", () => {
     }
   });
 
-  it.each<[TaxEngineErrorCode, TRPCError["code"]]>([
-    ["invalid-input", "BAD_REQUEST"],
-    ["invalid-config", "BAD_REQUEST"],
-    ["invalid-options", "BAD_REQUEST"],
-    ["unsupported-input", "BAD_REQUEST"],
-    ["parameters-not-found", "BAD_REQUEST"],
-    ["invalid-iso-date", "BAD_REQUEST"],
-    ["rule-failed", "INTERNAL_SERVER_ERROR"],
-    ["rule-contract-violated", "INTERNAL_SERVER_ERROR"],
-    ["reconciliation-failed", "INTERNAL_SERVER_ERROR"],
-    ["missing-message", "INTERNAL_SERVER_ERROR"],
-    ["message-format", "INTERNAL_SERVER_ERROR"],
-  ])("maps the tax error %s to %s", (code, expected) => {
-    const mapped = toTRPCError(new StubTaxError(code));
-
-    expect(mapped.code).toBe(expected);
-    if (expected === "INTERNAL_SERVER_ERROR") {
-      expect(mapped.message).toBe("Internal server error");
-    } else {
-      expect(mapped.message).toBe(`stub tax error ${code}`);
-    }
-  });
-
   it.each<[string, Error, TRPCError["code"]]>([
     ["not-found", new NotFoundError("client", "id"), "NOT_FOUND"],
     ["referenced-row", new ReferencedRowError(), "CONFLICT"],
@@ -127,6 +104,29 @@ describe("toTRPCError", () => {
       expect(mapped.message).not.toContain("workspaceId");
     } else {
       expect(mapped.message).toBe(error.message);
+    }
+  });
+
+  it.each<[TaxEngineErrorCode, TRPCError["code"]]>([
+    ["invalid-input", "BAD_REQUEST"],
+    ["invalid-config", "BAD_REQUEST"],
+    ["invalid-options", "BAD_REQUEST"],
+    ["unsupported-input", "BAD_REQUEST"],
+    ["parameters-not-found", "BAD_REQUEST"],
+    ["invalid-iso-date", "BAD_REQUEST"],
+    ["rule-failed", "INTERNAL_SERVER_ERROR"],
+    ["rule-contract-violated", "INTERNAL_SERVER_ERROR"],
+    ["reconciliation-failed", "INTERNAL_SERVER_ERROR"],
+    ["missing-message", "INTERNAL_SERVER_ERROR"],
+    ["message-format", "INTERNAL_SERVER_ERROR"],
+  ])("maps the tax error %s to %s", (code, expected) => {
+    const mapped = toTRPCError(new StubTaxError(code));
+
+    expect(mapped.code).toBe(expected);
+    if (expected === "INTERNAL_SERVER_ERROR") {
+      expect(mapped.message).toBe("Internal server error");
+    } else {
+      expect(mapped.message).toBe(`stub tax error ${code}`);
     }
   });
 
