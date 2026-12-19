@@ -238,5 +238,175 @@
     "revoked": "Revoked",
     "revoke": "Revoke",
     "revoking": "Revoking…"
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Group projects by client, manage tasks, rates and budgets.",
+    "createTitle": "New project",
+    "createDescription": "Group work for a client under a project.",
+    "editTitle": "Edit project",
+    "editDescription": "Update the project details, billing and rates.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "create": "Create project",
+    "loading": "Loading projects…",
+    "empty": "No projects yet.",
+    "emptyDescription": "Create a project for one of your clients to start planning work.",
+    "noClients": "Add a client first to create a project.",
+    "groups": {
+      "unknownClient": "Unassigned client"
+    },
+    "actions": {
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "delete": "Delete"
+    },
+    "filters": {
+      "showArchived": "Show archived"
+    },
+    "badges": {
+      "archived": "Archived",
+      "nonBillable": "Non-billable"
+    },
+    "billingMode": {
+      "hourly": "Hourly",
+      "fixed": "Fixed price",
+      "day-rate": "Day rate"
+    },
+    "roundingKind": {
+      "none": "None",
+      "step": "Step"
+    },
+    "roundingDirection": {
+      "up": "Up",
+      "nearest": "Nearest",
+      "down": "Down"
+    },
+    "roundingScope": {
+      "entry": "Entry",
+      "line": "Line"
+    },
+    "fields": {
+      "client": "Client",
+      "name": "Name",
+      "code": "Code",
+      "description": "Description",
+      "currency": "Currency",
+      "billingMode": "Billing mode",
+      "fixedAmount": "Fixed amount",
+      "hoursPerDay": "Hours per day",
+      "halfDayMaxHours": "Half-day maximum hours",
+      "roundingKind": "Rounding",
+      "roundingMinutes": "Rounding step",
+      "roundingDirection": "Rounding direction",
+      "roundingScope": "Rounding scope",
+      "isBillable": "Billable",
+      "startsOn": "Start date",
+      "endsOn": "End date",
+      "selectClient": "Select a client",
+      "selectDirection": "Select a direction",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}"
+    },
+    "validation": {
+      "clientRequired": "Choose a client.",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Keep the name under 120 characters.",
+      "codeTooLong": "Keep the code under 120 characters.",
+      "currencyInvalid": "Use a three-letter currency code.",
+      "fixedAmountRequired": "Enter the fixed amount.",
+      "amountInvalid": "Enter a valid positive amount.",
+      "hoursInvalid": "Enter valid positive hours.",
+      "halfDayInvalid": "The half-day maximum must be positive and no more than the hours per day.",
+      "roundingInvalid": "Choose a rounding step and direction.",
+      "endBeforeStart": "The end date cannot be before the start date.",
+      "estimateInvalid": "Enter the estimate in hours, for example 1.5.",
+      "rateInvalid": "Enter a valid rate.",
+      "thresholdsInvalid": "Enter positive thresholds separated by commas.",
+      "budgetInvalid": "Enter a valid budget."
+    },
+    "rate": {
+      "title": "Rate",
+      "hint": "Rates are inherited from the task, then project, then client, then workspace default.",
+      "loading": "Resolving rate…",
+      "unavailable": "No rate configured",
+      "hourSuffix": "/h",
+      "daySuffix": "/d",
+      "setOnProject": "Set on this project: {rate}",
+      "setOnTask": "Set on this task: {rate}",
+      "inheritedFromProject": "Inherited from project: {rate}",
+      "inheritedFromClient": "Inherited from client: {rate}",
+      "inheritedFromWorkspace": "Inherited from workspace: {rate}",
+      "override": "Set rate",
+      "editOverride": "Edit rate",
+      "removeOverride": "Remove override",
+      "amount": "Amount",
+      "currency": "Currency",
+      "unit": "Unit",
+      "unitHour": "Per hour",
+      "unitDay": "Per day",
+      "save": "Save rate",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "description": "Break the project into tasks with their own estimates and rates.",
+      "loading": "Loading tasks…",
+      "empty": "No tasks yet.",
+      "create": "Add task",
+      "createTitle": "New task",
+      "createDescription": "Add a task to this project.",
+      "editTitle": "Edit task",
+      "editDescription": "Update the task details and estimate.",
+      "name": "Name",
+      "descriptionLabel": "Description",
+      "estimate": "Estimate (hours)",
+      "estimateHint": "Optional, for example 1.5 for one hour and a half.",
+      "billable": "Billable",
+      "estimated": "Estimate {hours} h",
+      "showArchived": "Show archived tasks"
+    },
+    "budget": {
+      "title": "Budget",
+      "description": "Set an hours or amount budget for this project.",
+      "kind": "Budget type",
+      "kindHours": "Hours",
+      "kindAmount": "Amount",
+      "hours": "Budget hours",
+      "amount": "Budget amount",
+      "currency": "Currency",
+      "thresholds": "Alert thresholds",
+      "thresholdsHint": "Comma-separated ratios, for example 0.8, 1.",
+      "save": "Save budget",
+      "saving": "Saving…",
+      "remove": "Remove budget",
+      "loading": "Loading budget…",
+      "none": "No budget configured.",
+      "configuredHours": "Budget: {hours} h",
+      "configuredAmount": "Budget: {amount}",
+      "alerts": "Alerts at {thresholds}"
+    },
+    "project": {
+      "metaTitle": "Project",
+      "back": "Back to projects",
+      "loading": "Loading project…",
+      "notFound": "Project not found.",
+      "notFoundDescription": "It may have been deleted or belong to another workspace.",
+      "overview": "Overview",
+      "archived": "This project is archived. Restore it to add new tasks.",
+      "dayRate": "{hours} hours per day, half day up to {halfDay} hours",
+      "roundingDetails": "{minutes} min, {direction}, {scope}"
+    },
+    "undo": {
+      "projectArchived": "Project “{name}” archived.",
+      "projectDeleted": "Project “{name}” deleted.",
+      "taskArchived": "Task “{name}” archived.",
+      "taskDeleted": "Task “{name}” deleted.",
+      "action": "Undo",
+      "dismiss": "Dismiss"
+    }
   }
 }
