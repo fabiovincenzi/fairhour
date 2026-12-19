@@ -37,6 +37,7 @@
   "dependencies": {
     "@fairhour/core": "workspace:*",
     "@fairhour/money": "workspace:*",
+    "@fairhour/tax-core": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.2.0",
     "zod": "^4.6.5"
