@@ -238,5 +238,175 @@
     "revoked": "Ingetrokken",
     "revoke": "Intrekken",
     "revoking": "Intrekken…"
+  },
+  "projects": {
+    "title": "Projecten",
+    "description": "Groepeer projecten per klant en beheer taken, tarieven en budgetten.",
+    "createTitle": "Nieuw project",
+    "createDescription": "Groepeer het werk voor een klant in een project.",
+    "editTitle": "Project bewerken",
+    "editDescription": "Werk de projectdetails, facturatie en tarieven bij.",
+    "close": "Sluiten",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "saving": "Opslaan…",
+    "create": "Project aanmaken",
+    "loading": "Projecten laden…",
+    "empty": "Nog geen projecten.",
+    "emptyDescription": "Maak een project voor een van je klanten om werk te plannen.",
+    "noClients": "Voeg eerst een klant toe om een project aan te maken.",
+    "groups": {
+      "unknownClient": "Niet-toegewezen klant"
+    },
+    "actions": {
+      "edit": "Bewerken",
+      "archive": "Archiveren",
+      "restore": "Herstellen",
+      "delete": "Verwijderen"
+    },
+    "filters": {
+      "showArchived": "Gearchiveerde tonen"
+    },
+    "badges": {
+      "archived": "Gearchiveerd",
+      "nonBillable": "Niet factureerbaar"
+    },
+    "billingMode": {
+      "hourly": "Per uur",
+      "fixed": "Vaste prijs",
+      "day-rate": "Per dag"
+    },
+    "roundingKind": {
+      "none": "Geen",
+      "step": "Stappen"
+    },
+    "roundingDirection": {
+      "up": "Naar boven",
+      "nearest": "Dichtstbijzijnde",
+      "down": "Naar beneden"
+    },
+    "roundingScope": {
+      "entry": "Ingang",
+      "line": "Regel"
+    },
+    "fields": {
+      "client": "Klant",
+      "name": "Naam",
+      "code": "Code",
+      "description": "Beschrijving",
+      "currency": "Valuta",
+      "billingMode": "Facturatiemodus",
+      "fixedAmount": "Vast bedrag",
+      "hoursPerDay": "Uren per dag",
+      "halfDayMaxHours": "Maximale halve-daguren",
+      "roundingKind": "Afronding",
+      "roundingMinutes": "Afrondingsstap",
+      "roundingDirection": "Afrondingsrichting",
+      "roundingScope": "Afrondingsbereik",
+      "isBillable": "Factureerbaar",
+      "startsOn": "Startdatum",
+      "endsOn": "Einddatum",
+      "selectClient": "Selecteer een klant",
+      "selectDirection": "Selecteer een richting",
+      "minutes": "{count, plural, one {# minuut} other {# minuten}}"
+    },
+    "validation": {
+      "clientRequired": "Kies een klant.",
+      "nameRequired": "Voer een naam in.",
+      "nameTooLong": "Houd de naam onder 120 tekens.",
+      "codeTooLong": "Houd de code onder 120 tekens.",
+      "currencyInvalid": "Gebruik een valutacode van drie letters.",
+      "fixedAmountRequired": "Voer het vaste bedrag in.",
+      "amountInvalid": "Voer een geldig positief bedrag in.",
+      "hoursInvalid": "Voer geldige positieve uren in.",
+      "halfDayInvalid": "Het halve-dagmaximum moet positief zijn en niet meer dan de uren per dag.",
+      "roundingInvalid": "Kies een afrondingsstap en -richting.",
+      "endBeforeStart": "De einddatum mag niet voor de startdatum liggen.",
+      "estimateInvalid": "Voer de schatting in uren in, bijvoorbeeld 1.5.",
+      "rateInvalid": "Voer een geldig tarief in.",
+      "thresholdsInvalid": "Voer positieve drempels in, gescheiden door komma's.",
+      "budgetInvalid": "Voer een geldig budget in."
+    },
+    "rate": {
+      "title": "Tarief",
+      "hint": "Tarieven worden geërfd van de taak, dan het project, dan de klant, dan de werkruimtestandaard.",
+      "loading": "Tarief bepalen…",
+      "unavailable": "Geen tarief ingesteld",
+      "hourSuffix": "/u",
+      "daySuffix": "/d",
+      "setOnProject": "Ingesteld op dit project: {rate}",
+      "setOnTask": "Ingesteld op deze taak: {rate}",
+      "inheritedFromProject": "Geërfd van project: {rate}",
+      "inheritedFromClient": "Geërfd van klant: {rate}",
+      "inheritedFromWorkspace": "Geërfd van werkruimte: {rate}",
+      "override": "Tarief instellen",
+      "editOverride": "Tarief bewerken",
+      "removeOverride": "Overriding verwijderen",
+      "amount": "Bedrag",
+      "currency": "Valuta",
+      "unit": "Eenheid",
+      "unitHour": "Per uur",
+      "unitDay": "Per dag",
+      "save": "Tarief opslaan",
+      "saving": "Opslaan…",
+      "cancel": "Annuleren"
+    },
+    "tasks": {
+      "title": "Taken",
+      "description": "Verdeel het project in taken met eigen schattingen en tarieven.",
+      "loading": "Taken laden…",
+      "empty": "Nog geen taken.",
+      "create": "Taak toevoegen",
+      "createTitle": "Nieuwe taak",
+      "createDescription": "Voeg een taak toe aan dit project.",
+      "editTitle": "Taak bewerken",
+      "editDescription": "Werk de details en schatting van de taak bij.",
+      "name": "Naam",
+      "descriptionLabel": "Beschrijving",
+      "estimate": "Schatting (uren)",
+      "estimateHint": "Optioneel, bijvoorbeeld 1.5 voor anderhalf uur.",
+      "billable": "Factureerbaar",
+      "estimated": "Schatting {hours} u",
+      "showArchived": "Gearchiveerde taken tonen"
+    },
+    "budget": {
+      "title": "Budget",
+      "description": "Stel een uren- of bedragsbudget in voor dit project.",
+      "kind": "Budgettype",
+      "kindHours": "Uren",
+      "kindAmount": "Bedrag",
+      "hours": "Budgeturen",
+      "amount": "Budgetbedrag",
+      "currency": "Valuta",
+      "thresholds": "Waarschuwingsdrempels",
+      "thresholdsHint": "Verhoudingen gescheiden door komma's, bijvoorbeeld 0.8, 1.",
+      "save": "Budget opslaan",
+      "saving": "Opslaan…",
+      "remove": "Budget verwijderen",
+      "loading": "Budget laden…",
+      "none": "Geen budget ingesteld.",
+      "configuredHours": "Budget: {hours} u",
+      "configuredAmount": "Budget: {amount}",
+      "alerts": "Waarschuwingen bij {thresholds}"
+    },
+    "project": {
+      "metaTitle": "Project",
+      "back": "Terug naar projecten",
+      "loading": "Project laden…",
+      "notFound": "Project niet gevonden.",
+      "notFoundDescription": "Het is mogelijk verwijderd of hoort bij een andere werkruimte.",
+      "overview": "Overzicht",
+      "archived": "Dit project is gearchiveerd. Herstel het om nieuwe taken toe te voegen.",
+      "dayRate": "{hours} uur per dag, halve dag tot {halfDay} uur",
+      "roundingDetails": "{minutes} min, {direction}, {scope}"
+    },
+    "undo": {
+      "projectArchived": "Project ‘{name}’ gearchiveerd.",
+      "projectDeleted": "Project ‘{name}’ verwijderd.",
+      "taskArchived": "Taak ‘{name}’ gearchiveerd.",
+      "taskDeleted": "Taak ‘{name}’ verwijderd.",
+      "action": "Ongedaan maken",
+      "dismiss": "Sluiten"
+    }
   }
 }

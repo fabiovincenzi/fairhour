@@ -238,5 +238,175 @@
     "revoked": "Revocado",
     "revoke": "Revocar",
     "revoking": "Revocando…"
+  },
+  "projects": {
+    "title": "Proyectos",
+    "description": "Agrupa proyectos por cliente y gestiona tareas, tarifas y presupuestos.",
+    "createTitle": "Nuevo proyecto",
+    "createDescription": "Agrupa el trabajo de un cliente en un proyecto.",
+    "editTitle": "Editar proyecto",
+    "editDescription": "Actualiza los detalles, la facturación y las tarifas del proyecto.",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "create": "Crear proyecto",
+    "loading": "Cargando proyectos…",
+    "empty": "Aún no hay proyectos.",
+    "emptyDescription": "Crea un proyecto para uno de tus clientes para empezar a planificar el trabajo.",
+    "noClients": "Añade primero un cliente para crear un proyecto.",
+    "groups": {
+      "unknownClient": "Cliente sin asignar"
+    },
+    "actions": {
+      "edit": "Editar",
+      "archive": "Archivar",
+      "restore": "Restaurar",
+      "delete": "Eliminar"
+    },
+    "filters": {
+      "showArchived": "Mostrar archivados"
+    },
+    "badges": {
+      "archived": "Archivado",
+      "nonBillable": "No facturable"
+    },
+    "billingMode": {
+      "hourly": "Por horas",
+      "fixed": "Precio fijo",
+      "day-rate": "Por día"
+    },
+    "roundingKind": {
+      "none": "Ninguno",
+      "step": "Por tramos"
+    },
+    "roundingDirection": {
+      "up": "Hacia arriba",
+      "nearest": "Al más cercano",
+      "down": "Hacia abajo"
+    },
+    "roundingScope": {
+      "entry": "Entrada",
+      "line": "Línea"
+    },
+    "fields": {
+      "client": "Cliente",
+      "name": "Nombre",
+      "code": "Código",
+      "description": "Descripción",
+      "currency": "Moneda",
+      "billingMode": "Modo de facturación",
+      "fixedAmount": "Importe fijo",
+      "hoursPerDay": "Horas por día",
+      "halfDayMaxHours": "Horas máximas de medio día",
+      "roundingKind": "Redondeo",
+      "roundingMinutes": "Paso de redondeo",
+      "roundingDirection": "Dirección de redondeo",
+      "roundingScope": "Ámbito de redondeo",
+      "isBillable": "Facturable",
+      "startsOn": "Fecha de inicio",
+      "endsOn": "Fecha de fin",
+      "selectClient": "Selecciona un cliente",
+      "selectDirection": "Selecciona una dirección",
+      "minutes": "{count, plural, one {# minuto} other {# minutos}}"
+    },
+    "validation": {
+      "clientRequired": "Elige un cliente.",
+      "nameRequired": "Introduce un nombre.",
+      "nameTooLong": "Mantén el nombre por debajo de 120 caracteres.",
+      "codeTooLong": "Mantén el código por debajo de 120 caracteres.",
+      "currencyInvalid": "Usa un código de moneda de tres letras.",
+      "fixedAmountRequired": "Introduce el importe fijo.",
+      "amountInvalid": "Introduce un importe positivo válido.",
+      "hoursInvalid": "Introduce horas positivas válidas.",
+      "halfDayInvalid": "El máximo de medio día debe ser positivo y no superar las horas por día.",
+      "roundingInvalid": "Elige un paso y una dirección de redondeo.",
+      "endBeforeStart": "La fecha de fin no puede ser anterior a la de inicio.",
+      "estimateInvalid": "Introduce la estimación en horas, por ejemplo 1.5.",
+      "rateInvalid": "Introduce una tarifa válida.",
+      "thresholdsInvalid": "Introduce umbrales positivos separados por comas.",
+      "budgetInvalid": "Introduce un presupuesto válido."
+    },
+    "rate": {
+      "title": "Tarifa",
+      "hint": "Las tarifas se heredan de la tarea, luego del proyecto, luego del cliente y luego del valor predeterminado del espacio de trabajo.",
+      "loading": "Calculando tarifa…",
+      "unavailable": "No hay tarifa configurada",
+      "hourSuffix": "/h",
+      "daySuffix": "/d",
+      "setOnProject": "Establecida en este proyecto: {rate}",
+      "setOnTask": "Establecida en esta tarea: {rate}",
+      "inheritedFromProject": "Heredada del proyecto: {rate}",
+      "inheritedFromClient": "Heredada del cliente: {rate}",
+      "inheritedFromWorkspace": "Heredada del espacio de trabajo: {rate}",
+      "override": "Establecer tarifa",
+      "editOverride": "Editar tarifa",
+      "removeOverride": "Quitar excepción",
+      "amount": "Importe",
+      "currency": "Moneda",
+      "unit": "Unidad",
+      "unitHour": "Por hora",
+      "unitDay": "Por día",
+      "save": "Guardar tarifa",
+      "saving": "Guardando…",
+      "cancel": "Cancelar"
+    },
+    "tasks": {
+      "title": "Tareas",
+      "description": "Divide el proyecto en tareas con sus propias estimaciones y tarifas.",
+      "loading": "Cargando tareas…",
+      "empty": "Aún no hay tareas.",
+      "create": "Añadir tarea",
+      "createTitle": "Nueva tarea",
+      "createDescription": "Añade una tarea a este proyecto.",
+      "editTitle": "Editar tarea",
+      "editDescription": "Actualiza los detalles y la estimación de la tarea.",
+      "name": "Nombre",
+      "descriptionLabel": "Descripción",
+      "estimate": "Estimación (horas)",
+      "estimateHint": "Opcional, por ejemplo 1.5 para hora y media.",
+      "billable": "Facturable",
+      "estimated": "Estimación {hours} h",
+      "showArchived": "Mostrar tareas archivadas"
+    },
+    "budget": {
+      "title": "Presupuesto",
+      "description": "Define un presupuesto en horas o en importe para este proyecto.",
+      "kind": "Tipo de presupuesto",
+      "kindHours": "Horas",
+      "kindAmount": "Importe",
+      "hours": "Horas de presupuesto",
+      "amount": "Importe del presupuesto",
+      "currency": "Moneda",
+      "thresholds": "Umbrales de aviso",
+      "thresholdsHint": "Ratios separados por comas, por ejemplo 0.8, 1.",
+      "save": "Guardar presupuesto",
+      "saving": "Guardando…",
+      "remove": "Quitar presupuesto",
+      "loading": "Cargando presupuesto…",
+      "none": "No hay presupuesto configurado.",
+      "configuredHours": "Presupuesto: {hours} h",
+      "configuredAmount": "Presupuesto: {amount}",
+      "alerts": "Avisos al {thresholds}"
+    },
+    "project": {
+      "metaTitle": "Proyecto",
+      "back": "Volver a proyectos",
+      "loading": "Cargando proyecto…",
+      "notFound": "Proyecto no encontrado.",
+      "notFoundDescription": "Puede que se haya eliminado o pertenezca a otro espacio de trabajo.",
+      "overview": "Resumen",
+      "archived": "Este proyecto está archivado. Restáuralo para añadir nuevas tareas.",
+      "dayRate": "{hours} horas por día, medio día hasta {halfDay} horas",
+      "roundingDetails": "{minutes} min, {direction}, {scope}"
+    },
+    "undo": {
+      "projectArchived": "Proyecto «{name}» archivado.",
+      "projectDeleted": "Proyecto «{name}» eliminado.",
+      "taskArchived": "Tarea «{name}» archivada.",
+      "taskDeleted": "Tarea «{name}» eliminada.",
+      "action": "Deshacer",
+      "dismiss": "Cerrar"
+    }
   }
 }

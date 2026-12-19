@@ -238,5 +238,175 @@
     "revoked": "Revocato",
     "revoke": "Revoca",
     "revoking": "Revoca…"
+  },
+  "projects": {
+    "title": "Progetti",
+    "description": "Raggruppa i progetti per cliente e gestisci attività, tariffe e budget.",
+    "createTitle": "Nuovo progetto",
+    "createDescription": "Raggruppa il lavoro per un cliente in un progetto.",
+    "editTitle": "Modifica progetto",
+    "editDescription": "Aggiorna i dettagli del progetto, la fatturazione e le tariffe.",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "create": "Crea progetto",
+    "loading": "Caricamento progetti…",
+    "empty": "Ancora nessun progetto.",
+    "emptyDescription": "Crea un progetto per uno dei tuoi clienti per iniziare a pianificare il lavoro.",
+    "noClients": "Aggiungi prima un cliente per creare un progetto.",
+    "groups": {
+      "unknownClient": "Cliente non assegnato"
+    },
+    "actions": {
+      "edit": "Modifica",
+      "archive": "Archivia",
+      "restore": "Ripristina",
+      "delete": "Elimina"
+    },
+    "filters": {
+      "showArchived": "Mostra archiviati"
+    },
+    "badges": {
+      "archived": "Archiviato",
+      "nonBillable": "Non fatturabile"
+    },
+    "billingMode": {
+      "hourly": "A ore",
+      "fixed": "Prezzo fisso",
+      "day-rate": "A giornata"
+    },
+    "roundingKind": {
+      "none": "Nessuno",
+      "step": "A scatti"
+    },
+    "roundingDirection": {
+      "up": "Per eccesso",
+      "nearest": "Al più vicino",
+      "down": "Per difetto"
+    },
+    "roundingScope": {
+      "entry": "Voce",
+      "line": "Riga"
+    },
+    "fields": {
+      "client": "Cliente",
+      "name": "Nome",
+      "code": "Codice",
+      "description": "Descrizione",
+      "currency": "Valuta",
+      "billingMode": "Modalità di fatturazione",
+      "fixedAmount": "Importo fisso",
+      "hoursPerDay": "Ore al giorno",
+      "halfDayMaxHours": "Ore massime di mezza giornata",
+      "roundingKind": "Arrotondamento",
+      "roundingMinutes": "Passo di arrotondamento",
+      "roundingDirection": "Direzione di arrotondamento",
+      "roundingScope": "Ambito di arrotondamento",
+      "isBillable": "Fatturabile",
+      "startsOn": "Data di inizio",
+      "endsOn": "Data di fine",
+      "selectClient": "Seleziona un cliente",
+      "selectDirection": "Seleziona una direzione",
+      "minutes": "{count, plural, one {# minuto} other {# minuti}}"
+    },
+    "validation": {
+      "clientRequired": "Scegli un cliente.",
+      "nameRequired": "Inserisci un nome.",
+      "nameTooLong": "Mantieni il nome sotto i 120 caratteri.",
+      "codeTooLong": "Mantieni il codice sotto i 120 caratteri.",
+      "currencyInvalid": "Usa un codice valuta di tre lettere.",
+      "fixedAmountRequired": "Inserisci l’importo fisso.",
+      "amountInvalid": "Inserisci un importo positivo valido.",
+      "hoursInvalid": "Inserisci ore positive valide.",
+      "halfDayInvalid": "Il massimo di mezza giornata deve essere positivo e non superare le ore al giorno.",
+      "roundingInvalid": "Scegli un passo e una direzione di arrotondamento.",
+      "endBeforeStart": "La data di fine non può precedere la data di inizio.",
+      "estimateInvalid": "Inserisci la stima in ore, per esempio 1.5.",
+      "rateInvalid": "Inserisci una tariffa valida.",
+      "thresholdsInvalid": "Inserisci soglie positive separate da virgole.",
+      "budgetInvalid": "Inserisci un budget valido."
+    },
+    "rate": {
+      "title": "Tariffa",
+      "hint": "Le tariffe sono ereditate dall’attività, poi dal progetto, poi dal cliente, poi dal predefinito dello spazio di lavoro.",
+      "loading": "Calcolo della tariffa…",
+      "unavailable": "Nessuna tariffa configurata",
+      "hourSuffix": "/h",
+      "daySuffix": "/g",
+      "setOnProject": "Impostata su questo progetto: {rate}",
+      "setOnTask": "Impostata su questa attività: {rate}",
+      "inheritedFromProject": "Ereditata dal progetto: {rate}",
+      "inheritedFromClient": "Ereditata dal cliente: {rate}",
+      "inheritedFromWorkspace": "Ereditata dallo spazio di lavoro: {rate}",
+      "override": "Imposta tariffa",
+      "editOverride": "Modifica tariffa",
+      "removeOverride": "Rimuovi eccezione",
+      "amount": "Importo",
+      "currency": "Valuta",
+      "unit": "Unità",
+      "unitHour": "All’ora",
+      "unitDay": "Al giorno",
+      "save": "Salva tariffa",
+      "saving": "Salvataggio…",
+      "cancel": "Annulla"
+    },
+    "tasks": {
+      "title": "Attività",
+      "description": "Suddividi il progetto in attività con stime e tariffe proprie.",
+      "loading": "Caricamento attività…",
+      "empty": "Ancora nessuna attività.",
+      "create": "Aggiungi attività",
+      "createTitle": "Nuova attività",
+      "createDescription": "Aggiungi un’attività a questo progetto.",
+      "editTitle": "Modifica attività",
+      "editDescription": "Aggiorna i dettagli e la stima dell’attività.",
+      "name": "Nome",
+      "descriptionLabel": "Descrizione",
+      "estimate": "Stima (ore)",
+      "estimateHint": "Facoltativa, per esempio 1.5 per un’ora e mezza.",
+      "billable": "Fatturabile",
+      "estimated": "Stima {hours} h",
+      "showArchived": "Mostra attività archiviate"
+    },
+    "budget": {
+      "title": "Budget",
+      "description": "Imposta un budget in ore o in importo per questo progetto.",
+      "kind": "Tipo di budget",
+      "kindHours": "Ore",
+      "kindAmount": "Importo",
+      "hours": "Ore di budget",
+      "amount": "Importo di budget",
+      "currency": "Valuta",
+      "thresholds": "Soglie di avviso",
+      "thresholdsHint": "Rapporti separati da virgole, per esempio 0.8, 1.",
+      "save": "Salva budget",
+      "saving": "Salvataggio…",
+      "remove": "Rimuovi budget",
+      "loading": "Caricamento budget…",
+      "none": "Nessun budget configurato.",
+      "configuredHours": "Budget: {hours} h",
+      "configuredAmount": "Budget: {amount}",
+      "alerts": "Avvisi a {thresholds}"
+    },
+    "project": {
+      "metaTitle": "Progetto",
+      "back": "Torna ai progetti",
+      "loading": "Caricamento progetto…",
+      "notFound": "Progetto non trovato.",
+      "notFoundDescription": "Potrebbe essere stato eliminato o appartenere a un altro spazio di lavoro.",
+      "overview": "Panoramica",
+      "archived": "Questo progetto è archiviato. Ripristinalo per aggiungere nuove attività.",
+      "dayRate": "{hours} ore al giorno, mezza giornata fino a {halfDay} ore",
+      "roundingDetails": "{minutes} min, {direction}, {scope}"
+    },
+    "undo": {
+      "projectArchived": "Progetto «{name}» archiviato.",
+      "projectDeleted": "Progetto «{name}» eliminato.",
+      "taskArchived": "Attività «{name}» archiviata.",
+      "taskDeleted": "Attività «{name}» eliminata.",
+      "action": "Annulla",
+      "dismiss": "Chiudi"
+    }
   }
 }

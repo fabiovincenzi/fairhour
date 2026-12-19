@@ -253,6 +253,7 @@ items:
     priority: P1
     size: L
     status: blocked
+    state: done
     depends_on: [WEB-013, WEB-014, WEB-016]
     body: |
       Projects grouped by client, tasks inside a project, rates at every level, fixed-price
