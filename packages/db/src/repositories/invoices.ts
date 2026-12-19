@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
+  ROUNDING_MODES,
   assertCurrencyCode,
   decimal,
   decimalEquals,
@@ -468,6 +469,15 @@ function assertDraft(row: InvoiceRow): void {
   }
 }
 
+function documentNumberPrefix(kind: DocumentKind): string {
+  switch (kind) {
+    case "invoice":
+      return "INV";
+    case "credit-note":
+      return "CN";
+  }
+}
+
 function treatmentReference(treatment: DraftLineInput["treatment"]): string | null {
   switch (treatment.kind) {
     case "rate":
@@ -594,6 +604,12 @@ function assertSnapshotMatchesDraft(
       if ((stored.treatmentReference ?? null) !== (computed.treatment.reference ?? null)) {
         throw snapshotMismatch(`line-${index}-treatment-reference`);
       }
+    }
+    const validNets = ROUNDING_MODES.map((mode) =>
+      extend(computed.unitPrice, computed.quantity, mode),
+    );
+    if (!validNets.some((net) => equals(net, computed.net))) {
+      throw snapshotMismatch(`line-${index}-net`);
     }
   });
 }
@@ -854,13 +870,11 @@ export class InvoicesRepository extends WorkspaceRepository {
         assertSnapshotMatchesDraft(storedLines, computation);
 
         const currency = assertCurrencyCode(existing.currency);
-        const draftSubtotal = sum(
-          storedLines.map((line) =>
-            money(line.amountMinor, assertCurrencyCode(line.amountCurrency)),
-          ),
+        const computedSubtotal = sum(
+          computation.lines.map((line) => line.net),
           currency,
         );
-        if (!equals(draftSubtotal, computation.subtotal)) {
+        if (!equals(computedSubtotal, computation.subtotal)) {
           throw snapshotMismatch("line-total");
         }
 
@@ -903,7 +917,7 @@ export class InvoicesRepository extends WorkspaceRepository {
           "invoice number counter",
           `${existing.documentKind}/${value.numberYear}`,
         ).lastSequence;
-        const number = `${value.numberYear}-${String(sequence).padStart(4, "0")}`;
+        const number = `${documentNumberPrefix(existing.documentKind)}-${value.numberYear}-${String(sequence).padStart(4, "0")}`;
 
         const [updated] = await tx
           .update(invoices)

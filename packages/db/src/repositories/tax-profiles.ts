@@ -10,6 +10,7 @@ import type {
   JsonObject,
   ListOptions,
   New,
+  Page,
   Patch,
   WorkspaceContext,
 } from "./context.ts";
@@ -92,6 +93,10 @@ function pageLimit(limit: number | undefined): number {
   return Math.min(Math.max(Math.trunc(limit), 1), MAX_PAGE_SIZE);
 }
 
+function encodeCursor(row: { readonly name: string; readonly id: string }): string {
+  return Buffer.from(JSON.stringify({ name: row.name, id: row.id }), "utf8").toString("base64url");
+}
+
 function decodeCursor(cursor: string): { readonly name: string; readonly id: string } {
   const parsed: unknown = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
   return cursorSchema.parse(parsed);
@@ -150,7 +155,7 @@ function archivedProfileError(id: Id): ConstraintViolationError {
 
 /** CRUD, archive, default selection and listing for the tax profiles of one workspace. */
 export class TaxProfilesRepository extends WorkspaceRepository {
-  async list(options: ListOptions = {}): Promise<readonly TaxProfile[]> {
+  async list(options: ListOptions = {}): Promise<Page<TaxProfile>> {
     const parsed = taxProfileListOptionsSchema.parse(options);
     const limit = pageLimit(parsed.limit);
     const conditions: SQL[] = [eq(taxProfiles.workspaceId, this.ctx.workspaceId)];
@@ -169,9 +174,16 @@ export class TaxProfilesRepository extends WorkspaceRepository {
       .from(taxProfiles)
       .where(and(...conditions))
       .orderBy(sql`lower(${taxProfiles.name}) asc`, asc(taxProfiles.id))
-      .limit(limit);
+      .limit(limit + 1);
 
-    return rows.map((row) => toTaxProfile(row));
+    const hasMore = rows.length > limit;
+    const items = hasMore ? rows.slice(0, limit) : rows;
+    const last = items.at(-1);
+
+    return {
+      items: items.map((row) => toTaxProfile(row)),
+      nextCursor: hasMore && last !== undefined ? encodeCursor(last) : null,
+    };
   }
 
   async get(id: Id): Promise<TaxProfile | null> {

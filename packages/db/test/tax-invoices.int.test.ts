@@ -10,6 +10,7 @@ import {
   toDecimalString,
   zero,
 } from "@fairhour/money";
+import type { RoundingMode } from "@fairhour/money";
 import {
   ENGINE_VERSION,
   computationFromJson,
@@ -147,9 +148,13 @@ function treatmentJson(treatment: InvoiceDraftLineInput["treatment"]): Record<st
   }
 }
 
-function snapshotFor(draft: NewInvoiceDraft, packId = "generic"): InvoiceSnapshotInput {
+function snapshotFor(
+  draft: NewInvoiceDraft,
+  packId = "generic",
+  mode: RoundingMode = "halfUp",
+): InvoiceSnapshotInput {
   const currency = assertCurrencyCode(draft.currency);
-  const nets = draft.lines.map((line) => extend(line.unitPrice, line.quantity, "halfUp"));
+  const nets = draft.lines.map((line) => extend(line.unitPrice, line.quantity, mode));
   const subtotal = sum(nets, currency);
   const raw = {
     schemaVersion: 1,
@@ -168,7 +173,7 @@ function snapshotFor(draft: NewInvoiceDraft, packId = "generic"): InvoiceSnapsho
       unit: line.unit,
       unitPrice: decimalToString(line.unitPrice.amount),
       treatment: treatmentJson(line.treatment),
-      net: toDecimalString(extend(line.unitPrice, line.quantity, "halfUp")),
+      net: toDecimalString(extend(line.unitPrice, line.quantity, mode)),
       groupId: "group-1",
     })),
     subtotal: toDecimalString(subtotal),
@@ -293,13 +298,15 @@ describe("TaxProfilesRepository", () => {
     expect(updated.updatedBy).toBe(firstContext.userId);
 
     const listed = await repository.list();
-    expect(listed.some((profile) => profile.id === created.id)).toBe(true);
+    expect(listed.items.some((profile) => profile.id === created.id)).toBe(true);
 
     await repository.archive(created.id);
     expect(await repository.get(created.id)).not.toBeNull();
-    expect((await repository.list()).some((profile) => profile.id === created.id)).toBe(false);
+    expect((await repository.list()).items.some((profile) => profile.id === created.id)).toBe(
+      false,
+    );
     expect(
-      (await repository.list({ includeArchived: true })).some(
+      (await repository.list({ includeArchived: true })).items.some(
         (profile) => profile.id === created.id,
       ),
     ).toBe(true);
@@ -361,15 +368,20 @@ describe("TaxProfilesRepository", () => {
   it("paginates with a name cursor", async () => {
     const context = await createWorkspaceContext("profile-cursor", firstContext.userId);
     const repository = taxProfilesIn(context);
-    const alpha = await repository.create(profileInput({ name: "Alpha" }));
+    await repository.create(profileInput({ name: "Alpha" }));
     await repository.create(profileInput({ name: "Beta" }));
-    const cursor = Buffer.from(JSON.stringify({ name: alpha.name, id: alpha.id })).toString(
-      "base64url",
-    );
+    await repository.create(profileInput({ name: "Gamma" }));
 
-    const page = await repository.list({ cursor, limit: 1 });
-    expect(page).toHaveLength(1);
-    expect(page[0]?.name).toBe("Beta");
+    const page = await repository.list({ limit: 2 });
+    expect(page.items.map((profile) => profile.name)).toEqual(["Alpha", "Beta"]);
+    expect(page.nextCursor).not.toBeNull();
+
+    const next = await repository.list({
+      limit: 2,
+      ...(page.nextCursor === null ? {} : { cursor: page.nextCursor }),
+    });
+    expect(next.items.map((profile) => profile.name)).toEqual(["Gamma"]);
+    expect(next.nextCursor).toBeNull();
   });
 });
 
@@ -615,7 +627,7 @@ describe("InvoicesRepository", () => {
 
     expect(issued).toMatchObject({
       status: "issued",
-      number: "2026-0001",
+      number: "INV-2026-0001",
       numberYear: 2026,
       numberSequence: 1,
       packId: "generic",
@@ -827,9 +839,53 @@ describe("InvoicesRepository", () => {
     const issued = await repo.issue(created.id, issueInput(draft));
     expect(issued).toMatchObject({
       documentKind: "credit-note",
-      number: "2026-0001",
+      number: "CN-2026-0001",
       numberSequence: 1,
     });
+  });
+
+  it("issues invoices and credit notes in the same workspace without collisions", async () => {
+    const context = await createWorkspaceContext("mixed-kinds", firstContext.userId);
+    const clientId = await createClient(context);
+    const repo = invoicesIn(context);
+    const invoiceDraft = draftInput(clientId);
+    const creditDraft = draftInput(clientId, { documentKind: "credit-note" });
+    const invoiceCreated = await repo.createDraft(invoiceDraft);
+    const creditCreated = await repo.createDraft(creditDraft);
+
+    const invoice = await repo.issue(invoiceCreated.id, issueInput(invoiceDraft));
+    const credit = await repo.issue(creditCreated.id, issueInput(creditDraft));
+
+    expect(invoice).toMatchObject({
+      documentKind: "invoice",
+      number: "INV-2026-0001",
+      numberYear: 2026,
+      numberSequence: 1,
+    });
+    expect(credit).toMatchObject({
+      documentKind: "credit-note",
+      number: "CN-2026-0001",
+      numberYear: 2026,
+      numberSequence: 1,
+    });
+    expect(invoice.number).not.toBe(credit.number);
+  });
+
+  it("accepts a snapshot computed with a non-halfUp line rounding mode", async () => {
+    const context = await createWorkspaceContext("half-even", firstContext.userId);
+    const clientId = await createClient(context);
+    const repo = invoicesIn(context);
+    const draft = draftInput(clientId, {
+      lines: [draftLine({ quantity: decimal("10"), unitPrice: price("0.4125", "EUR") })],
+    });
+    const created = await repo.createDraft(draft);
+    const snapshot = snapshotFor(draft, "generic", "halfEven");
+
+    const issued = await repo.issue(created.id, issueInput(draft, snapshot));
+
+    expect(issued.subtotal).toEqual(money(412n, "EUR"));
+    expect(issued.total).toEqual(money(412n, "EUR"));
+    expect((await lineRows(created.id))[0]?.amount_minor).toBe("412");
   });
 
   it("does not expose a computation for a draft", async () => {

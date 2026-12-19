@@ -238,5 +238,175 @@
     "revoked": "Widerrufen",
     "revoke": "Widerrufen",
     "revoking": "Wird widerrufen…"
+  },
+  "projects": {
+    "title": "Projekte",
+    "description": "Gruppiere Projekte nach Kunde und verwalte Aufgaben, Sätze und Budgets.",
+    "createTitle": "Neues Projekt",
+    "createDescription": "Gruppiere die Arbeit für einen Kunden in einem Projekt.",
+    "editTitle": "Projekt bearbeiten",
+    "editDescription": "Aktualisiere Projektdetails, Abrechnung und Sätze.",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "create": "Projekt erstellen",
+    "loading": "Projekte werden geladen…",
+    "empty": "Noch keine Projekte.",
+    "emptyDescription": "Erstelle ein Projekt für einen deiner Kunden, um die Arbeit zu planen.",
+    "noClients": "Füge zuerst einen Kunden hinzu, um ein Projekt zu erstellen.",
+    "groups": {
+      "unknownClient": "Nicht zugeordneter Kunde"
+    },
+    "actions": {
+      "edit": "Bearbeiten",
+      "archive": "Archivieren",
+      "restore": "Wiederherstellen",
+      "delete": "Löschen"
+    },
+    "filters": {
+      "showArchived": "Archivierte anzeigen"
+    },
+    "badges": {
+      "archived": "Archiviert",
+      "nonBillable": "Nicht abrechenbar"
+    },
+    "billingMode": {
+      "hourly": "Stündlich",
+      "fixed": "Festpreis",
+      "day-rate": "Tagespauschale"
+    },
+    "roundingKind": {
+      "none": "Keine",
+      "step": "Schritt"
+    },
+    "roundingDirection": {
+      "up": "Aufrunden",
+      "nearest": "Nächstes",
+      "down": "Abrunden"
+    },
+    "roundingScope": {
+      "entry": "Eintrag",
+      "line": "Zeile"
+    },
+    "fields": {
+      "client": "Kunde",
+      "name": "Name",
+      "code": "Code",
+      "description": "Beschreibung",
+      "currency": "Währung",
+      "billingMode": "Abrechnungsart",
+      "fixedAmount": "Festbetrag",
+      "hoursPerDay": "Stunden pro Tag",
+      "halfDayMaxHours": "Maximale Halbtagsstunden",
+      "roundingKind": "Rundung",
+      "roundingMinutes": "Rundungsschritt",
+      "roundingDirection": "Rundungsrichtung",
+      "roundingScope": "Rundungsbereich",
+      "isBillable": "Abrechenbar",
+      "startsOn": "Startdatum",
+      "endsOn": "Enddatum",
+      "selectClient": "Kunde auswählen",
+      "selectDirection": "Richtung auswählen",
+      "minutes": "{count, plural, one {# Minute} other {# Minuten}}"
+    },
+    "validation": {
+      "clientRequired": "Wähle einen Kunden.",
+      "nameRequired": "Gib einen Namen ein.",
+      "nameTooLong": "Halte den Namen unter 120 Zeichen.",
+      "codeTooLong": "Halte den Code unter 120 Zeichen.",
+      "currencyInvalid": "Verwende einen dreistelligen Währungscode.",
+      "fixedAmountRequired": "Gib den Festbetrag ein.",
+      "amountInvalid": "Gib einen gültigen positiven Betrag ein.",
+      "hoursInvalid": "Gib gültige positive Stunden ein.",
+      "halfDayInvalid": "Das Halbtagsmaximum muss positiv sein und darf die Stunden pro Tag nicht überschreiten.",
+      "roundingInvalid": "Wähle einen Rundungsschritt und eine Richtung.",
+      "endBeforeStart": "Das Enddatum darf nicht vor dem Startdatum liegen.",
+      "estimateInvalid": "Gib die Schätzung in Stunden ein, zum Beispiel 1.5.",
+      "rateInvalid": "Gib einen gültigen Satz ein.",
+      "thresholdsInvalid": "Gib positive Schwellenwerte durch Kommas getrennt ein.",
+      "budgetInvalid": "Gib ein gültiges Budget ein."
+    },
+    "rate": {
+      "title": "Satz",
+      "hint": "Sätze werden von der Aufgabe, dann dem Projekt, dann dem Kunden, dann dem Arbeitsbereichsstandard geerbt.",
+      "loading": "Satz wird ermittelt…",
+      "unavailable": "Kein Satz konfiguriert",
+      "hourSuffix": "/Std.",
+      "daySuffix": "/Tag",
+      "setOnProject": "In diesem Projekt festgelegt: {rate}",
+      "setOnTask": "In dieser Aufgabe festgelegt: {rate}",
+      "inheritedFromProject": "Vom Projekt geerbt: {rate}",
+      "inheritedFromClient": "Vom Kunden geerbt: {rate}",
+      "inheritedFromWorkspace": "Vom Arbeitsbereich geerbt: {rate}",
+      "override": "Satz festlegen",
+      "editOverride": "Satz bearbeiten",
+      "removeOverride": "Überschreibung entfernen",
+      "amount": "Betrag",
+      "currency": "Währung",
+      "unit": "Einheit",
+      "unitHour": "Pro Stunde",
+      "unitDay": "Pro Tag",
+      "save": "Satz speichern",
+      "saving": "Speichern…",
+      "cancel": "Abbrechen"
+    },
+    "tasks": {
+      "title": "Aufgaben",
+      "description": "Teile das Projekt in Aufgaben mit eigenen Schätzungen und Sätzen.",
+      "loading": "Aufgaben werden geladen…",
+      "empty": "Noch keine Aufgaben.",
+      "create": "Aufgabe hinzufügen",
+      "createTitle": "Neue Aufgabe",
+      "createDescription": "Füge diesem Projekt eine Aufgabe hinzu.",
+      "editTitle": "Aufgabe bearbeiten",
+      "editDescription": "Aktualisiere die Details und die Schätzung der Aufgabe.",
+      "name": "Name",
+      "descriptionLabel": "Beschreibung",
+      "estimate": "Schätzung (Stunden)",
+      "estimateHint": "Optional, zum Beispiel 1.5 für eineinhalb Stunden.",
+      "billable": "Abrechenbar",
+      "estimated": "Schätzung {hours} Std.",
+      "showArchived": "Archivierte Aufgaben anzeigen"
+    },
+    "budget": {
+      "title": "Budget",
+      "description": "Lege ein Stunden- oder Betragsbudget für dieses Projekt fest.",
+      "kind": "Budgettyp",
+      "kindHours": "Stunden",
+      "kindAmount": "Betrag",
+      "hours": "Budgethstunden",
+      "amount": "Budgetbetrag",
+      "currency": "Währung",
+      "thresholds": "Warnschwellen",
+      "thresholdsHint": "Durch Kommas getrennte Verhältnisse, zum Beispiel 0.8, 1.",
+      "save": "Budget speichern",
+      "saving": "Speichern…",
+      "remove": "Budget entfernen",
+      "loading": "Budget wird geladen…",
+      "none": "Kein Budget konfiguriert.",
+      "configuredHours": "Budget: {hours} Std.",
+      "configuredAmount": "Budget: {amount}",
+      "alerts": "Warnungen bei {thresholds}"
+    },
+    "project": {
+      "metaTitle": "Projekt",
+      "back": "Zurück zu den Projekten",
+      "loading": "Projekt wird geladen…",
+      "notFound": "Projekt nicht gefunden.",
+      "notFoundDescription": "Es wurde möglicherweise gelöscht oder gehört zu einem anderen Arbeitsbereich.",
+      "overview": "Übersicht",
+      "archived": "Dieses Projekt ist archiviert. Stelle es wieder her, um neue Aufgaben hinzuzufügen.",
+      "dayRate": "{hours} Stunden pro Tag, Halbtag bis {halfDay} Stunden",
+      "roundingDetails": "{minutes} Min., {direction}, {scope}"
+    },
+    "undo": {
+      "projectArchived": "Projekt „{name}“ archiviert.",
+      "projectDeleted": "Projekt „{name}“ gelöscht.",
+      "taskArchived": "Aufgabe „{name}“ archiviert.",
+      "taskDeleted": "Aufgabe „{name}“ gelöscht.",
+      "action": "Rückgängig",
+      "dismiss": "Schließen"
+    }
   }
 }
