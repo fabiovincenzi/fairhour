@@ -1,6 +1,6 @@
 {
   "name": "@fairhour/db",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Fairhour PostgreSQL data layer: Drizzle client, environment, migrations and integration-test harness.",
   "license": "AGPL-3.0-only",
