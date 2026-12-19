@@ -25,6 +25,8 @@ export default defineConfig({
         "src/repositories/workspaces.ts",
         "src/repositories/users.ts",
         "src/repositories/webhooks.ts",
+        "src/repositories/tax-profiles.ts",
+        "src/repositories/invoices.ts",
       ],
       reporter: ["text-summary", "lcov"],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },

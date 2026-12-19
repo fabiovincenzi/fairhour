@@ -139,7 +139,7 @@ export const invoices = pgTable(
       .on(t.workspaceId, t.number)
       .where(sql`${t.number} IS NOT NULL`),
     uniqueIndex("invoices_workspace_year_sequence_unique")
-      .on(t.workspaceId, t.numberYear, t.numberSequence)
+      .on(t.workspaceId, t.documentKind, t.numberYear, t.numberSequence)
       .where(sql`${t.number} IS NOT NULL`),
     index("invoices_workspace_status_issue_date_idx").on(
       t.workspaceId,

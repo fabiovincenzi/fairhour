@@ -158,8 +158,9 @@ We will implement the schema and repositories of
    in `packages/db/src/schema/auth.ts`, are global (no `workspace_id`) and are configured with the
    plural model names. Plugin tables (e.g. passkeys) are added in the same file by their feature.
 6. **Numbering.** Invoice numbers are per workspace, document kind and year, displayed as
-   `YYYY-NNNN`, and allocated by the counter-row upsert in the same transaction as the issue. Drafts
-   allocate nothing; voids keep their number; credit notes have their own series.
+   `INV-YYYY-NNNN` for invoices and `CN-YYYY-NNNN` for credit notes, and allocated by the
+   counter-row upsert in the same transaction as the issue. Drafts allocate nothing; voids keep
+   their number; credit notes have their own series.
 7. **Snapshots.** Issuing stores `computationToJson`, the formatted computations (`en` and document
    locale), a SHA-256 hash and the pack/parameters metadata on the invoice. Issued invoices, lines
    and provenance are immutable via triggers. Reads use `computationFromJson`, never recomputation.
