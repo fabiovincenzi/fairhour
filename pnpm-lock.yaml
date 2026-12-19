@@ -172,6 +172,9 @@ importers:
       '@fairhour/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@fairhour/money':
+        specifier: workspace:*
+        version: link:../../packages/money
       '@fairhour/ui':
         specifier: workspace:*
         version: link:../../packages/ui
