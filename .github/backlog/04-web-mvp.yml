@@ -235,6 +235,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-013, WEB-014, WEB-016]
     body: |
       Forms validated with the same zod schemas as the API. Client currency, default rate,
