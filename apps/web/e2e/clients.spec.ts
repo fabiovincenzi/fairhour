@@ -11,7 +11,11 @@ async function expectAccessible(page: Page): Promise<void> {
 }
 
 function clientRow(page: Page, name: string) {
-  return page.getByRole("main").getByRole("listitem").filter({ hasText: name });
+  return page
+    .getByRole("main")
+    .getByRole("region", { name: "Your clients" })
+    .getByRole("listitem")
+    .filter({ has: page.getByText(name, { exact: true }) });
 }
 
 async function createClient(page: Page, name: string): Promise<void> {
