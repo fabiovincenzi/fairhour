@@ -65,7 +65,7 @@ test("creates, edits, archives and restores a client with accessible pages", asy
 
   await updatedRow.getByRole("button", { name: "Archive" }).click();
   await expect(updatedRow).toHaveCount(0);
-  await expect(page.getByText("Client archived.")).toBeVisible();
+  await expect(page.getByText("Client archived.", { exact: true })).toBeVisible();
   await expectAccessible(page);
 
   await page.getByRole("button", { name: "Undo" }).click();
@@ -80,7 +80,7 @@ test("deletes a client and undoes the deletion", async ({ page }) => {
 
   await clientRow(page, name).getByRole("button", { name: "Delete" }).click();
   await expect(clientRow(page, name)).toHaveCount(0);
-  await expect(page.getByText("Client deleted.")).toBeVisible();
+  await expect(page.getByText("Client deleted.", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(clientRow(page, name)).toBeVisible();
