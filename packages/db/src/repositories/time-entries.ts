@@ -30,11 +30,13 @@ import { projects } from "../schema/projects.ts";
 import { tags } from "../schema/tags.ts";
 import { tasks } from "../schema/tasks.ts";
 import { timeEntries, timeEntryTags } from "../schema/time-entries.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository, type Queryable } from "./base.ts";
 import type {
   AuditFields,
   Id,
   IsoInstant,
+  JsonObject,
   ListOptions,
   LocalDate,
   New,
@@ -442,6 +444,33 @@ function isStartRetryable(error: unknown): boolean {
   );
 }
 
+function auditSnapshot(entry: TimeEntry): JsonObject {
+  return {
+    id: entry.id,
+    userId: entry.userId,
+    projectId: entry.projectId,
+    taskId: entry.taskId,
+    startedAt: entry.startedAt,
+    endedAt: entry.endedAt,
+    durationSeconds: entry.durationSeconds.toString(),
+    billable: entry.billable,
+    source: entry.source,
+    tagIds: entry.tagIds ?? [],
+    deletedAt: entry.deletedAt,
+  };
+}
+
+function definedPatchKeys(value: object): string[] {
+  const record = value as Record<string, unknown>;
+  return Object.keys(record).filter((key) => record[key] !== undefined);
+}
+
+function snapshotChanges(before: JsonObject, after: JsonObject): string[] {
+  return Object.keys(after).filter(
+    (key) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null),
+  );
+}
+
 function patchChanges(patch: z.infer<typeof timeEntryPatchSchema>): Record<string, unknown> {
   const changes: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(patch)) {
@@ -592,7 +621,8 @@ export class TimeEntriesRepository extends WorkspaceRepository {
               const requestedSeconds = epochSeconds(fields.startedAt);
               const stopSeconds =
                 requestedSeconds > oldStartSeconds ? requestedSeconds : oldStartSeconds + 1n;
-              await tx
+              const runningTags = await loadTagIds(tx, running.workspaceId, running.id);
+              const [stopped] = await tx
                 .update(timeEntries)
                 .set({
                   endedAt: new Date(instantFromEpochSeconds(stopSeconds)),
@@ -607,7 +637,21 @@ export class TimeEntriesRepository extends WorkspaceRepository {
                     isNull(timeEntries.endedAt),
                     isNull(timeEntries.deletedAt),
                   ),
-                );
+                )
+                .returning();
+              if (stopped === undefined) throw new Error("time entry update returned no row");
+              const before = toTimeEntry(running, runningTags);
+              const after = toTimeEntry(stopped, runningTags);
+              await writeAudit(tx, this.ctx, {
+                action: "time_entry.stopped",
+                entityType: "time_entry",
+                entityId: running.id,
+                diff: {
+                  before: auditSnapshot(before),
+                  after: auditSnapshot(after),
+                  changed: snapshotChanges(auditSnapshot(before), auditSnapshot(after)),
+                },
+              });
             }
 
             const [row] = await tx
@@ -621,7 +665,14 @@ export class TimeEntriesRepository extends WorkspaceRepository {
               .returning();
             if (row === undefined) throw new Error("time entries insert returned no row");
             await writeTags(tx, this.ctx.workspaceId, row.id, fields.tagIds);
-            return toTimeEntry(row, fields.tagIds);
+            const started = toTimeEntry(row, fields.tagIds);
+            await writeAudit(tx, this.ctx, {
+              action: "time_entry.started",
+              entityType: "time_entry",
+              entityId: started.id,
+              diff: { after: auditSnapshot(started) },
+            });
+            return started;
           }),
         );
       } catch (error) {
@@ -683,7 +734,19 @@ export class TimeEntriesRepository extends WorkspaceRepository {
           .returning();
         if (row === undefined) throw new NotFoundError("running time entry", running.id);
         const tagIds = await loadTagIds(tx, row.workspaceId, row.id);
-        return toTimeEntry(row, tagIds);
+        const before = toTimeEntry(running, tagIds);
+        const after = toTimeEntry(row, tagIds);
+        await writeAudit(tx, this.ctx, {
+          action: "time_entry.stopped",
+          entityType: "time_entry",
+          entityId: running.id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: snapshotChanges(auditSnapshot(before), auditSnapshot(after)),
+          },
+        });
+        return after;
       }),
     );
   }
@@ -709,7 +772,14 @@ export class TimeEntriesRepository extends WorkspaceRepository {
           .returning();
         if (row === undefined) throw new Error("time entries insert returned no row");
         await writeTags(tx, this.ctx.workspaceId, row.id, fields.tagIds);
-        return toTimeEntry(row, fields.tagIds);
+        const created = toTimeEntry(row, fields.tagIds);
+        await writeAudit(tx, this.ctx, {
+          action: "time_entry.created",
+          entityType: "time_entry",
+          entityId: created.id,
+          diff: { after: auditSnapshot(created) },
+        });
+        return created;
       }),
     );
   }
@@ -765,7 +835,19 @@ export class TimeEntriesRepository extends WorkspaceRepository {
         if (patchTagIds !== undefined) {
           await writeTags(tx, this.ctx.workspaceId, parsedId, nextTags);
         }
-        return toTimeEntry(row, nextTags);
+        const before = toTimeEntry(existing, existingTags);
+        const after = toTimeEntry(row, nextTags);
+        await writeAudit(tx, this.ctx, {
+          action: "time_entry.updated",
+          entityType: "time_entry",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: definedPatchKeys(parsedPatch),
+          },
+        });
+        return after;
       }),
     );
   }
@@ -773,38 +855,81 @@ export class TimeEntriesRepository extends WorkspaceRepository {
   /** Soft delete (`deleted_at`); hidden from listings, timer and billing. */
   async delete(id: Id): Promise<void> {
     const parsedId = z.uuid().parse(id);
-    const [row] = await guardQuery(() =>
-      this.db
-        .update(timeEntries)
-        .set({
-          deletedAt: new Date(),
-          deletedBy: this.ctx.userId,
-          updatedAt: new Date(),
-          updatedBy: this.ctx.userId,
-        })
-        .where(and(this.tenantWhere(timeEntries, parsedId), isNull(timeEntries.deletedAt)))
-        .returning({ id: timeEntries.id }),
+    await guardQuery(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(timeEntries)
+          .where(and(this.tenantWhere(timeEntries, parsedId), isNull(timeEntries.deletedAt)))
+          .for("update")
+          .limit(1);
+        const beforeRow = this.requireRow(existing, "time entry", parsedId);
+        const tagIds = await loadTagIds(tx, this.ctx.workspaceId, parsedId);
+        const [row] = await tx
+          .update(timeEntries)
+          .set({
+            deletedAt: new Date(),
+            deletedBy: this.ctx.userId,
+            updatedAt: new Date(),
+            updatedBy: this.ctx.userId,
+          })
+          .where(and(this.tenantWhere(timeEntries, parsedId), isNull(timeEntries.deletedAt)))
+          .returning();
+        if (row === undefined) throw new NotFoundError("time entry", parsedId);
+        const before = toTimeEntry(beforeRow, tagIds);
+        const after = toTimeEntry(row, tagIds);
+        await writeAudit(tx, this.ctx, {
+          action: "time_entry.deleted",
+          entityType: "time_entry",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["deletedAt"],
+          },
+        });
+      }),
     );
-    this.requireRow(row, "time entry", parsedId);
   }
 
   async restore(id: Id): Promise<TimeEntry> {
     const parsedId = z.uuid().parse(id);
-    const [row] = await guardQuery(() =>
-      this.db
-        .update(timeEntries)
-        .set({
-          deletedAt: null,
-          deletedBy: null,
-          updatedAt: new Date(),
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(timeEntries, parsedId))
-        .returning(),
+    return guardQuery(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(timeEntries)
+          .where(this.tenantWhere(timeEntries, parsedId))
+          .for("update")
+          .limit(1);
+        const beforeRow = this.requireRow(existing, "time entry", parsedId);
+        const tagIds = await loadTagIds(tx, this.ctx.workspaceId, parsedId);
+        const [row] = await tx
+          .update(timeEntries)
+          .set({
+            deletedAt: null,
+            deletedBy: null,
+            updatedAt: new Date(),
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(timeEntries, parsedId))
+          .returning();
+        const restored = this.requireRow(row, "time entry", parsedId);
+        const before = toTimeEntry(beforeRow, tagIds);
+        const after = toTimeEntry(restored, tagIds);
+        await writeAudit(tx, this.ctx, {
+          action: "time_entry.restored",
+          entityType: "time_entry",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["deletedAt"],
+          },
+        });
+        return after;
+      }),
     );
-    const restored = this.requireRow(row, "time entry", parsedId);
-    const tagIds = await loadTagIds(this.db, this.ctx.workspaceId, parsedId);
-    return toTimeEntry(restored, tagIds);
   }
 
   async split(id: Id, at: IsoInstant): Promise<readonly [TimeEntry, TimeEntry]> {
@@ -872,10 +997,26 @@ export class TimeEntriesRepository extends WorkspaceRepository {
           throw new Error("time entry insert returned no row");
         }
         await writeTags(tx, this.ctx.workspaceId, second.id, second.tags);
-        return [
-          toTimeEntry(updatedFirst, tagIds),
-          toTimeEntry(insertedSecond, second.tags),
-        ] as const;
+        const before = toTimeEntry(entry, tagIds);
+        const firstEntry = toTimeEntry(updatedFirst, tagIds);
+        const secondEntry = toTimeEntry(insertedSecond, second.tags);
+        await writeAudit(tx, this.ctx, {
+          action: "time_entry.split",
+          entityType: "time_entry",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(firstEntry),
+            changed: snapshotChanges(auditSnapshot(before), auditSnapshot(firstEntry)),
+          },
+        });
+        await writeAudit(tx, this.ctx, {
+          action: "time_entry.created",
+          entityType: "time_entry",
+          entityId: secondEntry.id,
+          diff: { after: auditSnapshot(secondEntry) },
+        });
+        return [firstEntry, secondEntry] as const;
       }),
     );
   }
@@ -977,13 +1118,14 @@ export class TimeEntriesRepository extends WorkspaceRepository {
           .returning();
         if (updated === undefined) throw new NotFoundError("time entry", merged.id);
         const otherIds = parsedIds.filter((entryId) => entryId !== merged.id);
+        const mergedAt = new Date();
         if (otherIds.length > 0) {
           await tx
             .update(timeEntries)
             .set({
-              deletedAt: new Date(),
+              deletedAt: mergedAt,
               deletedBy: this.ctx.userId,
-              updatedAt: new Date(),
+              updatedAt: mergedAt,
               updatedBy: this.ctx.userId,
             })
             .where(
@@ -995,7 +1137,45 @@ export class TimeEntriesRepository extends WorkspaceRepository {
             );
         }
         await writeTags(tx, this.ctx.workspaceId, merged.id, finalTags);
-        return toTimeEntry(updated, finalTags);
+        const keptTags = tagsByEntry.get(merged.id) ?? [];
+        const before = toTimeEntry(keptRow, keptTags);
+        const after = toTimeEntry(updated, finalTags);
+        await writeAudit(tx, this.ctx, {
+          action: "time_entry.merged",
+          entityType: "time_entry",
+          entityId: merged.id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: [
+              ...new Set([
+                ...snapshotChanges(auditSnapshot(before), auditSnapshot(after)),
+                ...definedPatchKeys(parsedPatch),
+              ]),
+            ],
+          },
+        });
+        for (const otherId of otherIds) {
+          const otherRow = byId.get(otherId);
+          if (otherRow === undefined) throw new NotFoundError("time entry", otherId);
+          const otherBefore = toTimeEntry(otherRow, tagsByEntry.get(otherId) ?? []);
+          const otherAfter: TimeEntry = {
+            ...otherBefore,
+            deletedAt: mergedAt.toISOString(),
+            deletedBy: this.ctx.userId,
+          };
+          await writeAudit(tx, this.ctx, {
+            action: "time_entry.merged",
+            entityType: "time_entry",
+            entityId: otherId,
+            diff: {
+              before: auditSnapshot(otherBefore),
+              after: auditSnapshot(otherAfter),
+              changed: ["deletedAt"],
+            },
+          });
+        }
+        return after;
       }),
     );
   }

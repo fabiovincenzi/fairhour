@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { taxProfiles } from "../schema/tax-profiles.ts";
 import { isJsonValue } from "@fairhour/tax-core";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository, type Queryable } from "./base.ts";
 import type {
   ArchiveFields,
@@ -146,6 +147,21 @@ function patchValues(patch: TaxProfilePatchInput): Partial<typeof taxProfiles.$i
   return values;
 }
 
+function auditSnapshot(profile: TaxProfile): JsonObject {
+  return {
+    id: profile.id,
+    packId: profile.packId,
+    country: profile.country,
+    isDefault: profile.isDefault,
+    archivedAt: profile.archivedAt,
+  };
+}
+
+function definedPatchKeys(value: object): string[] {
+  const record = value as Record<string, unknown>;
+  return Object.keys(record).filter((key) => record[key] !== undefined);
+}
+
 function archivedProfileError(id: Id): ConstraintViolationError {
   return new ConstraintViolationError({
     table: "tax_profiles",
@@ -220,7 +236,14 @@ export class TaxProfilesRepository extends WorkspaceRepository {
           .values(insertValues(value, this.ctx))
           .returning();
         if (created === undefined) throw new Error("tax profiles insert returned no row");
-        return toTaxProfile(created);
+        const profile = toTaxProfile(created);
+        await writeAudit(tx, this.ctx, {
+          action: "tax_profile.created",
+          entityType: "tax_profile",
+          entityId: profile.id,
+          diff: { after: auditSnapshot(profile) },
+        });
+        return profile;
       }),
     );
   }
@@ -230,14 +253,14 @@ export class TaxProfilesRepository extends WorkspaceRepository {
     const value = taxProfilePatchSchema.parse(patch);
     return guard(() =>
       this.db.transaction(async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(taxProfiles)
+          .where(this.tenantWhere(taxProfiles, parsedId))
+          .limit(1)
+          .for("update");
+        const existing = this.requireRow(row, "tax profile", parsedId);
         if (value.isDefault === true) {
-          const [row] = await tx
-            .select()
-            .from(taxProfiles)
-            .where(this.tenantWhere(taxProfiles, parsedId))
-            .limit(1)
-            .for("update");
-          const existing = this.requireRow(row, "tax profile", parsedId);
           if (existing.archivedAt !== null) throw archivedProfileError(parsedId);
           await this.clearDefault(tx);
         }
@@ -247,7 +270,18 @@ export class TaxProfilesRepository extends WorkspaceRepository {
           .set({ ...patchValues(value), updatedBy: this.ctx.userId })
           .where(this.tenantWhere(taxProfiles, parsedId))
           .returning();
-        return toTaxProfile(this.requireRow(updated, "tax profile", parsedId));
+        const after = toTaxProfile(this.requireRow(updated, "tax profile", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "tax_profile.updated",
+          entityType: "tax_profile",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(toTaxProfile(existing)),
+            after: auditSnapshot(after),
+            changed: definedPatchKeys(value),
+          },
+        });
+        return after;
       }),
     );
   }
@@ -271,41 +305,90 @@ export class TaxProfilesRepository extends WorkspaceRepository {
           .set({ isDefault: true, updatedBy: this.ctx.userId })
           .where(this.tenantWhere(taxProfiles, parsedId))
           .returning();
-        return toTaxProfile(this.requireRow(updated, "tax profile", parsedId));
+        const after = toTaxProfile(this.requireRow(updated, "tax profile", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "tax_profile.updated",
+          entityType: "tax_profile",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(toTaxProfile(existing)),
+            after: auditSnapshot(after),
+            changed: ["isDefault"],
+          },
+        });
+        return after;
       }),
     );
   }
 
   async archive(id: Id): Promise<TaxProfile> {
     const parsedId = z.uuid().parse(id);
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(taxProfiles)
-        .set({
-          archivedAt: new Date(),
-          archivedBy: this.ctx.userId,
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(taxProfiles, parsedId))
-        .returning();
-      return updated;
-    });
-    return toTaxProfile(this.requireRow(row, "tax profile", parsedId));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(taxProfiles)
+          .where(this.tenantWhere(taxProfiles, parsedId))
+          .for("update")
+          .limit(1);
+        const before = toTaxProfile(this.requireRow(existing, "tax profile", parsedId));
+        const [updated] = await tx
+          .update(taxProfiles)
+          .set({
+            archivedAt: new Date(),
+            archivedBy: this.ctx.userId,
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(taxProfiles, parsedId))
+          .returning();
+        const after = toTaxProfile(this.requireRow(updated, "tax profile", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "tax_profile.archived",
+          entityType: "tax_profile",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async delete(id: Id): Promise<void> {
     const parsedId = z.uuid().parse(id);
-    const row = await guard(async () => {
-      const [deleted] = await this.db
-        .delete(taxProfiles)
-        .where(this.tenantWhere(taxProfiles, parsedId))
-        .returning({ id: taxProfiles.id });
-      return deleted;
-    });
-    this.requireRow(row, "tax profile", parsedId);
+    await guard(() =>
+      this.db.transaction(async (tx) => {
+        const [deleted] = await tx
+          .delete(taxProfiles)
+          .where(this.tenantWhere(taxProfiles, parsedId))
+          .returning();
+        const before = toTaxProfile(this.requireRow(deleted, "tax profile", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "tax_profile.deleted",
+          entityType: "tax_profile",
+          entityId: parsedId,
+          diff: { before: auditSnapshot(before) },
+        });
+      }),
+    );
   }
 
   private async clearDefault(tx: Queryable): Promise<void> {
+    const rows = await tx
+      .select()
+      .from(taxProfiles)
+      .where(
+        and(
+          eq(taxProfiles.workspaceId, this.ctx.workspaceId),
+          eq(taxProfiles.isDefault, true),
+          isNull(taxProfiles.archivedAt),
+        ),
+      )
+      .for("update");
+    if (rows.length === 0) return;
     await tx
       .update(taxProfiles)
       .set({ isDefault: false, updatedBy: this.ctx.userId })
@@ -316,5 +399,19 @@ export class TaxProfilesRepository extends WorkspaceRepository {
           isNull(taxProfiles.archivedAt),
         ),
       );
+    for (const row of rows) {
+      const before = toTaxProfile(row);
+      const after: TaxProfile = { ...before, isDefault: false };
+      await writeAudit(tx, this.ctx, {
+        action: "tax_profile.updated",
+        entityType: "tax_profile",
+        entityId: row.id,
+        diff: {
+          before: auditSnapshot(before),
+          after: auditSnapshot(after),
+          changed: ["isDefault"],
+        },
+      });
+    }
   }
 }

@@ -100,7 +100,7 @@ describe("budgets repository mapping", () => {
 
 describe("budgets repository writes", () => {
   it("upserts hours budgets with thresholds", async () => {
-    const result = await repository([budgetRow()]).upsert({
+    const result = await repository([], [budgetRow()]).upsert({
       projectId,
       kind: "hours",
       seconds: 36_000n,
@@ -109,16 +109,29 @@ describe("budgets repository writes", () => {
     expect(result.kind).toBe("hours");
   });
 
+  it("updates an active budget in place and records the audit diff", async () => {
+    const updated = await repository([budgetRow()], [budgetRow({ seconds: 72_000n })]).upsert({
+      projectId,
+      kind: "hours",
+      seconds: 72_000n,
+    });
+    expect(updated.id).toBe(budgetId);
+    expect(updated.seconds).toBe(72_000n);
+  });
+
   it("upserts amount budgets with and without explicit thresholds", async () => {
-    const withThresholds = await repository([
-      budgetRow({
-        kind: "amount",
-        seconds: null,
-        amountMinor: 250_000n,
-        amountCurrency: "EUR",
-        thresholds: ["0.5000"],
-      }),
-    ]).upsert({
+    const withThresholds = await repository(
+      [],
+      [
+        budgetRow({
+          kind: "amount",
+          seconds: null,
+          amountMinor: 250_000n,
+          amountCurrency: "EUR",
+          thresholds: ["0.5000"],
+        }),
+      ],
+    ).upsert({
       projectId,
       kind: "amount",
       amount: money(250_000n, "EUR"),
@@ -126,7 +139,7 @@ describe("budgets repository writes", () => {
     });
     expect(withThresholds.amount).toEqual({ amount: 250_000n, currency: "EUR" });
 
-    const defaults = await repository([budgetRow({ kind: "hours" })]).upsert({
+    const defaults = await repository([], [budgetRow({ kind: "hours" })]).upsert({
       projectId,
       kind: "hours",
       seconds: 1000n,
@@ -160,6 +173,7 @@ describe("budgets repository writes", () => {
   it("maps a unique conflict on upsert", async () => {
     await expect(
       repository(
+        [],
         new DrizzleQueryError(
           "insert",
           [],
@@ -174,15 +188,16 @@ describe("budgets repository writes", () => {
   });
 
   it("archives an active budget", async () => {
-    const archived = await repository([
-      budgetRow({ archivedAt: new Date("2026-02-01T00:00:00Z") }),
-    ]).archive(budgetId);
+    const archived = await repository(
+      [budgetRow()],
+      [budgetRow({ archivedAt: new Date("2026-02-01T00:00:00Z") })],
+    ).archive(budgetId);
     expect(archived.archivedAt).toBe("2026-02-01T00:00:00.000Z");
     await expect(repository([]).archive(budgetId)).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("deletes a budget and maps missing rows and foreign keys", async () => {
-    await expect(repository([{ id: budgetId }]).delete(budgetId)).resolves.toBeUndefined();
+    await expect(repository([budgetRow()]).delete(budgetId)).resolves.toBeUndefined();
     await expect(repository([]).delete(budgetId)).rejects.toBeInstanceOf(NotFoundError);
     await expect(
       repository(

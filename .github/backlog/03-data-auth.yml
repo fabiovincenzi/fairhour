@@ -337,6 +337,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [DATA-013, DATA-014, DATA-015, DATA-016]
     body: |
       Who changed what and when, for time entries, rates, tax profiles and invoices. Provide a
