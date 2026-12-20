@@ -3,12 +3,14 @@ import { createCallerFactory, healthProcedure, router } from "../trpc";
 import { apiTokensRouter } from "./api-tokens";
 import { budgetsRouter } from "./budgets";
 import { clientsRouter } from "./clients";
+import { entriesRouter } from "./entries";
 import { expensesRouter } from "./expenses";
 import { projectsRouter } from "./projects";
 import { ratesRouter } from "./rates";
 import { tagsRouter } from "./tags";
 import { tasksRouter } from "./tasks";
 import { taxPacksRouter } from "./tax-packs";
+import { timerRouter } from "./timer";
 import { webhooksRouter } from "../webhooks/router";
 
 export * from "./api-tokens";
@@ -16,6 +18,8 @@ export * from "./clients";
 export * from "./projects";
 export * from "./tags";
 export * from "./tasks";
+export * from "./entries";
+export * from "./timer";
 
 /**
  * The API root router. Add one property per domain router here; never reorder the existing ones
@@ -34,6 +38,8 @@ export const appRouter = router({
   rates: ratesRouter,
   budgets: budgetsRouter,
   expenses: expensesRouter,
+  entries: entriesRouter,
+  timer: timerRouter,
 });
 
 export type AppRouter = typeof appRouter;
