@@ -7,9 +7,9 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      // The financial and catalog routers need a real database: `test:integration` exercises
-      // every procedure with the workspace repositories and the isolation fixtures, so unit
-      // coverage measures the rest of the API.
+      // The database-backed routers need a real database: `test:integration` exercises every
+      // procedure with the workspace repositories and the isolation fixtures, so unit coverage
+      // measures the rest of the API.
       exclude: [
         "src/**/*.test.ts",
         "src/**/*.d.ts",
@@ -20,9 +20,11 @@ export default defineConfig({
         "src/routers/api-tokens.ts",
         "src/routers/catalog.ts",
         "src/routers/clients.ts",
+        "src/routers/entries.ts",
         "src/routers/projects.ts",
         "src/routers/tasks.ts",
         "src/routers/tags.ts",
+        "src/routers/timer.ts",
         "src/webhooks/router.ts",
       ],
       reporter: ["text-summary", "lcov"],
