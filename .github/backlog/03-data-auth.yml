@@ -258,6 +258,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-013, DATA-014, DATA-015, DATA-016]
     body: |
       Demo workspaces for an Italian forfettario designer, an Italian ordinario developer and a

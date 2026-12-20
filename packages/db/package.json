@@ -32,6 +32,7 @@
     "test": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:migrate": "node --env-file-if-exists=../../.env src/migrate.ts",
+    "db:seed": "node --env-file-if-exists=../../.env src/seed/cli.ts",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
