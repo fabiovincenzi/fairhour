@@ -12,11 +12,13 @@ import { and, asc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { clients } from "../schema/clients.ts";
 import { projects } from "../schema/projects.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository } from "./base.ts";
 import type {
   ArchiveFields,
   AuditFields,
   Id,
+  JsonObject,
   ListOptions,
   LocalDate,
   New,
@@ -226,6 +228,36 @@ function toProject(row: ProjectRow): Project {
   };
 }
 
+function auditSnapshot(project: Project): JsonObject {
+  return {
+    id: project.id,
+    clientId: project.clientId,
+    currency: project.currency,
+    billingMode: project.billingMode,
+    fixedAmount:
+      project.fixedAmount === null
+        ? null
+        : { amount: project.fixedAmount.amount.toString(), currency: project.fixedAmount.currency },
+    hoursPerDay: project.hoursPerDay === null ? null : decimalToString(project.hoursPerDay),
+    halfDayMaxHours:
+      project.halfDayMaxHours === null ? null : decimalToString(project.halfDayMaxHours),
+    roundingKind: project.roundingKind,
+    roundingMinutes: project.roundingMinutes,
+    roundingDirection: project.roundingDirection,
+    roundingScope: project.roundingScope,
+    isBillable: project.isBillable,
+    color: project.color,
+    startsOn: project.startsOn,
+    endsOn: project.endsOn,
+    archivedAt: project.archivedAt,
+  };
+}
+
+function definedPatchKeys(value: object): string[] {
+  const record = value as Record<string, unknown>;
+  return Object.keys(record).filter((key) => record[key] !== undefined);
+}
+
 function insertValues(value: New<Project>, ctx: WorkspaceContext): typeof projects.$inferInsert {
   return {
     workspaceId: ctx.workspaceId,
@@ -335,75 +367,147 @@ export class ProjectsRepository extends WorkspaceRepository {
 
   async create(input: New<Project>): Promise<Project> {
     const value = newProjectSchema.parse(input);
-    // Archived rows cannot be the target of new references (docs/design/data-model.md §4.2).
-    const [client] = await this.db
-      .select({ archivedAt: clients.archivedAt })
-      .from(clients)
-      .where(this.tenantWhere(clients, value.clientId))
-      .limit(1);
-    if (client !== undefined && client.archivedAt !== null) {
-      throw new ReferencedRowError({ entity: "client", id: value.clientId });
-    }
-    const row = await guard(async () => {
-      const [created] = await this.db
-        .insert(projects)
-        .values(insertValues(value, this.ctx))
-        .returning();
-      return created;
-    });
-    if (row === undefined) throw new Error("projects insert returned no row");
-    return toProject(row);
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        // Archived rows cannot be the target of new references (docs/design/data-model.md §4.2).
+        const [client] = await tx
+          .select({ archivedAt: clients.archivedAt })
+          .from(clients)
+          .where(this.tenantWhere(clients, value.clientId))
+          .limit(1);
+        if (client !== undefined && client.archivedAt !== null) {
+          throw new ReferencedRowError({ entity: "client", id: value.clientId });
+        }
+        const [created] = await tx
+          .insert(projects)
+          .values(insertValues(value, this.ctx))
+          .returning();
+        if (created === undefined) throw new Error("projects insert returned no row");
+        const project = toProject(created);
+        await writeAudit(tx, this.ctx, {
+          action: "project.created",
+          entityType: "project",
+          entityId: project.id,
+          diff: { after: auditSnapshot(project) },
+        });
+        return project;
+      }),
+    );
   }
 
   async update(id: Id, patch: Patch<Project>): Promise<Project> {
     const value = projectPatchSchema.parse(patch);
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(projects)
-        .set({ ...patchValues(value), updatedBy: this.ctx.userId })
-        .where(this.tenantWhere(projects, id))
-        .returning();
-      return updated;
-    });
-    return toProject(this.requireRow(row, "project", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(projects)
+          .where(this.tenantWhere(projects, id))
+          .for("update")
+          .limit(1);
+        const before = toProject(this.requireRow(existing, "project", id));
+        const [updated] = await tx
+          .update(projects)
+          .set({ ...patchValues(value), updatedBy: this.ctx.userId })
+          .where(this.tenantWhere(projects, id))
+          .returning();
+        const after = toProject(this.requireRow(updated, "project", id));
+        await writeAudit(tx, this.ctx, {
+          action: "project.updated",
+          entityType: "project",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: definedPatchKeys(value),
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async archive(id: Id): Promise<Project> {
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(projects)
-        .set({
-          archivedAt: new Date(),
-          archivedBy: this.ctx.userId,
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(projects, id))
-        .returning();
-      return updated;
-    });
-    return toProject(this.requireRow(row, "project", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(projects)
+          .where(this.tenantWhere(projects, id))
+          .for("update")
+          .limit(1);
+        const before = toProject(this.requireRow(existing, "project", id));
+        const [updated] = await tx
+          .update(projects)
+          .set({
+            archivedAt: new Date(),
+            archivedBy: this.ctx.userId,
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(projects, id))
+          .returning();
+        const after = toProject(this.requireRow(updated, "project", id));
+        await writeAudit(tx, this.ctx, {
+          action: "project.archived",
+          entityType: "project",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async restore(id: Id): Promise<Project> {
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(projects)
-        .set({ archivedAt: null, archivedBy: null, updatedBy: this.ctx.userId })
-        .where(this.tenantWhere(projects, id))
-        .returning();
-      return updated;
-    });
-    return toProject(this.requireRow(row, "project", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(projects)
+          .where(this.tenantWhere(projects, id))
+          .for("update")
+          .limit(1);
+        const before = toProject(this.requireRow(existing, "project", id));
+        const [updated] = await tx
+          .update(projects)
+          .set({ archivedAt: null, archivedBy: null, updatedBy: this.ctx.userId })
+          .where(this.tenantWhere(projects, id))
+          .returning();
+        const after = toProject(this.requireRow(updated, "project", id));
+        await writeAudit(tx, this.ctx, {
+          action: "project.restored",
+          entityType: "project",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async delete(id: Id): Promise<void> {
-    const row = await guard(async () => {
-      const [deleted] = await this.db
-        .delete(projects)
-        .where(this.tenantWhere(projects, id))
-        .returning({ id: projects.id });
-      return deleted;
-    });
-    this.requireRow(row, "project", id);
+    await guard(() =>
+      this.db.transaction(async (tx) => {
+        const [deleted] = await tx
+          .delete(projects)
+          .where(this.tenantWhere(projects, id))
+          .returning();
+        const before = toProject(this.requireRow(deleted, "project", id));
+        await writeAudit(tx, this.ctx, {
+          action: "project.deleted",
+          entityType: "project",
+          entityId: id,
+          diff: { before: auditSnapshot(before) },
+        });
+      }),
+    );
   }
 }

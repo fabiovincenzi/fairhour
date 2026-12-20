@@ -1,11 +1,13 @@
 import { and, asc, eq, ilike, isNull, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { tags } from "../schema/tags.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository } from "./base.ts";
 import type {
   ArchiveFields,
   AuditFields,
   Id,
+  JsonObject,
   ListOptions,
   New,
   Page,
@@ -91,6 +93,19 @@ function toTag(row: TagRow): Tag {
   };
 }
 
+function auditSnapshot(tag: Tag): JsonObject {
+  return {
+    id: tag.id,
+    color: tag.color,
+    archivedAt: tag.archivedAt,
+  };
+}
+
+function definedPatchKeys(value: object): string[] {
+  const record = value as Record<string, unknown>;
+  return Object.keys(record).filter((key) => record[key] !== undefined);
+}
+
 function insertValues(value: New<Tag>, ctx: WorkspaceContext): typeof tags.$inferInsert {
   return {
     workspaceId: ctx.workspaceId,
@@ -152,66 +167,132 @@ export class TagsRepository extends WorkspaceRepository {
 
   async create(input: New<Tag>): Promise<Tag> {
     const value = newTagSchema.parse(input);
-    const row = await guard(async () => {
-      const [created] = await this.db
-        .insert(tags)
-        .values(insertValues(value, this.ctx))
-        .returning();
-      return created;
-    });
-    if (row === undefined) throw new Error("tags insert returned no row");
-    return toTag(row);
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [created] = await tx.insert(tags).values(insertValues(value, this.ctx)).returning();
+        if (created === undefined) throw new Error("tags insert returned no row");
+        const tag = toTag(created);
+        await writeAudit(tx, this.ctx, {
+          action: "tag.created",
+          entityType: "tag",
+          entityId: tag.id,
+          diff: { after: auditSnapshot(tag) },
+        });
+        return tag;
+      }),
+    );
   }
 
   async update(id: Id, patch: Patch<Tag>): Promise<Tag> {
     const value = tagPatchSchema.parse(patch);
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(tags)
-        .set({ ...patchValues(value), updatedBy: this.ctx.userId })
-        .where(this.tenantWhere(tags, id))
-        .returning();
-      return updated;
-    });
-    return toTag(this.requireRow(row, "tag", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(tags)
+          .where(this.tenantWhere(tags, id))
+          .for("update")
+          .limit(1);
+        const before = toTag(this.requireRow(existing, "tag", id));
+        const [updated] = await tx
+          .update(tags)
+          .set({ ...patchValues(value), updatedBy: this.ctx.userId })
+          .where(this.tenantWhere(tags, id))
+          .returning();
+        const after = toTag(this.requireRow(updated, "tag", id));
+        await writeAudit(tx, this.ctx, {
+          action: "tag.updated",
+          entityType: "tag",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: definedPatchKeys(value),
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async archive(id: Id): Promise<Tag> {
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(tags)
-        .set({
-          archivedAt: new Date(),
-          archivedBy: this.ctx.userId,
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(tags, id))
-        .returning();
-      return updated;
-    });
-    return toTag(this.requireRow(row, "tag", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(tags)
+          .where(this.tenantWhere(tags, id))
+          .for("update")
+          .limit(1);
+        const before = toTag(this.requireRow(existing, "tag", id));
+        const [updated] = await tx
+          .update(tags)
+          .set({
+            archivedAt: new Date(),
+            archivedBy: this.ctx.userId,
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(tags, id))
+          .returning();
+        const after = toTag(this.requireRow(updated, "tag", id));
+        await writeAudit(tx, this.ctx, {
+          action: "tag.archived",
+          entityType: "tag",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async restore(id: Id): Promise<Tag> {
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(tags)
-        .set({ archivedAt: null, archivedBy: null, updatedBy: this.ctx.userId })
-        .where(this.tenantWhere(tags, id))
-        .returning();
-      return updated;
-    });
-    return toTag(this.requireRow(row, "tag", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(tags)
+          .where(this.tenantWhere(tags, id))
+          .for("update")
+          .limit(1);
+        const before = toTag(this.requireRow(existing, "tag", id));
+        const [updated] = await tx
+          .update(tags)
+          .set({ archivedAt: null, archivedBy: null, updatedBy: this.ctx.userId })
+          .where(this.tenantWhere(tags, id))
+          .returning();
+        const after = toTag(this.requireRow(updated, "tag", id));
+        await writeAudit(tx, this.ctx, {
+          action: "tag.restored",
+          entityType: "tag",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async delete(id: Id): Promise<void> {
-    const row = await guard(async () => {
-      const [deleted] = await this.db
-        .delete(tags)
-        .where(this.tenantWhere(tags, id))
-        .returning({ id: tags.id });
-      return deleted;
-    });
-    this.requireRow(row, "tag", id);
+    await guard(() =>
+      this.db.transaction(async (tx) => {
+        const [deleted] = await tx.delete(tags).where(this.tenantWhere(tags, id)).returning();
+        const before = toTag(this.requireRow(deleted, "tag", id));
+        await writeAudit(tx, this.ctx, {
+          action: "tag.deleted",
+          entityType: "tag",
+          entityId: id,
+          diff: { before: auditSnapshot(before) },
+        });
+      }),
+    );
   }
 }

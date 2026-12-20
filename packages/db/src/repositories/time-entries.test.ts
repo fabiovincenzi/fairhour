@@ -357,12 +357,19 @@ describe("time entries repository updates", () => {
 
 describe("time entries repository delete and restore", () => {
   it("soft deletes and restores entries", async () => {
-    await expect(repository([{ id: entryId }]).delete(entryId)).resolves.toBeUndefined();
+    await expect(
+      repository(
+        [entryRow()],
+        [],
+        [entryRow({ deletedAt: new Date("2026-01-03T00:00:00Z") })],
+      ).delete(entryId),
+    ).resolves.toBeUndefined();
     await expect(repository([]).delete(entryId)).rejects.toBeInstanceOf(NotFoundError);
 
     const restored = await repository(
-      [entryRow({ deletedAt: null })],
+      [entryRow({ deletedAt: new Date("2026-01-03T00:00:00Z") })],
       [tagRow(entryId, tagId)],
+      [entryRow({ deletedAt: null })],
     ).restore(entryId);
     expect(restored.deletedAt).toBeNull();
     expect(restored.tagIds).toEqual([tagId]);
@@ -371,10 +378,14 @@ describe("time entries repository delete and restore", () => {
 
   it("maps delete and restore conflicts", async () => {
     await expect(
-      repository(conflictError("time_entries_one_running_per_user")).delete(entryId),
+      repository([entryRow()], [], conflictError("time_entries_one_running_per_user")).delete(
+        entryId,
+      ),
     ).rejects.toBeInstanceOf(ConflictError);
     await expect(
-      repository(conflictError("time_entries_one_running_per_user")).restore(entryId),
+      repository([entryRow()], [], conflictError("time_entries_one_running_per_user")).restore(
+        entryId,
+      ),
     ).rejects.toBeInstanceOf(ConflictError);
   });
 });
@@ -395,11 +406,19 @@ describe("time entries repository timer", () => {
       endedAt: null,
       durationSeconds: 0n,
     });
+    const stoppedOld = entryRow({
+      id: otherId,
+      startedAt: new Date("2026-01-02T08:00:00Z"),
+      endedAt: new Date("2026-01-02T09:00:00Z"),
+      durationSeconds: 3600n,
+    });
     const started = await repository(
       [{ archivedAt: null }],
       [{ archivedAt: null }],
       [{ id: tagId, archivedAt: null }],
       [old],
+      [],
+      [stoppedOld],
       [],
       [entryRow({ taskId, endedAt: null, durationSeconds: 0n })],
     ).start({
@@ -420,8 +439,16 @@ describe("time entries repository timer", () => {
       endedAt: null,
       durationSeconds: 0n,
     });
+    const stoppedOld = entryRow({
+      id: otherId,
+      startedAt: new Date("2026-01-02T09:00:00Z"),
+      endedAt: new Date("2026-01-02T09:00:01Z"),
+      durationSeconds: 1n,
+    });
     const started = await repository(
       [old],
+      [],
+      [stoppedOld],
       [],
       [entryRow({ endedAt: null, durationSeconds: 0n })],
     ).start({ startedAt: "2026-01-02T09:00:00Z" });

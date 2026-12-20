@@ -16,11 +16,13 @@ import {
 import { and, desc, eq, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 import { z } from "zod";
 import { expenses } from "../schema/expenses.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository } from "./base.ts";
 import type {
   ArchiveFields,
   AuditFields,
   Id,
+  JsonObject,
   ListOptions,
   LocalDate,
   New,
@@ -206,6 +208,26 @@ function decodeCursor(cursor: string): { readonly spentOn: LocalDate; readonly i
   return { spentOn: z.iso.date().parse(spentOn), id: z.uuid().parse(id) };
 }
 
+function auditSnapshot(expense: Expense): JsonObject {
+  return {
+    id: expense.id,
+    clientId: expense.clientId,
+    projectId: expense.projectId,
+    taskId: expense.taskId,
+    kind: expense.kind,
+    spentOn: expense.spentOn,
+    quantity: decimalToString(expense.quantity),
+    unit: expense.unit,
+    unitPrice: {
+      amount: decimalToString(expense.unitPrice.amount),
+      currency: expense.unitPrice.currency,
+    },
+    amount: { amount: expense.amount.amount.toString(), currency: expense.amount.currency },
+    billable: expense.billable,
+    archivedAt: expense.archivedAt,
+  };
+}
+
 function toExtraLine(expense: Expense): ExtraLine {
   if (expense.kind === "mileage") {
     return {
@@ -296,86 +318,163 @@ export class ExpensesRepository extends WorkspaceRepository {
 
   async create(input: New<Expense>): Promise<Expense> {
     const parsed = createExpenseSchema.parse(input);
-    const [row] = await mapWriteError(() =>
-      this.db
-        .insert(expenses)
-        .values({
-          workspaceId: this.ctx.workspaceId,
-          ...toExpenseColumns(parsed),
-          createdBy: this.ctx.userId,
-          updatedBy: this.ctx.userId,
-        })
-        .returning(),
+    return mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(expenses)
+          .values({
+            workspaceId: this.ctx.workspaceId,
+            ...toExpenseColumns(parsed),
+            createdBy: this.ctx.userId,
+            updatedBy: this.ctx.userId,
+          })
+          .returning();
+        const created = toExpense(this.requireRow(row, "expense", parsed.description));
+        await writeAudit(tx, this.ctx, {
+          action: "expense.created",
+          entityType: "expense",
+          entityId: created.id,
+          diff: { after: auditSnapshot(created) },
+        });
+        return created;
+      }),
     );
-    return toExpense(this.requireRow(row, "expense", parsed.description));
   }
 
   async update(id: Id, patch: Patch<Expense>): Promise<Expense> {
     const parsedId = z.uuid().parse(id);
-    const existing = await this.get(parsedId);
-    if (existing === null) throw new NotFoundError("expense", parsedId);
-
     const changes = expensePatchSchema.parse(patch);
     const defined: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(changes)) {
       if (value !== undefined) defined[key] = value;
     }
-    const merged = createExpenseSchema.parse({ ...toNewExpense(existing), ...defined });
+    return mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [existingRow] = await tx
+          .select()
+          .from(expenses)
+          .where(this.tenantWhere(expenses, parsedId))
+          .for("update")
+          .limit(1);
+        const existing = toExpense(this.requireRow(existingRow, "expense", parsedId));
+        const merged = createExpenseSchema.parse({ ...toNewExpense(existing), ...defined });
 
-    const [row] = await mapWriteError(() =>
-      this.db
-        .update(expenses)
-        .set({
-          ...toExpenseColumns(merged),
-          updatedAt: new Date(),
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(expenses, parsedId))
-        .returning(),
+        const [row] = await tx
+          .update(expenses)
+          .set({
+            ...toExpenseColumns(merged),
+            updatedAt: new Date(),
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(expenses, parsedId))
+          .returning();
+        const after = toExpense(this.requireRow(row, "expense", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "expense.updated",
+          entityType: "expense",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(existing),
+            after: auditSnapshot(after),
+            changed: Object.keys(defined),
+          },
+        });
+        return after;
+      }),
     );
-    return toExpense(this.requireRow(row, "expense", parsedId));
   }
 
   async archive(id: Id): Promise<Expense> {
-    const [row] = await mapWriteError(() =>
-      this.db
-        .update(expenses)
-        .set({
-          archivedAt: new Date(),
-          archivedBy: this.ctx.userId,
-          updatedAt: new Date(),
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(expenses, z.uuid().parse(id)))
-        .returning(),
+    const parsedId = z.uuid().parse(id);
+    return mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [existingRow] = await tx
+          .select()
+          .from(expenses)
+          .where(this.tenantWhere(expenses, parsedId))
+          .for("update")
+          .limit(1);
+        const before = toExpense(this.requireRow(existingRow, "expense", parsedId));
+        const [row] = await tx
+          .update(expenses)
+          .set({
+            archivedAt: new Date(),
+            archivedBy: this.ctx.userId,
+            updatedAt: new Date(),
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(expenses, parsedId))
+          .returning();
+        const after = toExpense(this.requireRow(row, "expense", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "expense.archived",
+          entityType: "expense",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
     );
-    return toExpense(this.requireRow(row, "expense", id));
   }
 
   async restore(id: Id): Promise<Expense> {
-    const [row] = await mapWriteError(() =>
-      this.db
-        .update(expenses)
-        .set({
-          archivedAt: null,
-          archivedBy: null,
-          updatedAt: new Date(),
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(expenses, z.uuid().parse(id)))
-        .returning(),
+    const parsedId = z.uuid().parse(id);
+    return mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [existingRow] = await tx
+          .select()
+          .from(expenses)
+          .where(this.tenantWhere(expenses, parsedId))
+          .for("update")
+          .limit(1);
+        const before = toExpense(this.requireRow(existingRow, "expense", parsedId));
+        const [row] = await tx
+          .update(expenses)
+          .set({
+            archivedAt: null,
+            archivedBy: null,
+            updatedAt: new Date(),
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(expenses, parsedId))
+          .returning();
+        const after = toExpense(this.requireRow(row, "expense", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "expense.restored",
+          entityType: "expense",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
     );
-    return toExpense(this.requireRow(row, "expense", id));
   }
 
   async delete(id: Id): Promise<void> {
-    const [row] = await mapWriteError(() =>
-      this.db
-        .delete(expenses)
-        .where(this.tenantWhere(expenses, z.uuid().parse(id)))
-        .returning({ id: expenses.id }),
+    const parsedId = z.uuid().parse(id);
+    await mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [row] = await tx
+          .delete(expenses)
+          .where(this.tenantWhere(expenses, parsedId))
+          .returning();
+        const before = toExpense(this.requireRow(row, "expense", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "expense.deleted",
+          entityType: "expense",
+          entityId: parsedId,
+          diff: { before: auditSnapshot(before) },
+        });
+      }),
     );
-    this.requireRow(row, "expense", id);
   }
 
   /** Maps stored expenses to the `ExtraLine` values `buildInvoiceDraft` accepts. */

@@ -4,6 +4,7 @@
  * `@fairhour/db`.
  */
 export * from "./api-tokens.ts";
+export * from "./audit.ts";
 export * from "./base.ts";
 export * from "./budgets.ts";
 export * from "./clients.ts";

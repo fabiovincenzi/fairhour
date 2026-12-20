@@ -33,6 +33,7 @@ import {
   invoiceNumberCounters,
   invoices,
 } from "../schema/invoices.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository, type Queryable } from "./base.ts";
 import type {
   AuditFields,
@@ -455,6 +456,51 @@ function toInvoice(row: InvoiceRow): Invoice {
   };
 }
 
+function moneySnapshot(value: Money | null): JsonObject | null {
+  return value === null ? null : { amount: value.amount.toString(), currency: value.currency };
+}
+
+function auditSnapshot(invoice: Invoice): JsonObject {
+  return {
+    id: invoice.id,
+    clientId: invoice.clientId,
+    taxProfileId: invoice.taxProfileId,
+    status: invoice.status,
+    documentKind: invoice.documentKind,
+    issueDate: invoice.issueDate,
+    periodFrom: invoice.periodFrom,
+    periodTo: invoice.periodTo,
+    currency: invoice.currency,
+    number: invoice.number,
+    numberYear: invoice.numberYear,
+    numberSequence: invoice.numberSequence,
+    issuedAt: invoice.issuedAt,
+    voidedAt: invoice.voidedAt,
+    subtotal: moneySnapshot(invoice.subtotal),
+    taxTotal: moneySnapshot(invoice.taxTotal),
+    withholdingTotal: moneySnapshot(invoice.withholdingTotal),
+    total: moneySnapshot(invoice.total),
+    netPayable: moneySnapshot(invoice.netPayable),
+    computationHash: invoice.computationHash,
+    packId: invoice.packId,
+    packVersion: invoice.packVersion,
+    parametersId: invoice.parametersId,
+    parametersEffectiveFrom: invoice.parametersEffectiveFrom,
+    computedAt: invoice.computedAt,
+  };
+}
+
+function definedPatchKeys(value: object): string[] {
+  const record = value as Record<string, unknown>;
+  return Object.keys(record).filter((key) => record[key] !== undefined);
+}
+
+function snapshotChanges(before: JsonObject, after: JsonObject): string[] {
+  return Object.keys(after).filter(
+    (key) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null),
+  );
+}
+
 function dueDateFor(issueDate: LocalDate, paymentTermsDays: number | null): LocalDate | null {
   if (paymentTermsDays === null) return null;
   return addDays(isoDate(issueDate), paymentTermsDays);
@@ -725,7 +771,14 @@ export class InvoicesRepository extends WorkspaceRepository {
           .returning();
         const invoice = this.requireRow(created, "invoice", invoiceId);
         await this.insertLines(tx, invoice.id, value.lines);
-        return toInvoice(invoice);
+        const draft = toInvoice(invoice);
+        await writeAudit(tx, this.ctx, {
+          action: "invoice.created",
+          entityType: "invoice",
+          entityId: draft.id,
+          diff: { after: auditSnapshot(draft) },
+        });
+        return draft;
       }),
     );
   }
@@ -785,7 +838,18 @@ export class InvoicesRepository extends WorkspaceRepository {
             );
           await this.insertLines(tx, parsedId, value.lines);
         }
-        return toInvoice(invoice);
+        const after = toInvoice(invoice);
+        await writeAudit(tx, this.ctx, {
+          action: "invoice.updated",
+          entityType: "invoice",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(toInvoice(existing)),
+            after: auditSnapshot(after),
+            changed: definedPatchKeys(value),
+          },
+        });
+        return after;
       }),
     );
   }
@@ -809,6 +873,12 @@ export class InvoicesRepository extends WorkspaceRepository {
           .where(this.tenantWhere(invoices, parsedId))
           .returning({ id: invoices.id });
         this.requireRow(deleted, "invoice", parsedId);
+        await writeAudit(tx, this.ctx, {
+          action: "invoice.deleted",
+          entityType: "invoice",
+          entityId: parsedId,
+          diff: { before: auditSnapshot(toInvoice(existing)) },
+        });
       }),
     );
   }
@@ -947,7 +1017,18 @@ export class InvoicesRepository extends WorkspaceRepository {
           })
           .where(this.tenantWhere(invoices, parsedId))
           .returning();
-        return toInvoice(this.requireRow(updated, "invoice", parsedId));
+        const issued = toInvoice(this.requireRow(updated, "invoice", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "invoice.issued",
+          entityType: "invoice",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(toInvoice(existing)),
+            after: auditSnapshot(issued),
+            changed: snapshotChanges(auditSnapshot(toInvoice(existing)), auditSnapshot(issued)),
+          },
+        });
+        return issued;
       }),
     );
   }
@@ -983,7 +1064,20 @@ export class InvoicesRepository extends WorkspaceRepository {
           })
           .where(this.tenantWhere(invoices, parsedId))
           .returning();
-        return toInvoice(this.requireRow(updated, "invoice", parsedId));
+        const voided = toInvoice(this.requireRow(updated, "invoice", parsedId));
+        const before = auditSnapshot(toInvoice(existing));
+        const after = auditSnapshot(voided);
+        await writeAudit(tx, this.ctx, {
+          action: "invoice.voided",
+          entityType: "invoice",
+          entityId: parsedId,
+          diff: {
+            before,
+            after,
+            changed: [...new Set([...snapshotChanges(before, after), "voidReason"])],
+          },
+        });
+        return voided;
       }),
     );
   }

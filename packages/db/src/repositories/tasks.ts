@@ -2,11 +2,13 @@ import { and, asc, eq, ilike, isNull, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { projects } from "../schema/projects.ts";
 import { tasks } from "../schema/tasks.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository } from "./base.ts";
 import type {
   ArchiveFields,
   AuditFields,
   Id,
+  JsonObject,
   ListOptions,
   New,
   Page,
@@ -111,6 +113,22 @@ function toTask(row: TaskRow): Task {
   };
 }
 
+function auditSnapshot(task: Task): JsonObject {
+  return {
+    id: task.id,
+    projectId: task.projectId,
+    estimateSeconds: task.estimateSeconds === null ? null : task.estimateSeconds.toString(),
+    isBillable: task.isBillable,
+    position: task.position,
+    archivedAt: task.archivedAt,
+  };
+}
+
+function definedPatchKeys(value: object): string[] {
+  const record = value as Record<string, unknown>;
+  return Object.keys(record).filter((key) => record[key] !== undefined);
+}
+
 function insertValues(value: New<Task>, ctx: WorkspaceContext): typeof tasks.$inferInsert {
   return {
     workspaceId: ctx.workspaceId,
@@ -181,78 +199,143 @@ export class TasksRepository extends WorkspaceRepository {
 
   async create(input: New<Task>): Promise<Task> {
     const value = newTaskSchema.parse(input);
-    // Archived rows cannot be the target of new references (docs/design/data-model.md §4.2).
-    const [project] = await this.db
-      .select({ archivedAt: projects.archivedAt })
-      .from(projects)
-      .where(this.tenantWhere(projects, value.projectId))
-      .limit(1);
-    if (project !== undefined && project.archivedAt !== null) {
-      throw new ReferencedRowError({ entity: "project", id: value.projectId });
-    }
-    const row = await guard(async () => {
-      const [created] = await this.db
-        .insert(tasks)
-        .values(insertValues(value, this.ctx))
-        .returning();
-      return created;
-    });
-    if (row === undefined) throw new Error("tasks insert returned no row");
-    return toTask(row);
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        // Archived rows cannot be the target of new references (docs/design/data-model.md §4.2).
+        const [project] = await tx
+          .select({ archivedAt: projects.archivedAt })
+          .from(projects)
+          .where(this.tenantWhere(projects, value.projectId))
+          .limit(1);
+        if (project !== undefined && project.archivedAt !== null) {
+          throw new ReferencedRowError({ entity: "project", id: value.projectId });
+        }
+        const [created] = await tx.insert(tasks).values(insertValues(value, this.ctx)).returning();
+        if (created === undefined) throw new Error("tasks insert returned no row");
+        const task = toTask(created);
+        await writeAudit(tx, this.ctx, {
+          action: "task.created",
+          entityType: "task",
+          entityId: task.id,
+          diff: { after: auditSnapshot(task) },
+        });
+        return task;
+      }),
+    );
   }
 
   async update(id: Id, patch: Patch<Task>): Promise<Task> {
     const value = taskPatchSchema.parse(patch);
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(tasks)
-        .set({ ...patchValues(value), updatedBy: this.ctx.userId })
-        .where(this.tenantWhere(tasks, id))
-        .returning();
-      return updated;
-    });
-    return toTask(this.requireRow(row, "task", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(tasks)
+          .where(this.tenantWhere(tasks, id))
+          .for("update")
+          .limit(1);
+        const before = toTask(this.requireRow(existing, "task", id));
+        const [updated] = await tx
+          .update(tasks)
+          .set({ ...patchValues(value), updatedBy: this.ctx.userId })
+          .where(this.tenantWhere(tasks, id))
+          .returning();
+        const after = toTask(this.requireRow(updated, "task", id));
+        await writeAudit(tx, this.ctx, {
+          action: "task.updated",
+          entityType: "task",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: definedPatchKeys(value),
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async archive(id: Id): Promise<Task> {
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(tasks)
-        .set({
-          archivedAt: new Date(),
-          archivedBy: this.ctx.userId,
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(tasks, id))
-        .returning();
-      return updated;
-    });
-    return toTask(this.requireRow(row, "task", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(tasks)
+          .where(this.tenantWhere(tasks, id))
+          .for("update")
+          .limit(1);
+        const before = toTask(this.requireRow(existing, "task", id));
+        const [updated] = await tx
+          .update(tasks)
+          .set({
+            archivedAt: new Date(),
+            archivedBy: this.ctx.userId,
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(tasks, id))
+          .returning();
+        const after = toTask(this.requireRow(updated, "task", id));
+        await writeAudit(tx, this.ctx, {
+          action: "task.archived",
+          entityType: "task",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async restore(id: Id): Promise<Task> {
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(tasks)
-        .set({ archivedAt: null, archivedBy: null, updatedBy: this.ctx.userId })
-        .where(this.tenantWhere(tasks, id))
-        .returning();
-      return updated;
-    });
-    return toTask(this.requireRow(row, "task", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(tasks)
+          .where(this.tenantWhere(tasks, id))
+          .for("update")
+          .limit(1);
+        const before = toTask(this.requireRow(existing, "task", id));
+        const [updated] = await tx
+          .update(tasks)
+          .set({ archivedAt: null, archivedBy: null, updatedBy: this.ctx.userId })
+          .where(this.tenantWhere(tasks, id))
+          .returning();
+        const after = toTask(this.requireRow(updated, "task", id));
+        await writeAudit(tx, this.ctx, {
+          action: "task.restored",
+          entityType: "task",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async delete(id: Id): Promise<void> {
-    const row = await guard(async () => {
-      const [deleted] = await this.db
-        .delete(tasks)
-        .where(this.tenantWhere(tasks, id))
-        .returning({ id: tasks.id });
-      return deleted;
-    });
-    this.requireRow(row, "task", id);
+    await guard(() =>
+      this.db.transaction(async (tx) => {
+        const [deleted] = await tx.delete(tasks).where(this.tenantWhere(tasks, id)).returning();
+        const before = toTask(this.requireRow(deleted, "task", id));
+        await writeAudit(tx, this.ctx, {
+          action: "task.deleted",
+          entityType: "task",
+          entityId: id,
+          diff: { before: auditSnapshot(before) },
+        });
+      }),
+    );
   }
-
   /** Persists a new order for the tasks of one project in a single transaction. */
   async reorder(projectId: Id, taskIds: readonly Id[]): Promise<readonly Task[]> {
     const input = reorderSchema.parse({ projectId, taskIds });
@@ -260,6 +343,19 @@ export class TasksRepository extends WorkspaceRepository {
       this.db.transaction(async (tx) => {
         const ordered: Task[] = [];
         for (const [position, taskId] of input.taskIds.entries()) {
+          const [existing] = await tx
+            .select()
+            .from(tasks)
+            .where(
+              and(
+                eq(tasks.workspaceId, this.ctx.workspaceId),
+                eq(tasks.projectId, input.projectId),
+                eq(tasks.id, taskId),
+              ),
+            )
+            .for("update")
+            .limit(1);
+          const before = toTask(this.requireRow(existing, "task", taskId));
           const [updated] = await tx
             .update(tasks)
             .set({ position, updatedBy: this.ctx.userId })
@@ -271,7 +367,18 @@ export class TasksRepository extends WorkspaceRepository {
               ),
             )
             .returning();
-          ordered.push(toTask(this.requireRow(updated, "task", taskId)));
+          const after = toTask(this.requireRow(updated, "task", taskId));
+          await writeAudit(tx, this.ctx, {
+            action: "task.reordered",
+            entityType: "task",
+            entityId: taskId,
+            diff: {
+              before: auditSnapshot(before),
+              after: auditSnapshot(after),
+              changed: ["position"],
+            },
+          });
+          ordered.push(after);
         }
         return ordered;
       }),

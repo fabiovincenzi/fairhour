@@ -18,8 +18,9 @@ import { currencyCodeSchema } from "@fairhour/money/zod";
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { rates } from "../schema/rates.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository } from "./base.ts";
-import type { ArchiveFields, AuditFields, Id, ListOptions } from "./context.ts";
+import type { ArchiveFields, AuditFields, Id, JsonObject, ListOptions } from "./context.ts";
 import { toRepositoryError } from "./errors.ts";
 
 export type RateScope = "workspace" | "client" | "project" | "task";
@@ -125,6 +126,26 @@ function toRate(row: typeof rates.$inferSelect): Rate {
   };
 }
 
+function auditSnapshot(rate: Rate): JsonObject {
+  return {
+    id: rate.id,
+    scope: rate.scope,
+    clientId: rate.clientId,
+    projectId: rate.projectId,
+    taskId: rate.taskId,
+    unit: rate.unit,
+    amount: decimalToString(rate.amount),
+    currency: rate.currency,
+    archivedAt: rate.archivedAt,
+  };
+}
+
+function snapshotChanges(before: JsonObject, after: JsonObject): string[] {
+  return Object.keys(after).filter(
+    (key) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null),
+  );
+}
+
 function asUnitRate(rate: Rate): UnitRate {
   return {
     unit: rate.unit,
@@ -199,62 +220,132 @@ export class RatesRepository extends WorkspaceRepository {
       targetColumn === null
         ? [rates.workspaceId, rates.unit]
         : [rates.workspaceId, targetColumn, rates.unit];
+    const activeConditions = [
+      eq(rates.workspaceId, this.ctx.workspaceId),
+      eq(rates.scope, parsed.scope),
+      eq(rates.unit, parsed.unit),
+      isNull(rates.archivedAt),
+    ];
+    if (parsed.scope === "client" && parsed.clientId !== undefined && parsed.clientId !== null) {
+      activeConditions.push(eq(rates.clientId, parsed.clientId));
+    }
+    if (parsed.scope === "project" && parsed.projectId !== undefined && parsed.projectId !== null) {
+      activeConditions.push(eq(rates.projectId, parsed.projectId));
+    }
+    if (parsed.scope === "task" && parsed.taskId !== undefined && parsed.taskId !== null) {
+      activeConditions.push(eq(rates.taskId, parsed.taskId));
+    }
 
-    const row = await mapWriteError(async () => {
-      const [inserted] = await this.db
-        .insert(rates)
-        .values({
-          workspaceId: this.ctx.workspaceId,
-          scope: parsed.scope,
-          clientId: parsed.scope === "client" ? (parsed.clientId ?? null) : null,
-          projectId: parsed.scope === "project" ? (parsed.projectId ?? null) : null,
-          taskId: parsed.scope === "task" ? (parsed.taskId ?? null) : null,
-          unit: parsed.unit,
-          amount: decimalToString(parsed.amount),
-          currency: parsed.currency,
-          createdBy: this.ctx.userId,
-          updatedBy: this.ctx.userId,
-        })
-        .onConflictDoUpdate({
-          target: conflictTarget,
-          targetWhere,
-          set: {
+    return mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(rates)
+          .where(and(...activeConditions))
+          .for("update")
+          .limit(1);
+        const [inserted] = await tx
+          .insert(rates)
+          .values({
+            workspaceId: this.ctx.workspaceId,
+            scope: parsed.scope,
+            clientId: parsed.scope === "client" ? (parsed.clientId ?? null) : null,
+            projectId: parsed.scope === "project" ? (parsed.projectId ?? null) : null,
+            taskId: parsed.scope === "task" ? (parsed.taskId ?? null) : null,
+            unit: parsed.unit,
             amount: decimalToString(parsed.amount),
             currency: parsed.currency,
+            createdBy: this.ctx.userId,
+            updatedBy: this.ctx.userId,
+          })
+          .onConflictDoUpdate({
+            target: conflictTarget,
+            targetWhere,
+            set: {
+              amount: decimalToString(parsed.amount),
+              currency: parsed.currency,
+              updatedAt: new Date(),
+              updatedBy: this.ctx.userId,
+            },
+          })
+          .returning();
+        const row = this.requireRow(inserted, "rate", `${parsed.scope}:${parsed.unit}`);
+        const after = toRate(row);
+        if (existing === undefined) {
+          await writeAudit(tx, this.ctx, {
+            action: "rate.created",
+            entityType: "rate",
+            entityId: after.id,
+            diff: { after: auditSnapshot(after) },
+          });
+        } else {
+          const before = toRate(existing);
+          await writeAudit(tx, this.ctx, {
+            action: "rate.updated",
+            entityType: "rate",
+            entityId: after.id,
+            diff: {
+              before: auditSnapshot(before),
+              after: auditSnapshot(after),
+              changed: snapshotChanges(auditSnapshot(before), auditSnapshot(after)),
+            },
+          });
+        }
+        return after;
+      }),
+    );
+  }
+  async archive(id: Id): Promise<Rate> {
+    const parsedId = z.uuid().parse(id);
+    return mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(rates)
+          .where(this.tenantWhere(rates, parsedId))
+          .for("update")
+          .limit(1);
+        const before = toRate(this.requireRow(existing, "rate", parsedId));
+        const [row] = await tx
+          .update(rates)
+          .set({
+            archivedAt: new Date(),
+            archivedBy: this.ctx.userId,
             updatedAt: new Date(),
             updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(rates, parsedId))
+          .returning();
+        const after = toRate(this.requireRow(row, "rate", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "rate.archived",
+          entityType: "rate",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
           },
-        })
-        .returning();
-      return this.requireRow(inserted, "rate", `${parsed.scope}:${parsed.unit}`);
-    });
-    return toRate(row);
-  }
-
-  async archive(id: Id): Promise<Rate> {
-    const [row] = await mapWriteError(() =>
-      this.db
-        .update(rates)
-        .set({
-          archivedAt: new Date(),
-          archivedBy: this.ctx.userId,
-          updatedAt: new Date(),
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(rates, z.uuid().parse(id)))
-        .returning(),
+        });
+        return after;
+      }),
     );
-    return toRate(this.requireRow(row, "rate", id));
   }
 
   async delete(id: Id): Promise<void> {
-    const [row] = await mapWriteError(() =>
-      this.db
-        .delete(rates)
-        .where(this.tenantWhere(rates, z.uuid().parse(id)))
-        .returning({ id: rates.id }),
+    const parsedId = z.uuid().parse(id);
+    await mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [row] = await tx.delete(rates).where(this.tenantWhere(rates, parsedId)).returning();
+        const before = toRate(this.requireRow(row, "rate", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "rate.deleted",
+          entityType: "rate",
+          entityId: parsedId,
+          diff: { before: auditSnapshot(before) },
+        });
+      }),
     );
-    this.requireRow(row, "rate", id);
   }
 
   /** Loads the four levels and delegates to `resolveRate` from `@fairhour/core`. */

@@ -12,8 +12,9 @@ import {
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { budgets } from "../schema/budgets.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository } from "./base.ts";
-import type { ArchiveFields, AuditFields, Id, ListOptions } from "./context.ts";
+import type { ArchiveFields, AuditFields, Id, JsonObject, ListOptions } from "./context.ts";
 import { toRepositoryError } from "./errors.ts";
 
 export type BudgetKind = "hours" | "amount";
@@ -119,6 +120,27 @@ function toBudget(row: typeof budgets.$inferSelect): Budget {
   };
 }
 
+function auditSnapshot(budget: Budget): JsonObject {
+  return {
+    id: budget.id,
+    projectId: budget.projectId,
+    kind: budget.kind,
+    seconds: budget.seconds === null ? null : budget.seconds.toString(),
+    amount:
+      budget.amount === null
+        ? null
+        : { amount: budget.amount.amount.toString(), currency: budget.amount.currency },
+    thresholds: budget.thresholds.map((threshold) => decimalToString(threshold)),
+    archivedAt: budget.archivedAt,
+  };
+}
+
+function snapshotChanges(before: JsonObject, after: JsonObject): string[] {
+  return Object.keys(after).filter(
+    (key) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null),
+  );
+}
+
 async function mapWriteError<T>(operation: () => Promise<T>): Promise<T> {
   try {
     return await operation();
@@ -185,66 +207,131 @@ export class BudgetsRepository extends WorkspaceRepository {
     const amountCurrency = parsed.kind === "amount" ? (parsed.amount?.currency ?? null) : null;
     const thresholds = parsed.thresholds?.map(decimalToString);
 
-    const row = await mapWriteError(async () => {
-      const setValues: Partial<typeof budgets.$inferInsert> = {
-        kind: parsed.kind,
-        seconds,
-        amountMinor,
-        amountCurrency,
-        updatedAt: new Date(),
-        updatedBy: this.ctx.userId,
-      };
-      if (thresholds !== undefined) setValues.thresholds = thresholds;
+    return mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(budgets)
+          .where(
+            and(
+              eq(budgets.workspaceId, this.ctx.workspaceId),
+              eq(budgets.projectId, parsed.projectId),
+              isNull(budgets.archivedAt),
+            ),
+          )
+          .for("update")
+          .limit(1);
+        const setValues: Partial<typeof budgets.$inferInsert> = {
+          kind: parsed.kind,
+          seconds,
+          amountMinor,
+          amountCurrency,
+          updatedAt: new Date(),
+          updatedBy: this.ctx.userId,
+        };
+        if (thresholds !== undefined) setValues.thresholds = thresholds;
 
-      const values: typeof budgets.$inferInsert = {
-        workspaceId: this.ctx.workspaceId,
-        projectId: parsed.projectId,
-        kind: parsed.kind,
-        seconds,
-        amountMinor,
-        amountCurrency,
-        createdBy: this.ctx.userId,
-        updatedBy: this.ctx.userId,
-      };
-      if (thresholds !== undefined) values.thresholds = thresholds;
+        const values: typeof budgets.$inferInsert = {
+          workspaceId: this.ctx.workspaceId,
+          projectId: parsed.projectId,
+          kind: parsed.kind,
+          seconds,
+          amountMinor,
+          amountCurrency,
+          createdBy: this.ctx.userId,
+          updatedBy: this.ctx.userId,
+        };
+        if (thresholds !== undefined) values.thresholds = thresholds;
 
-      const [upserted] = await this.db
-        .insert(budgets)
-        .values(values)
-        .onConflictDoUpdate({
-          target: [budgets.workspaceId, budgets.projectId],
-          targetWhere: sql`${budgets.archivedAt} IS NULL`,
-          set: setValues,
-        })
-        .returning();
-      return this.requireRow(upserted, "budget", parsed.projectId);
-    });
-    return toBudget(row);
+        const [upserted] = await tx
+          .insert(budgets)
+          .values(values)
+          .onConflictDoUpdate({
+            target: [budgets.workspaceId, budgets.projectId],
+            targetWhere: sql`${budgets.archivedAt} IS NULL`,
+            set: setValues,
+          })
+          .returning();
+        const row = this.requireRow(upserted, "budget", parsed.projectId);
+        const after = toBudget(row);
+        if (existing === undefined) {
+          await writeAudit(tx, this.ctx, {
+            action: "budget.created",
+            entityType: "budget",
+            entityId: after.id,
+            diff: { after: auditSnapshot(after) },
+          });
+        } else {
+          const before = toBudget(existing);
+          await writeAudit(tx, this.ctx, {
+            action: "budget.updated",
+            entityType: "budget",
+            entityId: after.id,
+            diff: {
+              before: auditSnapshot(before),
+              after: auditSnapshot(after),
+              changed: snapshotChanges(auditSnapshot(before), auditSnapshot(after)),
+            },
+          });
+        }
+        return after;
+      }),
+    );
   }
 
   async archive(id: Id): Promise<Budget> {
-    const [row] = await mapWriteError(() =>
-      this.db
-        .update(budgets)
-        .set({
-          archivedAt: new Date(),
-          archivedBy: this.ctx.userId,
-          updatedAt: new Date(),
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(budgets, z.uuid().parse(id)))
-        .returning(),
+    const parsedId = z.uuid().parse(id);
+    return mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(budgets)
+          .where(this.tenantWhere(budgets, parsedId))
+          .for("update")
+          .limit(1);
+        const before = toBudget(this.requireRow(existing, "budget", parsedId));
+        const [row] = await tx
+          .update(budgets)
+          .set({
+            archivedAt: new Date(),
+            archivedBy: this.ctx.userId,
+            updatedAt: new Date(),
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(budgets, parsedId))
+          .returning();
+        const after = toBudget(this.requireRow(row, "budget", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "budget.archived",
+          entityType: "budget",
+          entityId: parsedId,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
     );
-    return toBudget(this.requireRow(row, "budget", id));
   }
 
   async delete(id: Id): Promise<void> {
-    const [row] = await mapWriteError(() =>
-      this.db
-        .delete(budgets)
-        .where(this.tenantWhere(budgets, z.uuid().parse(id)))
-        .returning({ id: budgets.id }),
+    const parsedId = z.uuid().parse(id);
+    await mapWriteError(() =>
+      this.db.transaction(async (tx) => {
+        const [row] = await tx
+          .delete(budgets)
+          .where(this.tenantWhere(budgets, parsedId))
+          .returning();
+        const before = toBudget(this.requireRow(row, "budget", parsedId));
+        await writeAudit(tx, this.ctx, {
+          action: "budget.deleted",
+          entityType: "budget",
+          entityId: parsedId,
+          diff: { before: auditSnapshot(before) },
+        });
+      }),
     );
-    this.requireRow(row, "budget", id);
   }
 }

@@ -11,11 +11,13 @@ import type { Decimal, Money } from "@fairhour/money";
 import { and, asc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { clients } from "../schema/clients.ts";
+import { writeAudit } from "./audit.ts";
 import { WorkspaceRepository } from "./base.ts";
 import type {
   ArchiveFields,
   AuditFields,
   Id,
+  JsonObject,
   ListOptions,
   New,
   Page,
@@ -260,6 +262,34 @@ function toClient(row: ClientRow): Client {
   };
 }
 
+function auditSnapshot(client: Client): JsonObject {
+  return {
+    id: client.id,
+    kind: client.kind,
+    country: client.country,
+    currency: client.currency,
+    billingMode: client.billingMode,
+    fixedAmount:
+      client.fixedAmount === null
+        ? null
+        : { amount: client.fixedAmount.amount.toString(), currency: client.fixedAmount.currency },
+    hoursPerDay: client.hoursPerDay === null ? null : decimalToString(client.hoursPerDay),
+    halfDayMaxHours:
+      client.halfDayMaxHours === null ? null : decimalToString(client.halfDayMaxHours),
+    isWithholdingAgent: client.isWithholdingAgent,
+    roundingKind: client.roundingKind,
+    roundingMinutes: client.roundingMinutes,
+    roundingDirection: client.roundingDirection,
+    roundingScope: client.roundingScope,
+    paymentTermsDays: client.paymentTermsDays,
+    archivedAt: client.archivedAt,
+  };
+}
+
+function definedPatchKeys(value: Record<string, unknown>): string[] {
+  return Object.keys(value).filter((key) => value[key] !== undefined);
+}
+
 function insertValues(value: New<Client>, ctx: WorkspaceContext): typeof clients.$inferInsert {
   return {
     workspaceId: ctx.workspaceId,
@@ -394,66 +424,135 @@ export class ClientsRepository extends WorkspaceRepository {
 
   async create(input: New<Client>): Promise<Client> {
     const value = newClientSchema.parse(input);
-    const row = await guard(async () => {
-      const [created] = await this.db
-        .insert(clients)
-        .values(insertValues(value, this.ctx))
-        .returning();
-      return created;
-    });
-    if (row === undefined) throw new Error("clients insert returned no row");
-    return toClient(row);
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [created] = await tx
+          .insert(clients)
+          .values(insertValues(value, this.ctx))
+          .returning();
+        if (created === undefined) throw new Error("clients insert returned no row");
+        const client = toClient(created);
+        await writeAudit(tx, this.ctx, {
+          action: "client.created",
+          entityType: "client",
+          entityId: client.id,
+          diff: { after: auditSnapshot(client) },
+        });
+        return client;
+      }),
+    );
   }
 
   async update(id: Id, patch: Patch<Client>): Promise<Client> {
     const value = clientPatchSchema.parse(patch);
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(clients)
-        .set({ ...patchValues(value), updatedBy: this.ctx.userId })
-        .where(this.tenantWhere(clients, id))
-        .returning();
-      return updated;
-    });
-    return toClient(this.requireRow(row, "client", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(clients)
+          .where(this.tenantWhere(clients, id))
+          .for("update")
+          .limit(1);
+        const before = toClient(this.requireRow(existing, "client", id));
+        const [updated] = await tx
+          .update(clients)
+          .set({ ...patchValues(value), updatedBy: this.ctx.userId })
+          .where(this.tenantWhere(clients, id))
+          .returning();
+        const after = toClient(this.requireRow(updated, "client", id));
+        await writeAudit(tx, this.ctx, {
+          action: "client.updated",
+          entityType: "client",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: definedPatchKeys(value),
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async archive(id: Id): Promise<Client> {
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(clients)
-        .set({
-          archivedAt: new Date(),
-          archivedBy: this.ctx.userId,
-          updatedBy: this.ctx.userId,
-        })
-        .where(this.tenantWhere(clients, id))
-        .returning();
-      return updated;
-    });
-    return toClient(this.requireRow(row, "client", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(clients)
+          .where(this.tenantWhere(clients, id))
+          .for("update")
+          .limit(1);
+        const before = toClient(this.requireRow(existing, "client", id));
+        const [updated] = await tx
+          .update(clients)
+          .set({
+            archivedAt: new Date(),
+            archivedBy: this.ctx.userId,
+            updatedBy: this.ctx.userId,
+          })
+          .where(this.tenantWhere(clients, id))
+          .returning();
+        const after = toClient(this.requireRow(updated, "client", id));
+        await writeAudit(tx, this.ctx, {
+          action: "client.archived",
+          entityType: "client",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async restore(id: Id): Promise<Client> {
-    const row = await guard(async () => {
-      const [updated] = await this.db
-        .update(clients)
-        .set({ archivedAt: null, archivedBy: null, updatedBy: this.ctx.userId })
-        .where(this.tenantWhere(clients, id))
-        .returning();
-      return updated;
-    });
-    return toClient(this.requireRow(row, "client", id));
+    return guard(() =>
+      this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(clients)
+          .where(this.tenantWhere(clients, id))
+          .for("update")
+          .limit(1);
+        const before = toClient(this.requireRow(existing, "client", id));
+        const [updated] = await tx
+          .update(clients)
+          .set({ archivedAt: null, archivedBy: null, updatedBy: this.ctx.userId })
+          .where(this.tenantWhere(clients, id))
+          .returning();
+        const after = toClient(this.requireRow(updated, "client", id));
+        await writeAudit(tx, this.ctx, {
+          action: "client.restored",
+          entityType: "client",
+          entityId: id,
+          diff: {
+            before: auditSnapshot(before),
+            after: auditSnapshot(after),
+            changed: ["archivedAt"],
+          },
+        });
+        return after;
+      }),
+    );
   }
 
   async delete(id: Id): Promise<void> {
-    const row = await guard(async () => {
-      const [deleted] = await this.db
-        .delete(clients)
-        .where(this.tenantWhere(clients, id))
-        .returning({ id: clients.id });
-      return deleted;
-    });
-    this.requireRow(row, "client", id);
+    await guard(() =>
+      this.db.transaction(async (tx) => {
+        const [deleted] = await tx.delete(clients).where(this.tenantWhere(clients, id)).returning();
+        const before = toClient(this.requireRow(deleted, "client", id));
+        await writeAudit(tx, this.ctx, {
+          action: "client.deleted",
+          entityType: "client",
+          entityId: id,
+          diff: { before: auditSnapshot(before) },
+        });
+      }),
+    );
   }
 }
