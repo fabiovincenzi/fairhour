@@ -35,6 +35,8 @@ describe("pack flags", () => {
 
   it("has localized country names for screen readers", () => {
     expect(packCountryLabel(["IT"], "en", "Any country")).toBe("Italy");
+    expect(packCountryLabel(["it"], "en", "Any country")).toBe("Italy");
+    expect(packCountryLabel(["IT", "DE"], "en", "Any country")).toBe("Italy, Germany");
     expect(packCountryLabel("any", "en", "Any country")).toBe("Any country");
   });
 });
