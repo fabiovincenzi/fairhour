@@ -239,6 +239,25 @@
     "revoke": "Révoquer",
     "revoking": "Révocation…"
   },
+  "budgets": {
+    "burn": {
+      "label": "Consommation du budget",
+      "loading": "Calcul de la consommation du budget…",
+      "unavailable": "La consommation du budget est indisponible tant qu’aucun tarif n’est configuré.",
+      "hoursSummary": "{consumed} h sur {budget} h utilisées ({percent})",
+      "amountSummary": "{consumed} sur {budget} utilisé ({percent})",
+      "remainingHours": "Il reste {remaining} h",
+      "overHours": "{over} h au-dessus du budget",
+      "remainingAmount": "Il reste {remaining}",
+      "overAmount": "{over} au-dessus du budget",
+      "textAlternative": "{summary}. {balance}."
+    },
+    "alert": {
+      "title": "Alerte budget : {threshold} atteint",
+      "description": "{project} a dépassé le seuil de budget de {threshold}.",
+      "close": "Fermer la notification"
+    }
+  },
   "timer": {
     "label": "Minuteur",
     "loading": "Chargement du minuteur…",

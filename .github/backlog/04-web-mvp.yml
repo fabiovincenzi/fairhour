@@ -387,6 +387,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [WEB-019, CORE-006]
     body: |
       Show budget burn on project pages and alert at 80% and 100%.

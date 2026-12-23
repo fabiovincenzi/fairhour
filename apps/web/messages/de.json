@@ -239,6 +239,25 @@
     "revoke": "Widerrufen",
     "revoking": "Wird widerrufen…"
   },
+  "budgets": {
+    "burn": {
+      "label": "Budgetverbrauch",
+      "loading": "Budgetverbrauch wird berechnet…",
+      "unavailable": "Der Budgetverbrauch ist erst verfügbar, wenn ein Satz konfiguriert ist.",
+      "hoursSummary": "{consumed} h von {budget} h verbraucht ({percent})",
+      "amountSummary": "{consumed} von {budget} verbraucht ({percent})",
+      "remainingHours": "Noch {remaining} h übrig",
+      "overHours": "{over} h über dem Budget",
+      "remainingAmount": "Noch {remaining} übrig",
+      "overAmount": "{over} über dem Budget",
+      "textAlternative": "{summary}. {balance}."
+    },
+    "alert": {
+      "title": "Budgetwarnung: {threshold} erreicht",
+      "description": "{project} hat die Budgetschwelle von {threshold} überschritten.",
+      "close": "Benachrichtigung schließen"
+    }
+  },
   "timer": {
     "label": "Timer",
     "loading": "Timer wird geladen…",

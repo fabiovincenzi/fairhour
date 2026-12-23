@@ -239,6 +239,25 @@
     "revoke": "Revoke",
     "revoking": "Revoking…"
   },
+  "budgets": {
+    "burn": {
+      "label": "Budget burn",
+      "loading": "Calculating budget burn…",
+      "unavailable": "Budget burn is unavailable until a rate is configured.",
+      "hoursSummary": "{consumed} h of {budget} h used ({percent})",
+      "amountSummary": "{consumed} of {budget} used ({percent})",
+      "remainingHours": "{remaining} h remaining",
+      "overHours": "{over} h over budget",
+      "remainingAmount": "{remaining} remaining",
+      "overAmount": "{over} over budget",
+      "textAlternative": "{summary}. {balance}."
+    },
+    "alert": {
+      "title": "Budget alert: {threshold} reached",
+      "description": "{project} has crossed the {threshold} budget threshold.",
+      "close": "Close notification"
+    }
+  },
   "timer": {
     "label": "Timer",
     "loading": "Loading timer…",

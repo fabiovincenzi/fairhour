@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { BudgetBurn } from "../budgets/budget-burn";
 import { BudgetForm } from "./budget-form";
 import {
   formatLocalDate,
@@ -397,27 +398,30 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         {budget === undefined ? (
           <p className="text-sm text-muted-foreground">{t("budget.none")}</p>
         ) : (
-          <div className="space-y-1 text-sm">
-            <p>
-              {budget.kind === "hours" && budget.seconds !== null
-                ? t("budget.configuredHours", {
-                    hours: formatSecondsAsHours(BigInt(budget.seconds)),
-                  })
-                : budget.amount === null
-                  ? null
-                  : t("budget.configuredAmount", {
-                      amount: formatMoneyAmount(
-                        budget.amount.amount,
-                        budget.amount.currency,
-                        locale,
-                      ),
-                    })}
-            </p>
-            <p className="text-muted-foreground">
-              {t("budget.alerts", {
-                thresholds: budget.thresholds.map(formatThresholdPercent).join(", "),
-              })}
-            </p>
+          <div className="space-y-3">
+            <div className="space-y-1 text-sm">
+              <p>
+                {budget.kind === "hours" && budget.seconds !== null
+                  ? t("budget.configuredHours", {
+                      hours: formatSecondsAsHours(BigInt(budget.seconds)),
+                    })
+                  : budget.amount === null
+                    ? null
+                    : t("budget.configuredAmount", {
+                        amount: formatMoneyAmount(
+                          budget.amount.amount,
+                          budget.amount.currency,
+                          locale,
+                        ),
+                      })}
+              </p>
+              <p className="text-muted-foreground">
+                {t("budget.alerts", {
+                  thresholds: budget.thresholds.map(formatThresholdPercent).join(", "),
+                })}
+              </p>
+            </div>
+            <BudgetBurn key={budget.id} project={project} budget={budget} />
           </div>
         )}
         {budgetsQuery.isLoading ? (
