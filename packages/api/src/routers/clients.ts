@@ -1,135 +1,27 @@
-import {
-  billingModeSchema,
-  clientKindSchema,
-  ClientsRepository,
-  roundingDirectionSchema,
-  roundingKindSchema,
-  roundingScopeSchema,
-  type Client,
-} from "@fairhour/db";
+import { ClientsRepository, type Client } from "@fairhour/db";
 import { assertCurrencyCode } from "@fairhour/money";
-import { currencyCodeSchema, decimalSchema, moneyJsonSchema } from "@fairhour/money/zod";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { permittedProcedure } from "../permissions";
+import { clientCreateInput, clientOutput, clientUpdateInput } from "../schemas/clients";
 import { router } from "../trpc";
 import {
-  archiveDtoFields,
-  auditDtoFields,
   compact,
-  decimalDtoSchema,
   idInput,
   listInputFields,
-  moneyDtoSchema,
   pageOutput,
   toDecimalDto,
   toMoneyDto,
   workspaceScope,
 } from "./catalog";
 
-const nullableText = z.string().nullable();
-
-const clientFields = {
-  name: z.string().min(1).max(120),
-  legalName: nullableText,
-  kind: clientKindSchema,
-  country: z.string().regex(/^[A-Z]{2}$/, "Expected an upper-case ISO 3166-1 country code"),
-  vatId: nullableText,
-  taxCode: nullableText,
-  email: nullableText,
-  phone: nullableText,
-  addressLine1: nullableText,
-  addressLine2: nullableText,
-  postalCode: nullableText,
-  city: nullableText,
-  province: nullableText,
-  pec: nullableText,
-  sdiCode: nullableText,
-  isWithholdingAgent: z.boolean(),
-  currency: currencyCodeSchema,
-  billingMode: billingModeSchema,
-  fixedAmount: moneyJsonSchema.nullable(),
-  hoursPerDay: decimalSchema.nullable(),
-  halfDayMaxHours: decimalSchema.nullable(),
-  roundingKind: roundingKindSchema,
-  roundingMinutes: z.union([z.literal(6), z.literal(15), z.literal(30)]).nullable(),
-  roundingDirection: roundingDirectionSchema.nullable(),
-  roundingScope: roundingScopeSchema,
-  paymentTermsDays: z.number().int().min(0),
-  notes: nullableText,
-};
+export { clientCreateInput, clientOutput, clientUpdateInput };
 
 /** Input of `clients.list`: the archive filter, search and cursor pagination. */
 export const clientListInput = z
   .object({ ...listInputFields, query: z.string().optional() })
   .strict()
   .optional();
-
-/** Input of `clients.create`; money and decimals arrive as their JSON forms. */
-export const clientCreateInput = z
-  .object(clientFields)
-  .strict()
-  .superRefine((value, ctx) => {
-    if (value.billingMode === "fixed" && value.fixedAmount === null) {
-      ctx.addIssue({
-        code: "custom",
-        message: "A fixed-price client requires a fixed amount",
-        path: ["fixedAmount"],
-      });
-    }
-    if (value.billingMode === "day-rate") {
-      if (value.hoursPerDay === null) {
-        ctx.addIssue({
-          code: "custom",
-          message: "A day-rate client requires hours per day",
-          path: ["hoursPerDay"],
-        });
-      }
-      if (value.halfDayMaxHours === null) {
-        ctx.addIssue({
-          code: "custom",
-          message: "A day-rate client requires the half-day maximum hours",
-          path: ["halfDayMaxHours"],
-        });
-      }
-    }
-    if (value.roundingKind === "step") {
-      if (value.roundingMinutes === null) {
-        ctx.addIssue({
-          code: "custom",
-          message: "Step rounding requires the rounding minutes",
-          path: ["roundingMinutes"],
-        });
-      }
-      if (value.roundingDirection === null) {
-        ctx.addIssue({
-          code: "custom",
-          message: "Step rounding requires a rounding direction",
-          path: ["roundingDirection"],
-        });
-      }
-    }
-  });
-
-const clientPatchFields = z.object(clientFields).strict().partial();
-
-/** Input of `clients.update`: the row id plus the fields to change. */
-export const clientUpdateInput = z
-  .object({ id: z.uuid() })
-  .extend(clientPatchFields.shape)
-  .strict();
-
-/** A client as the API returns it: `Money` and `Decimal` are encoded as JSON strings. */
-export const clientOutput = z.object({
-  id: z.uuid(),
-  workspaceId: z.uuid(),
-  ...clientFields,
-  fixedAmount: moneyDtoSchema.nullable(),
-  hoursPerDay: decimalDtoSchema.nullable(),
-  halfDayMaxHours: decimalDtoSchema.nullable(),
-  ...auditDtoFields,
-  ...archiveDtoFields,
-});
 
 function toClientDto(row: Client): z.infer<typeof clientOutput> {
   return clientOutput.parse({

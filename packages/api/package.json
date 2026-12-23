@@ -15,6 +15,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./schemas/clients": {
+      "types": "./src/schemas/clients.ts",
+      "default": "./src/schemas/clients.ts"
     }
   },
   "scripts": {
