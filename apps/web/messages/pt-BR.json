@@ -270,6 +270,111 @@
     "stop": "Parar timer",
     "stopping": "Parando…"
   },
+  "entries": {
+    "title": "Registros de horas",
+    "description": "Revise o tempo registrado por dia, corrija sobreposições, divida ou junte registros e planeje sua semana.",
+    "newEntry": "Novo registro",
+    "createTitle": "Novo registro",
+    "createDescription": "Adicione um tempo que você registrou manualmente.",
+    "editTitle": "Editar registro",
+    "editDescription": "Atualize o horário, o projeto ou a descrição deste registro.",
+    "close": "Fechar",
+    "loading": "Carregando registros…",
+    "empty": "Nenhum registro nesta semana.",
+    "emptyDescription": "Inicie o timer, adicione um registro ou arraste no calendário para criar um.",
+    "range": "{from} – {to}",
+    "timeRange": "{start} – {end}",
+    "views": {
+      "list": "Lista",
+      "calendar": "Calendário semanal"
+    },
+    "navigation": {
+      "previous": "Semana anterior",
+      "today": "Hoje",
+      "next": "Próxima semana"
+    },
+    "list": {
+      "dayTotal": "Total: {duration}"
+    },
+    "fields": {
+      "description": "Descrição",
+      "descriptionPlaceholder": "No que você trabalhou?",
+      "project": "Projeto",
+      "noProject": "Sem projeto",
+      "task": "Tarefa",
+      "noTask": "Sem tarefa",
+      "tags": "Tags",
+      "billable": "Faturável",
+      "startedAt": "Início",
+      "endedAt": "Fim",
+      "endedAtHint": "Deixe vazio enquanto o registro estiver em andamento.",
+      "splitAt": "Dividir em"
+    },
+    "actions": {
+      "edit": "Editar",
+      "split": "Dividir",
+      "delete": "Excluir",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "create": "Criar registro",
+      "cancel": "Cancelar",
+      "confirmSplit": "Dividir aqui",
+      "merge": "Juntar selecionados",
+      "clearSelection": "Limpar seleção",
+      "applyProject": "Aplicar projeto",
+      "markBillable": "Marcar como faturável",
+      "markNonBillable": "Marcar como não faturável",
+      "deleteSelected": "Excluir selecionados"
+    },
+    "badges": {
+      "running": "Em andamento",
+      "nonBillable": "Não faturável",
+      "overlap": "Sobreposição"
+    },
+    "overlaps": {
+      "summary": "{count, plural, one {# par sobreposto} other {# pares sobrepostos}} nesta semana",
+      "entry": "Sobrepõe outro registro em {duration}",
+      "description": "Os registros destacados compartilham tempo com outro registro."
+    },
+    "calendar": {
+      "createHint": "Arraste para criar um registro. Use as setas em uma alça de redimensionamento para ajustá-lo em 15 minutos.",
+      "addOn": "Adicionar registro em {date}",
+      "dayColumn": "Registros em {date}",
+      "entryLabel": "{description}, das {start} às {end}",
+      "untitled": "Registro sem título",
+      "resizeStart": "Redimensionar o início de {description}. Use as setas para cima e para baixo para mudar em 15 minutos.",
+      "resizeEnd": "Redimensionar o fim de {description}. Use as setas para cima e para baixo para mudar em 15 minutos."
+    },
+    "groups": {
+      "noProject": "Sem projeto",
+      "unknownProject": "Projeto desconhecido",
+      "unknownTask": "Tarefa desconhecida"
+    },
+    "selection": {
+      "select": "Selecionar {description}",
+      "selected": "{count, plural, one {# selecionado} other {# selecionados}}"
+    },
+    "split": {
+      "message": "Registro dividido."
+    },
+    "merge": {
+      "message": "Registros juntados."
+    },
+    "undo": {
+      "action": "Desfazer",
+      "dismiss": "Dispensar"
+    },
+    "bulk": {
+      "label": "Ações em lote"
+    },
+    "validation": {
+      "startInvalid": "Informe um início válido.",
+      "endInvalid": "Informe um fim válido.",
+      "endAfterStart": "O fim precisa ser depois do início.",
+      "splitInside": "Escolha um horário dentro do registro, sem ser nas pontas.",
+      "fixErrors": "Confira os campos destacados e tente de novo."
+    }
+  },
   "projects": {
     "title": "Projetos",
     "description": "Agrupe projetos por cliente e gerencie tarefas, taxas e orçamentos.",
