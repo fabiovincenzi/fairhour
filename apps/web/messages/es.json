@@ -270,6 +270,111 @@
     "stop": "Detener temporizador",
     "stopping": "Deteniendo…"
   },
+  "entries": {
+    "title": "Registros de tiempo",
+    "description": "Revisa el tiempo registrado por día, corrige solapamientos, divide o combina registros y planifica tu semana.",
+    "newEntry": "Nuevo registro",
+    "createTitle": "Nuevo registro",
+    "createDescription": "Añade tiempo que registraste manualmente.",
+    "editTitle": "Editar registro",
+    "editDescription": "Actualiza la hora, el proyecto o la descripción de este registro.",
+    "close": "Cerrar",
+    "loading": "Cargando registros…",
+    "empty": "No hay registros esta semana.",
+    "emptyDescription": "Inicia el temporizador, añade un registro o arrastra en el calendario para crear uno.",
+    "range": "{from} – {to}",
+    "timeRange": "{start} – {end}",
+    "views": {
+      "list": "Lista",
+      "calendar": "Calendario semanal"
+    },
+    "navigation": {
+      "previous": "Semana anterior",
+      "today": "Hoy",
+      "next": "Semana siguiente"
+    },
+    "list": {
+      "dayTotal": "Total: {duration}"
+    },
+    "fields": {
+      "description": "Descripción",
+      "descriptionPlaceholder": "¿En qué trabajaste?",
+      "project": "Proyecto",
+      "noProject": "Sin proyecto",
+      "task": "Tarea",
+      "noTask": "Sin tarea",
+      "tags": "Etiquetas",
+      "billable": "Facturable",
+      "startedAt": "Inicio",
+      "endedAt": "Fin",
+      "endedAtHint": "Déjalo vacío mientras el registro está en curso.",
+      "splitAt": "Dividir a las"
+    },
+    "actions": {
+      "edit": "Editar",
+      "split": "Dividir",
+      "delete": "Eliminar",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "create": "Crear registro",
+      "cancel": "Cancelar",
+      "confirmSplit": "Dividir aquí",
+      "merge": "Combinar seleccionados",
+      "clearSelection": "Borrar selección",
+      "applyProject": "Aplicar proyecto",
+      "markBillable": "Marcar facturable",
+      "markNonBillable": "Marcar no facturable",
+      "deleteSelected": "Eliminar seleccionados"
+    },
+    "badges": {
+      "running": "En curso",
+      "nonBillable": "No facturable",
+      "overlap": "Solapamiento"
+    },
+    "overlaps": {
+      "summary": "{count, plural, one {# par solapado} other {# pares solapados}} esta semana",
+      "entry": "Se solapa con otro registro durante {duration}",
+      "description": "Los registros resaltados comparten tiempo con otro registro."
+    },
+    "calendar": {
+      "createHint": "Arrastra para crear un registro. Usa las flechas en un tirador para ajustarlo de 15 en 15 minutos.",
+      "addOn": "Añadir registro el {date}",
+      "dayColumn": "Registros del {date}",
+      "entryLabel": "{description}, de {start} a {end}",
+      "untitled": "Registro sin descripción",
+      "resizeStart": "Ajustar el inicio de {description}. Usa flecha arriba y abajo para cambiar de 15 en 15 minutos.",
+      "resizeEnd": "Ajustar el fin de {description}. Usa flecha arriba y abajo para cambiar de 15 en 15 minutos."
+    },
+    "groups": {
+      "noProject": "Sin proyecto",
+      "unknownProject": "Proyecto desconocido",
+      "unknownTask": "Tarea desconocida"
+    },
+    "selection": {
+      "select": "Seleccionar {description}",
+      "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}"
+    },
+    "split": {
+      "message": "Registro dividido."
+    },
+    "merge": {
+      "message": "Registros combinados."
+    },
+    "undo": {
+      "action": "Deshacer",
+      "dismiss": "Descartar"
+    },
+    "bulk": {
+      "label": "Acciones en lote"
+    },
+    "validation": {
+      "startInvalid": "Introduce un inicio válido.",
+      "endInvalid": "Introduce un fin válido.",
+      "endAfterStart": "El fin debe ser posterior al inicio.",
+      "splitInside": "Elige una hora estrictamente dentro del registro.",
+      "fixErrors": "Revisa los campos resaltados e inténtalo de nuevo."
+    }
+  },
   "projects": {
     "title": "Proyectos",
     "description": "Agrupa proyectos por cliente y gestiona tareas, tarifas y presupuestos.",

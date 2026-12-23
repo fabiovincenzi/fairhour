@@ -270,6 +270,111 @@
     "stop": "Timer stoppen",
     "stopping": "Stoppen…"
   },
+  "entries": {
+    "title": "Tijdregistraties",
+    "description": "Bekijk bijgehouden tijd per dag, los overlappingen op, splits of voeg registraties samen en plan je week.",
+    "newEntry": "Nieuwe registratie",
+    "createTitle": "Nieuwe registratie",
+    "createDescription": "Voeg handmatig bijgehouden tijd toe.",
+    "editTitle": "Registratie bewerken",
+    "editDescription": "Werk de tijd, het project of de beschrijving van deze registratie bij.",
+    "close": "Sluiten",
+    "loading": "Registraties laden…",
+    "empty": "Geen registraties deze week.",
+    "emptyDescription": "Start de timer, voeg een registratie toe of sleep in de kalender om er een te maken.",
+    "range": "{from} – {to}",
+    "timeRange": "{start} – {end}",
+    "views": {
+      "list": "Lijst",
+      "calendar": "Weekkalender"
+    },
+    "navigation": {
+      "previous": "Vorige week",
+      "today": "Vandaag",
+      "next": "Volgende week"
+    },
+    "list": {
+      "dayTotal": "Totaal: {duration}"
+    },
+    "fields": {
+      "description": "Beschrijving",
+      "descriptionPlaceholder": "Waar heb je aan gewerkt?",
+      "project": "Project",
+      "noProject": "Geen project",
+      "task": "Taak",
+      "noTask": "Geen taak",
+      "tags": "Tags",
+      "billable": "Factureerbaar",
+      "startedAt": "Begin",
+      "endedAt": "Einde",
+      "endedAtHint": "Laat leeg zolang de registratie loopt.",
+      "splitAt": "Splitsen om"
+    },
+    "actions": {
+      "edit": "Bewerken",
+      "split": "Splitsen",
+      "delete": "Verwijderen",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "create": "Registratie maken",
+      "cancel": "Annuleren",
+      "confirmSplit": "Hier splitsen",
+      "merge": "Selectie samenvoegen",
+      "clearSelection": "Selectie wissen",
+      "applyProject": "Project toepassen",
+      "markBillable": "Als factureerbaar markeren",
+      "markNonBillable": "Als niet-factureerbaar markeren",
+      "deleteSelected": "Selectie verwijderen"
+    },
+    "badges": {
+      "running": "Lopend",
+      "nonBillable": "Niet-factureerbaar",
+      "overlap": "Overlap"
+    },
+    "overlaps": {
+      "summary": "{count, plural, one {# overlappend paar} other {# overlappende paren}} deze week",
+      "entry": "Overlapt een andere registratie met {duration}",
+      "description": "Gemarkeerde registraties delen tijd met een andere registratie."
+    },
+    "calendar": {
+      "createHint": "Sleep om een registratie te maken. Gebruik de pijltjestoetsen op een greep om die met 15 minuten aan te passen.",
+      "addOn": "Registratie toevoegen op {date}",
+      "dayColumn": "Registraties op {date}",
+      "entryLabel": "{description}, {start} tot {end}",
+      "untitled": "Registratie zonder beschrijving",
+      "resizeStart": "Begin van {description} aanpassen. Gebruik pijl omhoog en omlaag om met 15 minuten te wijzigen.",
+      "resizeEnd": "Einde van {description} aanpassen. Gebruik pijl omhoog en omlaag om met 15 minuten te wijzigen."
+    },
+    "groups": {
+      "noProject": "Geen project",
+      "unknownProject": "Onbekend project",
+      "unknownTask": "Onbekende taak"
+    },
+    "selection": {
+      "select": "{description} selecteren",
+      "selected": "{count, plural, one {# geselecteerd} other {# geselecteerd}}"
+    },
+    "split": {
+      "message": "Registratie gesplitst."
+    },
+    "merge": {
+      "message": "Registraties samengevoegd."
+    },
+    "undo": {
+      "action": "Ongedaan maken",
+      "dismiss": "Sluiten"
+    },
+    "bulk": {
+      "label": "Bulkacties"
+    },
+    "validation": {
+      "startInvalid": "Voer een geldig begin in.",
+      "endInvalid": "Voer een geldig einde in.",
+      "endAfterStart": "Het einde moet na het begin liggen.",
+      "splitInside": "Kies een tijd strikt binnen de registratie.",
+      "fixErrors": "Controleer de gemarkeerde velden en probeer het opnieuw."
+    }
+  },
   "projects": {
     "title": "Projecten",
     "description": "Groepeer projecten per klant en beheer taken, tarieven en budgetten.",

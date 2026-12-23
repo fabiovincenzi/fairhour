@@ -270,6 +270,111 @@
     "stop": "Ferma timer",
     "stopping": "Arresto…"
   },
+  "entries": {
+    "title": "Registrazioni",
+    "description": "Rivedi il tempo registrato per giorno, correggi le sovrapposizioni, dividi o unisci le registrazioni e pianifica la settimana.",
+    "newEntry": "Nuova registrazione",
+    "createTitle": "Nuova registrazione",
+    "createDescription": "Aggiungi il tempo che hai registrato manualmente.",
+    "editTitle": "Modifica registrazione",
+    "editDescription": "Aggiorna orario, progetto o descrizione di questa registrazione.",
+    "close": "Chiudi",
+    "loading": "Caricamento registrazioni…",
+    "empty": "Nessuna registrazione questa settimana.",
+    "emptyDescription": "Avvia il timer, aggiungi una registrazione o trascina nel calendario per crearne una.",
+    "range": "{from} – {to}",
+    "timeRange": "{start} – {end}",
+    "views": {
+      "list": "Elenco",
+      "calendar": "Calendario settimanale"
+    },
+    "navigation": {
+      "previous": "Settimana precedente",
+      "today": "Oggi",
+      "next": "Settimana successiva"
+    },
+    "list": {
+      "dayTotal": "Totale: {duration}"
+    },
+    "fields": {
+      "description": "Descrizione",
+      "descriptionPlaceholder": "Su cosa hai lavorato?",
+      "project": "Progetto",
+      "noProject": "Nessun progetto",
+      "task": "Attività",
+      "noTask": "Nessuna attività",
+      "tags": "Tag",
+      "billable": "Fatturabile",
+      "startedAt": "Inizio",
+      "endedAt": "Fine",
+      "endedAtHint": "Lascia vuoto mentre la registrazione è in corso.",
+      "splitAt": "Dividi alle"
+    },
+    "actions": {
+      "edit": "Modifica",
+      "split": "Dividi",
+      "delete": "Elimina",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "create": "Crea registrazione",
+      "cancel": "Annulla",
+      "confirmSplit": "Dividi qui",
+      "merge": "Unisci selezionate",
+      "clearSelection": "Cancella selezione",
+      "applyProject": "Applica progetto",
+      "markBillable": "Segna fatturabile",
+      "markNonBillable": "Segna non fatturabile",
+      "deleteSelected": "Elimina selezionate"
+    },
+    "badges": {
+      "running": "In corso",
+      "nonBillable": "Non fatturabile",
+      "overlap": "Sovrapposizione"
+    },
+    "overlaps": {
+      "summary": "{count, plural, one {# coppia sovrapposta} other {# coppie sovrapposte}} in questa settimana",
+      "entry": "Si sovrappone a un’altra registrazione per {duration}",
+      "description": "Le registrazioni evidenziate condividono tempo con un’altra registrazione."
+    },
+    "calendar": {
+      "createHint": "Trascina per creare una registrazione. Usa le frecce su una maniglia per regolarla di 15 minuti.",
+      "addOn": "Aggiungi registrazione il {date}",
+      "dayColumn": "Registrazioni del {date}",
+      "entryLabel": "{description}, dalle {start} alle {end}",
+      "untitled": "Registrazione senza descrizione",
+      "resizeStart": "Regola l’inizio di {description}. Usa freccia su e giù per cambiare di 15 minuti.",
+      "resizeEnd": "Regola la fine di {description}. Usa freccia su e giù per cambiare di 15 minuti."
+    },
+    "groups": {
+      "noProject": "Nessun progetto",
+      "unknownProject": "Progetto sconosciuto",
+      "unknownTask": "Attività sconosciuta"
+    },
+    "selection": {
+      "select": "Seleziona {description}",
+      "selected": "{count, plural, one {# selezionata} other {# selezionate}}"
+    },
+    "split": {
+      "message": "Registrazione divisa."
+    },
+    "merge": {
+      "message": "Registrazioni unite."
+    },
+    "undo": {
+      "action": "Annulla",
+      "dismiss": "Chiudi"
+    },
+    "bulk": {
+      "label": "Azioni multiple"
+    },
+    "validation": {
+      "startInvalid": "Inserisci un inizio valido.",
+      "endInvalid": "Inserisci una fine valida.",
+      "endAfterStart": "La fine deve essere dopo l’inizio.",
+      "splitInside": "Scegli un orario strettamente interno alla registrazione.",
+      "fixErrors": "Controlla i campi evidenziati e riprova."
+    }
+  },
   "projects": {
     "title": "Progetti",
     "description": "Raggruppa i progetti per cliente e gestisci attività, tariffe e budget.",

@@ -270,6 +270,111 @@
     "stop": "Stop timer",
     "stopping": "Stopping…"
   },
+  "entries": {
+    "title": "Time entries",
+    "description": "Review tracked time by day, fix overlaps, split or merge entries and plan your week.",
+    "newEntry": "New entry",
+    "createTitle": "New entry",
+    "createDescription": "Add time you tracked manually.",
+    "editTitle": "Edit entry",
+    "editDescription": "Update the time, project or description of this entry.",
+    "close": "Close",
+    "loading": "Loading entries…",
+    "empty": "No entries this week.",
+    "emptyDescription": "Start the timer, add an entry or drag on the calendar to create one.",
+    "range": "{from} – {to}",
+    "timeRange": "{start} – {end}",
+    "views": {
+      "list": "List",
+      "calendar": "Week calendar"
+    },
+    "navigation": {
+      "previous": "Previous week",
+      "today": "Today",
+      "next": "Next week"
+    },
+    "list": {
+      "dayTotal": "Total: {duration}"
+    },
+    "fields": {
+      "description": "Description",
+      "descriptionPlaceholder": "What did you work on?",
+      "project": "Project",
+      "noProject": "No project",
+      "task": "Task",
+      "noTask": "No task",
+      "tags": "Tags",
+      "billable": "Billable",
+      "startedAt": "Start",
+      "endedAt": "End",
+      "endedAtHint": "Leave empty while the entry is running.",
+      "splitAt": "Split at"
+    },
+    "actions": {
+      "edit": "Edit",
+      "split": "Split",
+      "delete": "Delete",
+      "save": "Save",
+      "saving": "Saving…",
+      "create": "Create entry",
+      "cancel": "Cancel",
+      "confirmSplit": "Split here",
+      "merge": "Merge selected",
+      "clearSelection": "Clear selection",
+      "applyProject": "Apply project",
+      "markBillable": "Mark billable",
+      "markNonBillable": "Mark non-billable",
+      "deleteSelected": "Delete selected"
+    },
+    "badges": {
+      "running": "Running",
+      "nonBillable": "Non-billable",
+      "overlap": "Overlap"
+    },
+    "overlaps": {
+      "summary": "{count, plural, one {# overlapping pair} other {# overlapping pairs}} in this week",
+      "entry": "Overlaps another entry by {duration}",
+      "description": "Highlighted entries share time with another entry."
+    },
+    "calendar": {
+      "createHint": "Drag to create an entry. Use the arrow keys on a resize handle to adjust it by 15 minutes.",
+      "addOn": "Add entry on {date}",
+      "dayColumn": "Entries on {date}",
+      "entryLabel": "{description}, {start} to {end}",
+      "untitled": "Untitled entry",
+      "resizeStart": "Resize start of {description}. Use arrow up and down to change by 15 minutes.",
+      "resizeEnd": "Resize end of {description}. Use arrow up and down to change by 15 minutes."
+    },
+    "groups": {
+      "noProject": "No project",
+      "unknownProject": "Unknown project",
+      "unknownTask": "Unknown task"
+    },
+    "selection": {
+      "select": "Select {description}",
+      "selected": "{count, plural, one {# selected} other {# selected}}"
+    },
+    "split": {
+      "message": "Entry split."
+    },
+    "merge": {
+      "message": "Entries merged."
+    },
+    "undo": {
+      "action": "Undo",
+      "dismiss": "Dismiss"
+    },
+    "bulk": {
+      "label": "Bulk actions"
+    },
+    "validation": {
+      "startInvalid": "Enter a valid start.",
+      "endInvalid": "Enter a valid end.",
+      "endAfterStart": "The end must be after the start.",
+      "splitInside": "Pick a time strictly inside the entry.",
+      "fixErrors": "Check the highlighted fields and try again."
+    }
+  },
   "projects": {
     "title": "Projects",
     "description": "Group projects by client, manage tasks, rates and budgets.",

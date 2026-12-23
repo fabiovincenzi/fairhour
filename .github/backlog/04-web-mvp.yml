@@ -294,6 +294,7 @@ items:
     priority: P1
     size: L
     status: blocked
+    state: done
     depends_on: [WEB-004]
     body: |
       Entries grouped by day in the user's time zone, inline edit, split, merge, bulk actions and
