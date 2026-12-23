@@ -17,6 +17,7 @@ import {
 } from "@/components/icons";
 import { AccountMenu, type AccountMenuUser } from "@/components/account-menu";
 import { Preferences } from "@/components/preferences/preferences";
+import { AppShortcuts } from "@/features/command-palette/app-shortcuts";
 import { TimerWidget } from "@/features/timer/timer-widget";
 
 const navItems: readonly { href: string; label: string; icon: NavIcon }[] = [
@@ -195,6 +196,8 @@ export function AppShell({
       >
         <NavList pathname={pathname} variant="bottom" />
       </nav>
+
+      <AppShortcuts />
     </div>
   );
 }

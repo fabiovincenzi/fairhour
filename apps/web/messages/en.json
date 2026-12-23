@@ -693,5 +693,85 @@
       "notAllowed": "This field is not allowed.",
       "invalid": "Check this value."
     }
+  },
+  "palette": {
+    "title": "Command palette",
+    "description": "Search for a page or an action.",
+    "close": "Close",
+    "searchLabel": "Search commands",
+    "placeholder": "Type a command…",
+    "empty": "No commands found.",
+    "actions": {
+      "quickAdd": "Quick add entry",
+      "startTimer": "Start timer",
+      "stopTimer": "Stop timer",
+      "shortcuts": "Keyboard shortcuts"
+    },
+    "groups": {
+      "navigation": "Navigation",
+      "actions": "Actions"
+    },
+    "keys": {
+      "palette": "Ctrl/⌘ K",
+      "timer": "S",
+      "newEntry": "N",
+      "help": "?"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "description": "Work faster without leaving the keyboard.",
+      "palette": "Open the command palette",
+      "timer": "Start or stop the timer",
+      "newEntry": "New entry",
+      "help": "Show keyboard shortcuts"
+    }
+  },
+  "quickAdd": {
+    "title": "Quick add",
+    "description": "Type what you did in plain language.",
+    "close": "Close",
+    "inputLabel": "What did you work on?",
+    "placeholder": "e.g. 2h design Acme yesterday",
+    "empty": "Start typing to see the preview.",
+    "preview": "Preview",
+    "projectLabel": "Project",
+    "noProject": "No project",
+    "durationLabel": "Duration",
+    "noDuration": "No duration yet",
+    "dateLabel": "Date",
+    "descriptionLabel": "Description",
+    "noDescription": "No description",
+    "tagsLabel": "Tags",
+    "noTags": "No tags",
+    "confidence": {
+      "label": "Confidence",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "issues": {
+      "missingDuration": "Add a duration or a start and end time.",
+      "zeroDuration": "The duration must be greater than zero.",
+      "durationOver24h": "That is longer than 24 hours; check the duration.",
+      "conflictingDuration": "The duration and the time range disagree; the range wins.",
+      "multipleDurations": "Only the first duration was used.",
+      "invalidDuration": "That duration is not valid.",
+      "ambiguousDuration": "Use either a duration or a time range, not both.",
+      "invalidTime": "That time is not valid.",
+      "emptyRange": "The end time is the same as the start time.",
+      "rangeCrossesMidnight": "The range crosses midnight; check the end time.",
+      "assumedTimeRange": "Reading those numbers as a time range.",
+      "assumedPm": "The end time is in the afternoon.",
+      "invalidDate": "That date is not valid.",
+      "multipleDates": "Only the first date was used.",
+      "futureDate": "The date is in the future.",
+      "ambiguousWeekday": "That weekday may be a word; check the date.",
+      "projectNotFound": "No matching project was found.",
+      "ambiguousProject": "More than one project matches; add @project to pick one.",
+      "inputTooLong": "Only the first 1000 characters were read."
+    },
+    "save": "Save entry",
+    "saving": "Saving…",
+    "cancel": "Cancel"
   }
 }

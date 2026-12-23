@@ -314,6 +314,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-004, CORE-008]
     body: |
       `⌘K`/`Ctrl+K` palette for navigation and actions; `s` to start/stop, `n` for a new entry;
