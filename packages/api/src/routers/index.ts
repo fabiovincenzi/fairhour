@@ -8,6 +8,7 @@ import { expensesRouter } from "./expenses";
 import { invoicesRouter } from "./invoices";
 import { projectsRouter } from "./projects";
 import { ratesRouter } from "./rates";
+import { reportsRouter } from "./reports";
 import { tagsRouter } from "./tags";
 import { tasksRouter } from "./tasks";
 import { taxPacksRouter } from "./tax-packs";
@@ -22,6 +23,7 @@ export * from "./tags";
 export * from "./tasks";
 export * from "./entries";
 export * from "./timer";
+export * from "./reports";
 export * from "./invoices";
 export * from "./tax-profiles";
 
@@ -45,6 +47,7 @@ export const appRouter = router({
   expenses: expensesRouter,
   entries: entriesRouter,
   timer: timerRouter,
+  reports: reportsRouter,
   invoices: invoicesRouter,
 });
 
