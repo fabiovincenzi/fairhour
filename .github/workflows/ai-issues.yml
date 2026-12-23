@@ -1,29 +1,45 @@
 name: AI implements issues
 
-# An AI agent (opencode with DeepSeek) implements open issues one at a time and opens a pull
-# request under the maintainer's name (GH_PAT, so CI runs on it); the pull request auto-merges once the required
-# checks pass. Only issues opened by the repository owner or by the backlog sync
+# An AI agent (opencode with DeepSeek) implements open issues and opens a pull request under the
+# maintainer's name (GH_PAT, so CI runs on it); "AI review" reviews it and it auto-merges once the
+# required checks pass. Only issues opened by the repository owner or by the backlog sync
 # (github-actions[bot]) are processed, and only the owner's comments reach the prompt.
 #
-# It never touches an issue another agent handles: `agent: claude` (Claude / Autopilot),
+# One pull request at a time by default (AI_ISSUES_MAX_IN_FLIGHT): the next issue starts when the
+# open AI pull request merges (push to main, and again once "Sync backlog" has refreshed the
+# status labels), so every pull request starts from a main that already holds the previous ones
+# and they do not conflict with each other. Drafts the AI gave up on and pull requests waiting for
+# a human review do not count; the schedule restarts the chain after a give-up. A manual run for a
+# given issue ignores the limit.
+#
+# Pull requests that touch tax or money code (packages/tax-*, packages/money, docs/tax-packs)
+# never auto-merge: they get `needs-human-review` and wait for the maintainer.
+#
+# It never touches an issue another agent handles: `agent: claude` (Claude on GitHub),
 # `agent: human`, `status: in-progress`, or one an open pull request already references. It claims
-# each issue with `status: in-progress` so Autopilot skips it too. `ai-pr` marks issues with an AI
-# pull request, `ai-fallito` the ones it could not do (remove the label to retry).
+# each issue with `status: in-progress`. `ai-pr` marks issues with an AI pull request,
+# `ai-fallito` the ones it could not do (remove the label to retry).
 #
 # Needs the DEEPSEEK_API_KEY and GH_PAT secrets (fine-grained PAT for this repository: contents,
 # pull requests and issues read/write) and the GIT_NAME / GIT_EMAIL variables (author and DCO
-# sign-off). Optional variables: AI_ISSUES_MAX (issues per run, default 10), AI_MODEL (default
-# deepseek/deepseek-flash). The agent follows GEMINI.md (its instructions) and AGENTS.md.
+# sign-off). Optional variables: AI_ISSUES_MAX_IN_FLIGHT (open AI pull requests at once, default
+# 1), AI_MODEL (default deepseek/deepseek-flash). The agent follows GEMINI.md (its instructions)
+# and AGENTS.md.
 
 on:
   issues:
     types: [opened]
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Sync backlog]
+    types: [completed]
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
     inputs:
       issue:
-        description: Only this issue number (empty = the next eligible issues)
+        description: Only this issue number, even if AI pull requests are open (empty = the next eligible issue)
         required: false
         default: ""
       model:
@@ -60,7 +76,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
           ONLY: ${{ github.event.issue.number || inputs.issue || '' }}
-          MAX: ${{ vars.AI_ISSUES_MAX || '10' }}
+          FORCED: ${{ inputs.issue || '' }}
+          MAX_IN_FLIGHT: ${{ vars.AI_ISSUES_MAX_IN_FLIGHT || '1' }}
           HAS_PAT: ${{ secrets.GH_PAT != '' }}
           HAS_AI_KEY: ${{ secrets.DEEPSEEK_API_KEY != '' }}
         run: |
@@ -68,10 +85,25 @@ jobs:
             echo "::error::The GH_PAT and DEEPSEEK_API_KEY secrets are required."
             exit 1
           fi
+          prs=$(gh pr list --state open --limit 200 --json title,body,headRefName,isDraft,isCrossRepository,author,labels)
+          # AI pull requests still on their way to main by themselves: not drafts (the AI gave up)
+          # and not the ones waiting for the maintainer (tax or money code).
+          in_flight=$(jq --arg owner "$OWNER" '[.[] | select((.headRefName | startswith("ai/issue-"))
+            and (.isDraft | not) and (.isCrossRepository | not) and .author.login == $owner
+            and ([.labels[].name] | index("needs-human-review") | not))] | length' <<< "$prs")
+          if [ -n "$FORCED" ]; then
+            slots=1
+          else
+            slots=$((MAX_IN_FLIGHT - in_flight))
+          fi
+          if [ "$slots" -le 0 ]; then
+            echo "$in_flight AI pull request(s) open (limit $MAX_IN_FLIGHT): the next issue starts when one merges."
+            echo "issues=[]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           issues=$(gh issue list --state open --limit 500 --json number,author,labels,milestone)
-          prs=$(gh pr list --state open --limit 200 --json title,body,headRefName)
           # Issue numbers an open pull request references (#N in title/body, issue-N in its branch).
-          list=$(jq -c --arg owner "$OWNER" --arg only "$ONLY" --argjson max "$MAX" --argjson prs "$prs" '
+          list=$(jq -c --arg owner "$OWNER" --arg only "$ONLY" --argjson max "$slots" --argjson prs "$prs" '
             ([$prs[] | (.title + "\n" + (.body // "") + "\n" + .headRefName)
               | scan("(?:#|issue-)([0-9]+)") | .[0] | tonumber]) as $taken
             | ["type: epic", "agent: claude", "agent: human", "status: in-progress", "ai-pr", "ai-fallito"] as $skip
@@ -124,23 +156,19 @@ jobs:
       GH_REPO: ${{ github.repository }}
       N: ${{ matrix.issue }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # What CI checks (all but build and E2E), so a pull request does not fail there first.
+      CHECKS: >-
+        pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm knip
+        && pnpm backlog:validate && pnpm license:check && pnpm i18n:check
+      # Tax and money code always gets a human review before it merges.
+      HUMAN_REVIEW_PATHS: ^(packages/(tax-[^/]+|money)/|docs/tax-packs/)
     steps:
-      # The checkout keeps no token: GH_PAT is given only to the steps that need it, never to
-      # the step where the AI agent runs shell commands.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: ./.github/actions/setup
-
-      - name: Claim the issue and write its text
+      # First, before any setup: another agent may have claimed the issue since the list was made.
+      - name: Claim the issue
         id: claim
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
-          OWNER: ${{ github.repository_owner }}
         run: |
-          # Another agent may have claimed it since the list was made.
           state=$(gh issue view "$N" --json state,labels \
             --jq '[.state] + [.labels[].name] | map(select(. == "CLOSED" or . == "status: in-progress" or . == "agent: claude" or . == "agent: human" or . == "ai-pr" or . == "ai-fallito")) | length')
           if [ "$state" != "0" ]; then
@@ -149,6 +177,25 @@ jobs:
             exit 0
           fi
           gh issue edit "$N" --add-label "status: in-progress" --remove-label "status: ready"
+
+      # The checkout keeps no token: GH_PAT is given only to the steps that need it, never to
+      # the step where the AI agent runs shell commands.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.claim.outputs.skip != 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        if: steps.claim.outputs.skip != 'true'
+
+      - name: Write the issue text and create the branch
+        id: prepare
+        if: steps.claim.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
           printf '.ai/\n.opencode/\n' >> .git/info/exclude
           mkdir -p .ai
           # Body plus the owner's comments only: anyone can comment on a public issue.
@@ -183,8 +230,9 @@ jobs:
           (DATABASE_URL is set).
 
           - Change only what the issue needs (its "Files:" line names the files it owns).
-          - Write tests with the code, then run \`pnpm format\`, \`pnpm lint\`, \`pnpm typecheck\` and
-            \`pnpm test\` and fix every failure. Never skip, weaken or delete a test.
+          - Write tests with the code, then run \`pnpm format\` and the checks GEMINI.md lists under
+            "Done means" (lint, typecheck, unit and integration tests, knip, backlog, license and
+            i18n checks) and fix every failure. Never skip, weaken or delete a test.
           - Mark the backlog item \`state: done\` in .github/backlog/*.yml and add a changeset
             file by hand when a package's behavior changed, as GEMINI.md explains.
           - Do not run git commit, git push or any gh command; the workflow commits for you.
@@ -212,8 +260,8 @@ jobs:
           set -o pipefail
           # Failing checks do not throw the work away: the pull request opens anyway, CI keeps it
           # from merging and the "AI fix" workflow repairs it from the CI logs.
-          if (CI=1 pnpm install --no-frozen-lockfile && pnpm install --frozen-lockfile \
-              && pnpm lint && pnpm typecheck && pnpm test) 2>&1 | tee .ai/checks.log; then
+          if (CI=1 pnpm install --no-frozen-lockfile && pnpm install --frozen-lockfile && eval "$CHECKS") \
+              2>&1 | tee .ai/checks.log; then
             echo "checks=passed" >> "$GITHUB_OUTPUT"
           else
             echo "checks=failed" >> "$GITHUB_OUTPUT"
@@ -226,10 +274,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           GIT_NAME: ${{ vars.GIT_NAME }}
           GIT_EMAIL: ${{ vars.GIT_EMAIL }}
-          CHECKS: ${{ steps.check.outputs.checks }}
+          CHECKS_RESULT: ${{ steps.check.outputs.checks }}
         run: |
-          # Conventional Commit title from the issue's type label and title (the PR title check
-          # requires a known type and a subject starting with a lowercase letter).
+          # Conventional Commit title from the issue's type label, area label and title (the PR
+          # title check requires a known type and a subject starting with a lowercase letter).
           meta=$(gh issue view "$N" --json title,labels)
           type=$(jq -r '[.labels[].name] as $l
             | if ($l | index("type: bug")) or ($l | index("type: security")) then "fix"
@@ -237,6 +285,12 @@ jobs:
               elif ($l | index("type: chore")) then "chore"
               elif ($l | index("type: refactor")) then "refactor"
               else "feat" end' <<< "$meta")
+          # The scope says where the change lives, so "Repositories: time entries" and
+          # "API routers: time entries" do not both become "feat: time entries".
+          scope=$(jq -r '[.labels[].name] as $l
+            | [("db", "api", "web", "ui", "desktop", "core", "tax-core", "tax-pack-it", "i18n", "docs")
+                | select(. as $s | $l | index("area: " + $s))] | first // ""' <<< "$meta")
+          if [ "$type" = docs ] && [ "$scope" = docs ]; then scope=""; fi
           subject=$(jq -r '.title | sub("^[A-Za-z][A-Za-z -]{0,20}: *"; "") | sub("^\\s+"; "")' <<< "$meta")
           # Keep acronyms ("FAQ page" -> "add FAQ page", not "fAQ page").
           first=${subject%% *}
@@ -249,7 +303,7 @@ jobs:
           else
             subject="$(printf '%s' "${subject:0:1}" | tr '[:upper:]' '[:lower:]')${subject:1}"
           fi
-          title="$type: $subject"
+          title="$type${scope:+($scope)}: $subject"
           title="${title:0:100}"
 
           git config user.name "$GIT_NAME"
@@ -258,6 +312,10 @@ jobs:
           git config core.hooksPath /dev/null
           git add -A
           git commit -s -q -m "$title" -m "Closes #$N"
+          human=false
+          if git diff --name-only HEAD~1 HEAD | grep -qE "$HUMAN_REVIEW_PATHS"; then
+            human=true
+          fi
           gh auth setup-git
           git push --force -u origin "ai/issue-$N"
 
@@ -265,21 +323,35 @@ jobs:
             echo "## Summary"
             echo
             if [ -s .ai/summary.md ]; then cat .ai/summary.md; else echo "Automated implementation."; fi
-            if [ "$CHECKS" = failed ]; then
+            if [ "$CHECKS_RESULT" = failed ]; then
               echo
               echo "> [!WARNING]"
-              echo "> lint, typecheck or tests failed in the implementation run; the \"AI fix\" workflow repairs this pull request from the CI logs."
+              echo "> Some checks failed in the implementation run; the \"AI fix\" workflow repairs this pull request from the CI logs."
+            fi
+            if [ "$human" = true ]; then
+              echo
+              echo "> [!IMPORTANT]"
+              echo "> This pull request changes tax or money code: it does not merge automatically. Check it against the cited sources and merge it by hand."
             fi
             echo
             echo "Closes #$N"
             echo
             echo "---"
-            echo "🤖 Implemented by an AI agent ([run]($RUN_URL)); merges automatically when the required checks pass."
+            if [ "$human" = true ]; then
+              echo "🤖 Implemented by an AI agent ([run]($RUN_URL)); waits for a human review."
+            else
+              echo "🤖 Implemented by an AI agent ([run]($RUN_URL)); merges automatically when the required checks pass."
+            fi
           } > .ai/body.md
           gh pr create --head "ai/issue-$N" --title "$title" --body-file .ai/body.md --label ai-pr
           gh issue edit "$N" --add-label ai-pr
-          # Auto-merge only: the ruleset on main makes it wait for the required checks.
-          gh pr merge "ai/issue-$N" --auto --squash --delete-branch
+          if [ "$human" = true ]; then
+            gh label create needs-human-review --color D93F0B --description "Tax or money code: a person reviews and merges it" --force > /dev/null
+            gh pr edit "ai/issue-$N" --add-label needs-human-review
+          else
+            # Auto-merge only: the ruleset on main makes it wait for the required checks.
+            gh pr merge "ai/issue-$N" --auto --squash --delete-branch
+          fi
 
       - name: Release the claim
         if: >-
@@ -291,6 +363,11 @@ jobs:
           AGENT_OUTCOME: ${{ steps.agent.outcome }}
         run: |
           gh issue edit "$N" --remove-label "status: in-progress" --add-label "status: ready"
+          # The setup failed before the AI started: not the issue's fault, try again next run.
+          if [ "$AGENT_OUTCOME" != success ] && [ "$AGENT_OUTCOME" != failure ]; then
+            echo "::warning::The run stopped before the AI started; #$N will be retried."
+            exit 0
+          fi
           # Rate limits, overload, server errors and an empty balance are not the issue's fault:
           # try again on the next run.
           # Only when the agent itself failed, and only from its own error lines (the log also
