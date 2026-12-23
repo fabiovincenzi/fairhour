@@ -693,5 +693,86 @@
       "notAllowed": "Dit veld is niet toegestaan.",
       "invalid": "Controleer deze waarde."
     }
+  },
+  "palette": {
+    "title": "Opdrachtenpalet",
+    "description": "Zoek een pagina of actie.",
+    "close": "Sluiten",
+    "searchLabel": "Opdrachten zoeken",
+    "placeholder": "Typ een opdracht…",
+    "empty": "Geen opdrachten gevonden.",
+    "actions": {
+      "quickAdd": "Snel toevoegen",
+      "startTimer": "Timer starten",
+      "stopTimer": "Timer stoppen",
+      "shortcuts": "Sneltoetsen"
+    },
+    "groups": {
+      "navigation": "Navigatie",
+      "actions": "Acties"
+    },
+    "keys": {
+      "palette": "Ctrl/⌘ K",
+      "timer": "S",
+      "newEntry": "N",
+      "help": "?"
+    },
+    "shortcuts": {
+      "title": "Sneltoetsen",
+      "description": "Werk sneller zonder je toetsenbord los te laten.",
+      "palette": "Opdrachtenpalet openen",
+      "timer": "Timer starten of stoppen",
+      "newEntry": "Nieuwe invoer",
+      "help": "Sneltoetsen tonen"
+    }
+  },
+  "quickAdd": {
+    "title": "Snel toevoegen",
+    "description": "Typ in natuurlijke taal wat je hebt gedaan.",
+    "close": "Sluiten",
+    "inputLabel": "Waar heb je aan gewerkt?",
+    "placeholder": "bijv. 2u design Acme gisteren",
+    "empty": "Begin met typen om de voorbeeldweergave te zien.",
+    "preview": "Voorbeeld",
+    "projectLabel": "Project",
+    "noProject": "Geen project",
+    "durationLabel": "Duur",
+    "noDuration": "Nog geen duur",
+    "dateLabel": "Datum",
+    "descriptionLabel": "Omschrijving",
+    "noDescription": "Geen omschrijving",
+    "tagsLabel": "Labels",
+    "noTags": "Geen labels",
+    "missingTags": "Deze labels bestaan nog niet en worden niet opgeslagen: {tags}",
+    "confidence": {
+      "label": "Zekerheid",
+      "high": "Hoog",
+      "medium": "Gemiddeld",
+      "low": "Laag"
+    },
+    "issues": {
+      "missingDuration": "Voeg een duur of een begin- en eindtijd toe.",
+      "zeroDuration": "De duur moet groter zijn dan nul.",
+      "durationOver24h": "Dat is langer dan 24 uur; controleer de duur.",
+      "conflictingDuration": "De duur en de tijdsperiode komen niet overeen; de periode wint.",
+      "multipleDurations": "Alleen de eerste duur is gebruikt.",
+      "invalidDuration": "Die duur is niet geldig.",
+      "ambiguousDuration": "Gebruik een duur of een tijdsperiode, niet beide.",
+      "invalidTime": "Die tijd is niet geldig.",
+      "emptyRange": "De eindtijd is gelijk aan de starttijd.",
+      "rangeCrossesMidnight": "De periode loopt over middernacht; controleer de eindtijd.",
+      "assumedTimeRange": "Deze getallen worden als tijdsperiode gelezen.",
+      "assumedPm": "De eindtijd ligt in de middag.",
+      "invalidDate": "Die datum is niet geldig.",
+      "multipleDates": "Alleen de eerste datum is gebruikt.",
+      "futureDate": "De datum ligt in de toekomst.",
+      "ambiguousWeekday": "Die weekdag kan een woord zijn; controleer de datum.",
+      "projectNotFound": "Geen overeenkomend project gevonden.",
+      "ambiguousProject": "Meer dan één project komt overeen; voeg @project toe om er een te kiezen.",
+      "inputTooLong": "Alleen de eerste 1000 tekens zijn gelezen."
+    },
+    "save": "Invoer opslaan",
+    "saving": "Opslaan…",
+    "cancel": "Annuleren"
   }
 }

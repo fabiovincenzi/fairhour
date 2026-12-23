@@ -693,5 +693,86 @@
       "notAllowed": "Questo campo non è consentito.",
       "invalid": "Controlla questo valore."
     }
+  },
+  "palette": {
+    "title": "Palette dei comandi",
+    "description": "Cerca una pagina o un'azione.",
+    "close": "Chiudi",
+    "searchLabel": "Cerca comandi",
+    "placeholder": "Scrivi un comando…",
+    "empty": "Nessun comando trovato.",
+    "actions": {
+      "quickAdd": "Aggiunta rapida",
+      "startTimer": "Avvia timer",
+      "stopTimer": "Ferma timer",
+      "shortcuts": "Scorciatoie da tastiera"
+    },
+    "groups": {
+      "navigation": "Navigazione",
+      "actions": "Azioni"
+    },
+    "keys": {
+      "palette": "Ctrl/⌘ K",
+      "timer": "S",
+      "newEntry": "N",
+      "help": "?"
+    },
+    "shortcuts": {
+      "title": "Scorciatoie da tastiera",
+      "description": "Lavora più veloce senza lasciare la tastiera.",
+      "palette": "Apri la palette dei comandi",
+      "timer": "Avvia o ferma il timer",
+      "newEntry": "Nuova registrazione",
+      "help": "Mostra le scorciatoie da tastiera"
+    }
+  },
+  "quickAdd": {
+    "title": "Aggiunta rapida",
+    "description": "Scrivi cosa hai fatto in linguaggio naturale.",
+    "close": "Chiudi",
+    "inputLabel": "Su cosa hai lavorato?",
+    "placeholder": "es. 2h design Acme ieri",
+    "empty": "Inizia a scrivere per vedere l'anteprima.",
+    "preview": "Anteprima",
+    "projectLabel": "Progetto",
+    "noProject": "Nessun progetto",
+    "durationLabel": "Durata",
+    "noDuration": "Ancora nessuna durata",
+    "dateLabel": "Data",
+    "descriptionLabel": "Descrizione",
+    "noDescription": "Nessuna descrizione",
+    "tagsLabel": "Tag",
+    "noTags": "Nessun tag",
+    "missingTags": "Questi tag non esistono ancora e non verranno salvati: {tags}",
+    "confidence": {
+      "label": "Affidabilità",
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Bassa"
+    },
+    "issues": {
+      "missingDuration": "Aggiungi una durata o un orario di inizio e fine.",
+      "zeroDuration": "La durata deve essere maggiore di zero.",
+      "durationOver24h": "È più di 24 ore; controlla la durata.",
+      "conflictingDuration": "Durata e intervallo non coincidono; vince l'intervallo.",
+      "multipleDurations": "È stata usata solo la prima durata.",
+      "invalidDuration": "Questa durata non è valida.",
+      "ambiguousDuration": "Usa una durata o un intervallo, non entrambi.",
+      "invalidTime": "Questo orario non è valido.",
+      "emptyRange": "L'orario di fine coincide con quello di inizio.",
+      "rangeCrossesMidnight": "L'intervallo attraversa la mezzanotte; controlla l'orario di fine.",
+      "assumedTimeRange": "Questi numeri vengono letti come un intervallo di tempo.",
+      "assumedPm": "L'orario di fine è nel pomeriggio.",
+      "invalidDate": "Questa data non è valida.",
+      "multipleDates": "È stata usata solo la prima data.",
+      "futureDate": "La data è nel futuro.",
+      "ambiguousWeekday": "Quel giorno può essere una parola; controlla la data.",
+      "projectNotFound": "Nessun progetto corrispondente trovato.",
+      "ambiguousProject": "Più progetti corrispondono; aggiungi @progetto per sceglierne uno.",
+      "inputTooLong": "Sono stati letti solo i primi 1000 caratteri."
+    },
+    "save": "Salva registrazione",
+    "saving": "Salvataggio…",
+    "cancel": "Annulla"
   }
 }

@@ -1,7 +1,16 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { openTimerChannel, type TimerBroadcaster } from "./timer-sync";
 import {
@@ -50,7 +59,7 @@ export interface TimerController {
  * refetches on focus, applies start/stop optimistically, rolls back on failure, and tells the
  * other tabs to refresh through BroadcastChannel.
  */
-export function useTimer(): TimerController {
+function useTimerController(): TimerController {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const timerKey = useMemo(() => trpc.timer.current.queryKey(), [trpc]);
@@ -183,4 +192,19 @@ export function useTimer(): TimerController {
     start,
     stop,
   };
+}
+
+const TimerContext = createContext<TimerController | null>(null);
+
+/** Shares one timer controller (query, mutations, title) across every consumer in the app shell. */
+export function TimerProvider({ children }: { readonly children: ReactNode }) {
+  const timer = useTimerController();
+  return createElement(TimerContext.Provider, { value: timer }, children);
+}
+
+/** The shared timer controller; must be called below a `TimerProvider`. */
+export function useTimer(): TimerController {
+  const timer = useContext(TimerContext);
+  if (timer === null) throw new Error("useTimer must be used within a TimerProvider");
+  return timer;
 }
