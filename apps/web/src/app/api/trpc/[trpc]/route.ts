@@ -1,4 +1,10 @@
-import { appRouter, createContext, enforceRateLimit, rateLimitHeaders } from "@fairhour/api";
+import {
+  appRouter,
+  createContext,
+  enforceRateLimit,
+  parseEnv,
+  rateLimitHeaders,
+} from "@fairhour/api";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
 import { getDatabase } from "@/lib/db";
@@ -28,6 +34,7 @@ async function handler(request: Request): Promise<Response> {
         resolver,
         logger,
         gdprService: getGdprService(),
+        demoMode: parseEnv().DEMO_MODE,
         db: getDatabase().db,
       }),
   });

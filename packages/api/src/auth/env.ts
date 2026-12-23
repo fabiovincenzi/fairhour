@@ -1,3 +1,4 @@
+import { demoModeSchema } from "@fairhour/db";
 import { z } from "zod";
 
 /**
@@ -58,6 +59,7 @@ export const authEnvSchema = z
     SMTP_USER: optionalString,
     SMTP_PASSWORD: optionalString,
     SMTP_FROM: z.string().min(1).default("Fairhour <no-reply@fairhour.localhost>"),
+    DEMO_MODE: demoModeSchema,
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== "production") return;
