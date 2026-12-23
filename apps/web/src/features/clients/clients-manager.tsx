@@ -357,15 +357,7 @@ export function ClientsManager() {
         {isLoading ? (
           <ListSkeleton label={t("loading")} rows={4} />
         ) : list.data === undefined ? null : list.data.items.length === 0 ? (
-          <EmptyState
-            title={t("empty")}
-            description={t("emptyDescription")}
-            action={
-              <Button type="button" onClick={openCreate}>
-                {t("new")}
-              </Button>
-            }
-          />
+          <EmptyState title={t("empty")} description={t("emptyDescription")} />
         ) : (
           <ul className="divide-y rounded-md border">
             {list.data.items.map((client) => {
