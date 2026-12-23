@@ -14,7 +14,8 @@
     "invoices": "Rechnungen",
     "reports": "Berichte",
     "settings": "Einstellungen",
-    "openPreferences": "Voreinstellungen"
+    "openPreferences": "Voreinstellungen",
+    "loading": "Wird geladen…"
   },
   "preferences": {
     "title": "Voreinstellungen",
@@ -35,7 +36,8 @@
     "previewDescription": "Datum und Zahlen folgen der Sprache und Zeitzone, die du wählst.",
     "previewValue": "{date} · {amount}",
     "placeholderTitle": "Noch nichts anzuzeigen",
-    "placeholderDescription": "Diese Seite ist ein Platzhalter, bis das Dashboard-Element erscheint."
+    "placeholderDescription": "Diese Seite ist ein Platzhalter, bis das Dashboard-Element erscheint.",
+    "loading": "Dashboard wird geladen…"
   },
   "health": {
     "title": "Statusprüfung",
@@ -48,7 +50,8 @@
     "statusOk": "Die API ist betriebsbereit.",
     "statusError": "Die API hat eine fehlgeschlagene Prüfung gemeldet.",
     "statusLoading": "Wird geprüft…",
-    "showError": "Eine Fehlermeldung anzeigen"
+    "showError": "Eine Fehlermeldung anzeigen",
+    "loading": "Statusprüfung wird geladen…"
   },
   "errors": {
     "title": "Etwas ist schiefgelaufen",
@@ -72,7 +75,8 @@
     "serviceUnavailable": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es später erneut.",
     "internalServerError": "Beim Server ist ein Problem aufgetreten. Versuche es später erneut.",
     "network": "Wir konnten den Server nicht erreichen. Prüfe deine Verbindung.",
-    "unknown": "Etwas Unerwartetes ist passiert. Versuche es erneut."
+    "unknown": "Etwas Unerwartetes ist passiert. Versuche es erneut.",
+    "retry": "Erneut versuchen"
   },
   "offline": {
     "title": "Du bist offline",
@@ -143,7 +147,9 @@
     "passkeyCreated": "Hinzugefügt am {date}",
     "passkeyAdded": "Passkey hinzugefügt",
     "passkeyRemoved": "Passkey entfernt",
-    "passkeyError": "Der Passkey-Vorgang hat nicht funktioniert. Versuche es erneut."
+    "passkeyError": "Der Passkey-Vorgang hat nicht funktioniert. Versuche es erneut.",
+    "loading": "Konto wird geladen…",
+    "noPasskeysDescription": "Füge einen Passkey hinzu, um dich ohne E-Mail-Link anzumelden."
   },
   "webhooks": {
     "title": "Webhooks",
@@ -200,7 +206,9 @@
     "responseStatus": "HTTP {status}",
     "deliveryError": "Fehler: {message}",
     "showDeliveries": "Zustellungen anzeigen",
-    "hideDeliveries": "Zustellungen ausblenden"
+    "hideDeliveries": "Zustellungen ausblenden",
+    "emptyDescription": "Füge einen Endpunkt hinzu, um signierte Ereignisse bei Datenänderungen zu erhalten.",
+    "deliveriesEmptyDescription": "Zustellversuche erscheinen hier, sobald der Webhook ausgelöst wird."
   },
   "tokens": {
     "title": "API-Tokens",
@@ -237,7 +245,8 @@
     "neverUsed": "Nie verwendet",
     "revoked": "Widerrufen",
     "revoke": "Widerrufen",
-    "revoking": "Wird widerrufen…"
+    "revoking": "Wird widerrufen…",
+    "emptyDescription": "Erstelle ein Token, um die öffentliche API aus Skripten und der Desktop-App aufzurufen."
   },
   "budgets": {
     "burn": {
@@ -503,7 +512,8 @@
       "estimateHint": "Optional, zum Beispiel 1.5 für eineinhalb Stunden.",
       "billable": "Abrechenbar",
       "estimated": "Schätzung {hours} Std.",
-      "showArchived": "Archivierte Aufgaben anzeigen"
+      "showArchived": "Archivierte Aufgaben anzeigen",
+      "emptyDescription": "Füge eine Aufgabe hinzu, um Schätzungen und einen eigenen Satz für dieses Projekt zu verfolgen."
     },
     "budget": {
       "title": "Budget",
@@ -1020,6 +1030,7 @@
     "roundingScopeOptions": {
       "entry": "Jeder Eintrag",
       "line": "Rechnungszeile"
-    }
+    },
+    "emptyDescription": "Füge einen Kunden mit Währung und Stundensatz hinzu, um Zeit abzurechnen."
   }
 }

@@ -14,7 +14,8 @@
     "invoices": "Fatture",
     "reports": "Report",
     "settings": "Impostazioni",
-    "openPreferences": "Preferenze"
+    "openPreferences": "Preferenze",
+    "loading": "Caricamento…"
   },
   "preferences": {
     "title": "Preferenze",
@@ -35,7 +36,8 @@
     "previewDescription": "Date e numeri seguono la lingua e il fuso orario che scegli.",
     "previewValue": "{date} · {amount}",
     "placeholderTitle": "Ancora niente da mostrare",
-    "placeholderDescription": "Questa pagina è un segnaposto finché non arriva l’elemento della dashboard."
+    "placeholderDescription": "Questa pagina è un segnaposto finché non arriva l’elemento della dashboard.",
+    "loading": "Caricamento dashboard…"
   },
   "health": {
     "title": "Controllo dello stato",
@@ -48,7 +50,8 @@
     "statusOk": "L’API è in salute.",
     "statusError": "L’API ha segnalato un controllo non riuscito.",
     "statusLoading": "Verifica in corso…",
-    "showError": "Mostra un avviso di errore"
+    "showError": "Mostra un avviso di errore",
+    "loading": "Caricamento controllo di stato…"
   },
   "errors": {
     "title": "Qualcosa è andato storto",
@@ -72,7 +75,8 @@
     "serviceUnavailable": "Il servizio non è disponibile al momento. Riprova più tardi.",
     "internalServerError": "Il server ha avuto un problema. Riprova più tardi.",
     "network": "Non siamo riusciti a raggiungere il server. Controlla la connessione.",
-    "unknown": "È successo qualcosa di inatteso. Riprova."
+    "unknown": "È successo qualcosa di inatteso. Riprova.",
+    "retry": "Riprova"
   },
   "offline": {
     "title": "Sei offline",
@@ -143,7 +147,9 @@
     "passkeyCreated": "Aggiunta il {date}",
     "passkeyAdded": "Passkey aggiunta",
     "passkeyRemoved": "Passkey rimossa",
-    "passkeyError": "L'operazione sulla passkey non è riuscita. Riprova."
+    "passkeyError": "L'operazione sulla passkey non è riuscita. Riprova.",
+    "loading": "Caricamento account…",
+    "noPasskeysDescription": "Aggiungi una passkey per accedere senza aspettare un link via email."
   },
   "webhooks": {
     "title": "Webhook",
@@ -200,7 +206,9 @@
     "responseStatus": "HTTP {status}",
     "deliveryError": "Errore: {message}",
     "showDeliveries": "Mostra le consegne",
-    "hideDeliveries": "Nascondi le consegne"
+    "hideDeliveries": "Nascondi le consegne",
+    "emptyDescription": "Aggiungi un endpoint per ricevere eventi firmati quando i dati cambiano.",
+    "deliveriesEmptyDescription": "I tentativi di consegna compaiono qui dopo l'attivazione del webhook."
   },
   "tokens": {
     "title": "Token API",
@@ -237,7 +245,8 @@
     "neverUsed": "Mai usato",
     "revoked": "Revocato",
     "revoke": "Revoca",
-    "revoking": "Revoca…"
+    "revoking": "Revoca…",
+    "emptyDescription": "Crea un token per chiamare l'API pubblica da script e dall'app desktop."
   },
   "budgets": {
     "burn": {
@@ -503,7 +512,8 @@
       "estimateHint": "Facoltativa, per esempio 1.5 per un’ora e mezza.",
       "billable": "Fatturabile",
       "estimated": "Stima {hours} h",
-      "showArchived": "Mostra attività archiviate"
+      "showArchived": "Mostra attività archiviate",
+      "emptyDescription": "Aggiungi un'attività per monitorare stime e una tariffa separata per questo progetto."
     },
     "budget": {
       "title": "Budget",
@@ -1020,6 +1030,7 @@
     "roundingScopeOptions": {
       "entry": "Ogni registrazione",
       "line": "Riga di fattura"
-    }
+    },
+    "emptyDescription": "Aggiungi un cliente con valuta e tariffa per iniziare a fatturare il tempo."
   }
 }

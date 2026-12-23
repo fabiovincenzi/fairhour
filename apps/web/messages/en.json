@@ -14,7 +14,8 @@
     "invoices": "Invoices",
     "reports": "Reports",
     "settings": "Settings",
-    "openPreferences": "Preferences"
+    "openPreferences": "Preferences",
+    "loading": "Loading…"
   },
   "preferences": {
     "title": "Preferences",
@@ -35,7 +36,8 @@
     "previewDescription": "Dates and numbers follow the language and time zone you choose.",
     "previewValue": "{date} · {amount}",
     "placeholderTitle": "Nothing to show yet",
-    "placeholderDescription": "This page is a placeholder until the dashboard item lands."
+    "placeholderDescription": "This page is a placeholder until the dashboard item lands.",
+    "loading": "Loading dashboard…"
   },
   "health": {
     "title": "Health check",
@@ -48,7 +50,8 @@
     "statusOk": "The API is healthy.",
     "statusError": "The API reported a failed check.",
     "statusLoading": "Checking…",
-    "showError": "Show an error toast"
+    "showError": "Show an error toast",
+    "loading": "Loading health check…"
   },
   "errors": {
     "title": "Something went wrong",
@@ -72,7 +75,8 @@
     "serviceUnavailable": "The service is temporarily unavailable. Try again later.",
     "internalServerError": "The server had a problem. Try again later.",
     "network": "We could not reach the server. Check your connection.",
-    "unknown": "Something unexpected happened. Try again."
+    "unknown": "Something unexpected happened. Try again.",
+    "retry": "Try again"
   },
   "offline": {
     "title": "You are offline",
@@ -143,7 +147,9 @@
     "passkeyCreated": "Added {date}",
     "passkeyAdded": "Passkey added",
     "passkeyRemoved": "Passkey removed",
-    "passkeyError": "The passkey operation did not work. Try again."
+    "passkeyError": "The passkey operation did not work. Try again.",
+    "loading": "Loading account…",
+    "noPasskeysDescription": "Add a passkey to sign in without waiting for an email link."
   },
   "webhooks": {
     "title": "Webhooks",
@@ -200,7 +206,9 @@
     "responseStatus": "HTTP {status}",
     "deliveryError": "Error: {message}",
     "showDeliveries": "Show deliveries",
-    "hideDeliveries": "Hide deliveries"
+    "hideDeliveries": "Hide deliveries",
+    "emptyDescription": "Add an endpoint to receive signed events when your data changes.",
+    "deliveriesEmptyDescription": "Delivery attempts appear here after the webhook fires."
   },
   "tokens": {
     "title": "API tokens",
@@ -237,7 +245,8 @@
     "neverUsed": "Never used",
     "revoked": "Revoked",
     "revoke": "Revoke",
-    "revoking": "Revoking…"
+    "revoking": "Revoking…",
+    "emptyDescription": "Create a token to call the public API from scripts and the desktop app."
   },
   "budgets": {
     "burn": {
@@ -503,7 +512,8 @@
       "estimateHint": "Optional, for example 1.5 for one hour and a half.",
       "billable": "Billable",
       "estimated": "Estimate {hours} h",
-      "showArchived": "Show archived tasks"
+      "showArchived": "Show archived tasks",
+      "emptyDescription": "Add a task to track estimates and a separate rate for this project."
     },
     "budget": {
       "title": "Budget",
@@ -1020,6 +1030,7 @@
     "roundingScopeOptions": {
       "entry": "Each entry",
       "line": "Invoice line"
-    }
+    },
+    "emptyDescription": "Add a client with its currency and rate to start billing time."
   }
 }

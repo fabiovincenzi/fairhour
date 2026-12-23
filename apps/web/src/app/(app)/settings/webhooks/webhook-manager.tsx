@@ -1,10 +1,11 @@
 "use client";
 
-import { Badge, Button, FormField, Input } from "@fairhour/ui";
+import { Badge, Button, EmptyState, FormField, Input } from "@fairhour/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 
+import { ListSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "@/lib/trpc/client";
 import { TrpcErrorToasts } from "@/lib/trpc/error-toast";
 
@@ -54,13 +55,17 @@ function Deliveries({ id }: { readonly id: string }) {
   }
 
   if (list.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("deliveriesLoading")}</p>;
+    return <ListSkeleton label={t("deliveriesLoading")} rows={2} />;
   }
 
   return (
     <div className="space-y-2">
       {list.data === undefined || list.data.items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("deliveriesEmpty")}</p>
+        <EmptyState
+          title={t("deliveriesEmpty")}
+          description={t("deliveriesEmptyDescription")}
+          className="p-4"
+        />
       ) : (
         <ul className="divide-y rounded-md border">
           {list.data.items.map((delivery) => (
@@ -342,9 +347,9 @@ export function WebhookManager({ events }: { readonly events: readonly string[] 
         </header>
 
         {list.isLoading ? (
-          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+          <ListSkeleton label={t("loading")} rows={3} />
         ) : list.data === undefined || list.data.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("empty")}</p>
+          <EmptyState title={t("empty")} description={t("emptyDescription")} />
         ) : (
           <ul className="divide-y rounded-md border">
             {list.data.items.map((webhook) => (

@@ -14,7 +14,8 @@
     "invoices": "Facturen",
     "reports": "Rapporten",
     "settings": "Instellingen",
-    "openPreferences": "Voorkeuren"
+    "openPreferences": "Voorkeuren",
+    "loading": "Laden…"
   },
   "preferences": {
     "title": "Voorkeuren",
@@ -35,7 +36,8 @@
     "previewDescription": "Datums en getallen volgen de taal en tijdzone die je kiest.",
     "previewValue": "{date} · {amount}",
     "placeholderTitle": "Nog niets te tonen",
-    "placeholderDescription": "Deze pagina is een plaatshouder totdat het dashboardonderdeel er is."
+    "placeholderDescription": "Deze pagina is een plaatshouder totdat het dashboardonderdeel er is.",
+    "loading": "Dashboard laden…"
   },
   "health": {
     "title": "Statuscontrole",
@@ -48,7 +50,8 @@
     "statusOk": "De API is gezond.",
     "statusError": "De API meldde een mislukte controle.",
     "statusLoading": "Controleren…",
-    "showError": "Een foutmelding tonen"
+    "showError": "Een foutmelding tonen",
+    "loading": "Statuscontrole laden…"
   },
   "errors": {
     "title": "Er is iets misgegaan",
@@ -72,7 +75,8 @@
     "serviceUnavailable": "De dienst is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
     "internalServerError": "De server had een probleem. Probeer het later opnieuw.",
     "network": "We konden de server niet bereiken. Controleer je verbinding.",
-    "unknown": "Er is iets onverwachts gebeurd. Probeer het opnieuw."
+    "unknown": "Er is iets onverwachts gebeurd. Probeer het opnieuw.",
+    "retry": "Opnieuw proberen"
   },
   "offline": {
     "title": "Je bent offline",
@@ -143,7 +147,9 @@
     "passkeyCreated": "Toegevoegd op {date}",
     "passkeyAdded": "Passkey toegevoegd",
     "passkeyRemoved": "Passkey verwijderd",
-    "passkeyError": "De passkey-bewerking is niet gelukt. Probeer het opnieuw."
+    "passkeyError": "De passkey-bewerking is niet gelukt. Probeer het opnieuw.",
+    "loading": "Account laden…",
+    "noPasskeysDescription": "Voeg een passkey toe om in te loggen zonder op een e-maillink te wachten."
   },
   "webhooks": {
     "title": "Webhooks",
@@ -200,7 +206,9 @@
     "responseStatus": "HTTP {status}",
     "deliveryError": "Fout: {message}",
     "showDeliveries": "Leveringen tonen",
-    "hideDeliveries": "Leveringen verbergen"
+    "hideDeliveries": "Leveringen verbergen",
+    "emptyDescription": "Voeg een endpoint toe om ondertekende gebeurtenissen te ontvangen wanneer je gegevens wijzigen.",
+    "deliveriesEmptyDescription": "Leveringspogingen verschijnen hier zodra de webhook afgaat."
   },
   "tokens": {
     "title": "API-tokens",
@@ -237,7 +245,8 @@
     "neverUsed": "Nooit gebruikt",
     "revoked": "Ingetrokken",
     "revoke": "Intrekken",
-    "revoking": "Intrekken…"
+    "revoking": "Intrekken…",
+    "emptyDescription": "Maak een token aan om de publieke API aan te roepen vanuit scripts en de desktopapp."
   },
   "budgets": {
     "burn": {
@@ -503,7 +512,8 @@
       "estimateHint": "Optioneel, bijvoorbeeld 1.5 voor anderhalf uur.",
       "billable": "Factureerbaar",
       "estimated": "Schatting {hours} u",
-      "showArchived": "Gearchiveerde taken tonen"
+      "showArchived": "Gearchiveerde taken tonen",
+      "emptyDescription": "Voeg een taak toe om schattingen en een eigen tarief voor dit project bij te houden."
     },
     "budget": {
       "title": "Budget",
@@ -1020,6 +1030,7 @@
     "roundingScopeOptions": {
       "entry": "Elke boeking",
       "line": "Factuurregel"
-    }
+    },
+    "emptyDescription": "Voeg een klant toe met valuta en tarief om tijd te factureren."
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@fairhour/ui";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTimeZone, useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
@@ -96,17 +97,28 @@ export function BudgetBurn({ project, budget }: BudgetBurnProps) {
   });
 
   if (entriesQuery.isLoading || (needsRate && rateQuery.isLoading)) {
-    return <p className="text-sm text-muted-foreground">{t("burn.loading")}</p>;
+    return (
+      <div role="status" className="space-y-2">
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-2 w-full" />
+        <span className="sr-only">{t("burn.loading")}</span>
+      </div>
+    );
   }
 
   const status: BudgetStatusDto | undefined = statusQuery.data;
   if (status === undefined) {
     const waiting = consumedInput !== null && statusQuery.isPending;
-    return (
-      <p className="text-sm text-muted-foreground">
-        {waiting ? t("burn.loading") : t("burn.unavailable")}
-      </p>
-    );
+    if (waiting) {
+      return (
+        <div role="status" className="space-y-2">
+          <Skeleton className="h-4 w-48" />
+          <Skeleton className="h-2 w-full" />
+          <span className="sr-only">{t("burn.loading")}</span>
+        </div>
+      );
+    }
+    return <p className="text-sm text-muted-foreground">{t("burn.unavailable")}</p>;
   }
 
   return (

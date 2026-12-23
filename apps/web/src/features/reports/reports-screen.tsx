@@ -19,6 +19,7 @@ import { ReportFiltersPanel } from "./report-filters";
 import { ReportSummary } from "./report-summary";
 import { ReportTable } from "./report-table";
 import { summarizeReport } from "./totals";
+import { CardListSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "../../lib/trpc/client";
 import { TrpcErrorToasts } from "../../lib/trpc/error-toast";
 
@@ -84,7 +85,7 @@ export function ReportsScreen() {
       />
 
       {!rangeValid ? null : reportQuery.isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <CardListSkeleton label={t("loading")} rows={3} />
       ) : groups.length === 0 ? (
         <EmptyState title={t("empty")} description={t("emptyDescription")} />
       ) : (

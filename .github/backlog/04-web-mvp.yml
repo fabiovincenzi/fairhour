@@ -374,6 +374,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-003, WEB-019]
     body: |
       Polish: every list has a helpful empty state, loading uses skeletons, errors are caught by

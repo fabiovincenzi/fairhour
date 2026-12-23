@@ -1,6 +1,14 @@
 "use client";
 
-import { Badge, Button, DurationText, FormField, Input, formatClockDuration } from "@fairhour/ui";
+import {
+  Badge,
+  Button,
+  DurationText,
+  EmptyState,
+  FormField,
+  Input,
+  formatClockDuration,
+} from "@fairhour/ui";
 import { entryDurationSeconds } from "@fairhour/core";
 import { useTranslations } from "next-intl";
 import { type SyntheticEvent, useState } from "react";
@@ -346,12 +354,7 @@ export function EntriesList({
   }
 
   if (groups.length === 0) {
-    return (
-      <div className="rounded-lg border border-dashed border-border p-6 text-center">
-        <p className="font-medium">{t("empty")}</p>
-        <p className="text-sm text-muted-foreground">{t("emptyDescription")}</p>
-      </div>
-    );
+    return <EmptyState title={t("empty")} description={t("emptyDescription")} />;
   }
 
   return (

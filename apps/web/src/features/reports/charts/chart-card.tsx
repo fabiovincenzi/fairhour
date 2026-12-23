@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@fairhour/ui";
+import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@fairhour/ui";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 
@@ -32,7 +32,10 @@ export function ChartCard({ title, description, chart, table, loading = false }:
         <p className="text-sm text-muted-foreground">{description}</p>
       </header>
       {loading ? (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <div role="status">
+          <Skeleton className="h-72 w-full" />
+          <span className="sr-only">{t("loading")}</span>
+        </div>
       ) : (
         <Tabs defaultValue="chart">
           <TabsList aria-label={title}>

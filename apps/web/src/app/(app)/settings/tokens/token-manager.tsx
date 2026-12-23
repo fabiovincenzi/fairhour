@@ -1,10 +1,11 @@
 "use client";
 
-import { Badge, Button, FormField, Input } from "@fairhour/ui";
+import { Badge, Button, EmptyState, FormField, Input } from "@fairhour/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 
+import { ListSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "@/lib/trpc/client";
 import { TrpcErrorToasts } from "@/lib/trpc/error-toast";
 
@@ -181,9 +182,9 @@ export function TokenManager() {
         </header>
 
         {list.isLoading ? (
-          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+          <ListSkeleton label={t("loading")} rows={3} />
         ) : list.data === undefined || list.data.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("empty")}</p>
+          <EmptyState title={t("empty")} description={t("emptyDescription")} />
         ) : (
           <ul className="divide-y rounded-md border">
             {list.data.items.map((token) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, DurationText, Input } from "@fairhour/ui";
+import { Badge, Button, DurationText, Input, Skeleton } from "@fairhour/ui";
 import { useTranslations } from "next-intl";
 import { type SyntheticEvent, useId, useState } from "react";
 
@@ -31,9 +31,14 @@ export function TimerWidget() {
       <h2 className="text-sm font-semibold">{t("label")}</h2>
 
       {runningEntry === null ? (
-        <span className="text-sm text-muted-foreground">
-          {timer.isLoading ? t("loading") : t("idle")}
-        </span>
+        timer.isLoading ? (
+          <div role="status" className="flex items-center">
+            <Skeleton className="h-4 w-24" />
+            <span className="sr-only">{t("loading")}</span>
+          </div>
+        ) : (
+          <span className="text-sm text-muted-foreground">{t("idle")}</span>
+        )
       ) : (
         <div className="flex min-w-0 items-center gap-2">
           <DurationText
