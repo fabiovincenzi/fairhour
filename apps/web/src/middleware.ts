@@ -22,7 +22,7 @@ export function buildContentSecurityPolicy(nonce: string, development = isDevelo
 
   const styleSources = development ? ["'self'", "'unsafe-inline'"] : ["'self'", `'nonce-${nonce}'`];
 
-  return [
+  const directives = [
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
     `style-src ${styleSources.join(" ")}`,
@@ -35,8 +35,10 @@ export function buildContentSecurityPolicy(nonce: string, development = isDevelo
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
-  ].join("; ");
+  ];
+  // Over plain http://localhost the browser would rewrite every asset to https and load nothing.
+  if (!development) directives.push("upgrade-insecure-requests");
+  return directives.join("; ");
 }
 
 /** Files served from `public/` or by a metadata route (`/sw.js`, `/manifest.webmanifest`, icons). */
