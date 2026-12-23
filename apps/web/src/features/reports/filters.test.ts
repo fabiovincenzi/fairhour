@@ -100,13 +100,13 @@ describe("parseReportFilters", () => {
     expect(filters.billable).toBe("all");
   });
 
-  it("falls back when the range is reversed", () => {
+  it("preserves a reversed explicit range instead of resetting it", () => {
     const filters = parseReportFilters(
       new URLSearchParams({ period: "week", from: "2026-04-10", to: "2026-04-01" }),
       "2026-12-23",
     );
-    expect(filters.from).toBe("2026-12-21");
-    expect(filters.to).toBe("2026-12-27");
+    expect(filters.from).toBe("2026-04-10");
+    expect(filters.to).toBe("2026-04-01");
   });
 });
 

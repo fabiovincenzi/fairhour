@@ -106,7 +106,7 @@ export function parseReportFilters(params: SearchParamsReader, today: string): R
   const rawPeriod = params.get("period");
   const from = validDate(params.get("from"));
   const to = validDate(params.get("to"));
-  const explicitRange = from !== null && to !== null && from <= to;
+  const explicitRange = from !== null && to !== null;
   const period: ReportPeriod = isReportPeriod(rawPeriod)
     ? rawPeriod
     : explicitRange
