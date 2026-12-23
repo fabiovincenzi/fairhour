@@ -1,0 +1,11 @@
+{
+  "description": "First-load JavaScript budget for apps/web in uncompressed bytes, measured by Next.js in .next/diagnostics/route-bundle-stats.json. Routes not listed use defaultBytes. Raise a budget only with a reason in the pull request.",
+  "defaultBytes": 950000,
+  "routes": {
+    "/": 950000,
+    "/entries": 1100000,
+    "/projects": 950000,
+    "/projects/[id]": 1150000,
+    "/reports": 1600000
+  }
+}
