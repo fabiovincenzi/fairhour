@@ -14,6 +14,7 @@ import {
   type ReportFilters,
 } from "./filters";
 import { ReportCharts } from "./charts/report-charts";
+import { ReportExportButtons } from "./export/export-buttons";
 import { ReportFiltersPanel } from "./report-filters";
 import { ReportSummary } from "./report-summary";
 import { ReportTable } from "./report-table";
@@ -64,9 +65,12 @@ export function ReportsScreen() {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("description")}</p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("description")}</p>
+        </div>
+        <ReportExportButtons filters={filters} />
       </header>
 
       <ReportFiltersPanel

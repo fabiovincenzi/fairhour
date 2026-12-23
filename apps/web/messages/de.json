@@ -898,6 +898,11 @@
         "percentAxis": "Genutzter Prozentsatz",
         "otherCurrencies": "Andere Währungen"
       }
+    },
+    "export": {
+      "label": "Exportieren",
+      "pdf": "Als PDF exportieren",
+      "csv": "Als CSV exportieren"
     }
   },
   "share": {

@@ -898,6 +898,11 @@
         "percentAxis": "Gebruikt percentage",
         "otherCurrencies": "Andere valuta"
       }
+    },
+    "export": {
+      "label": "Exporteren",
+      "pdf": "Exporteer PDF",
+      "csv": "Exporteer CSV"
     }
   },
   "share": {
