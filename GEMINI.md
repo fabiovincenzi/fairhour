@@ -110,8 +110,8 @@ Never copy AGPL code into an MIT package (ADR-0002, enforced by `pnpm license:ch
   (tests check this). They must keep passing the conformance suite and golden fixtures; update a
   snapshot only when the issue asks for that change. Tax rules cite their legal source in code
   comments and in `docs/tax-packs/<country>.md`.
-- No hard-coded UI strings (next-intl, English source, every key in all six locales: de, en, es,
-  fr, it, nl). No PII or secrets in logs.
+- No hard-coded UI strings (next-intl, English source, every key in every locale file in
+  `apps/web/messages/`: de, en, es, fr, it, nl, pt-BR). No PII or secrets in logs.
 - Files kebab-case; tests `*.test.ts` next to the code. Write tests with the code and keep the
   coverage thresholds. **Never skip, weaken or delete a test** to get green.
 - Do not add dependencies unless the issue needs one. Code and comments in English. Follow the

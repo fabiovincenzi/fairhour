@@ -10,7 +10,7 @@ engine (Italy is the reference pack). Tagline: _Every hour, fairly billed._
 
 | Path                         | What lives there                                                               |
 | ---------------------------- | ------------------------------------------------------------------------------ |
-| `apps/web`                   | Next.js (App Router) web app + PWA, tRPC client, next-intl (6 locales)         |
+| `apps/web`                   | Next.js (App Router) web app + PWA, tRPC client, next-intl (7 locales)         |
 | `apps/desktop`               | Tauri 2 companion (tray timer, idle detection, activity suggestions)           |
 | `apps/docs`                  | Starlight documentation site (GitHub Pages, base `/fairhour/`)                 |
 | `packages/money`             | Exact money/decimal arithmetic on `bigint` minor units (MIT)                   |
