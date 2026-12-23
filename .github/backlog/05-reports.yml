@@ -130,6 +130,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [REP-002, REP-004, REP-005]
     body: |
       Download the current report as a PDF timesheet or CSV, and attach the timesheet to an

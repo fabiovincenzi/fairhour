@@ -27,6 +27,7 @@
     "@fairhour/core": "workspace:*",
     "@fairhour/db": "workspace:*",
     "@fairhour/money": "workspace:*",
+    "@fairhour/pdf": "workspace:*",
     "@fairhour/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "@trpc/client": "11.35.0",

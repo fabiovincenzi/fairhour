@@ -898,6 +898,11 @@
         "percentAxis": "Percent used",
         "otherCurrencies": "Other currencies"
       }
+    },
+    "export": {
+      "label": "Export",
+      "pdf": "Export PDF",
+      "csv": "Export CSV"
     }
   },
   "share": {
