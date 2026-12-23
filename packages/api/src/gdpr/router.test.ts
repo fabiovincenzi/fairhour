@@ -117,6 +117,26 @@ describe("GDPR router", () => {
     expect(received).toEqual({ userId: "user-1", request: { confirmation: "DELETE" } });
   });
 
+  it("refuses account deletion in demo mode", async () => {
+    let called = false;
+    const createCaller = callerFor(
+      serviceWith({
+        deleteAccount: () => {
+          called = true;
+          return Promise.resolve(deletion);
+        },
+      }),
+    );
+
+    await expect(
+      createCaller({ ...authed, demoMode: true }).deleteAccount({ confirmation: "DELETE" }),
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "Account deletion is disabled in demo mode",
+    });
+    expect(called).toBe(false);
+  });
+
   it("rejects an invalid confirmation with BAD_REQUEST before deleting", async () => {
     let called = false;
     const createCaller = callerFor(

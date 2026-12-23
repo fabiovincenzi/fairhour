@@ -258,6 +258,18 @@
       "close": "Melding sluiten"
     }
   },
+  "timer": {
+    "label": "Timer",
+    "loading": "Timer laden…",
+    "idle": "Geen timer actief",
+    "running": "Actief",
+    "description": "Beschrijving",
+    "descriptionPlaceholder": "Waar werk je aan?",
+    "start": "Timer starten",
+    "starting": "Starten…",
+    "stop": "Timer stoppen",
+    "stopping": "Stoppen…"
+  },
   "projects": {
     "title": "Projecten",
     "description": "Groepeer projecten per klant en beheer taken, tarieven en budgetten.",

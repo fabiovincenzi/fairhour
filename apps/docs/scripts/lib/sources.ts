@@ -58,6 +58,7 @@ export const FILES: readonly FileSource[] = [
     route: "self-hosting/troubleshooting",
     order: 7,
   },
+  { file: "docs/self-hosting/demo.md", route: "self-hosting/demo", order: 8 },
   { file: "docs/self-hosting/environment.md", route: "self-hosting/environment", order: 9 },
   // The environment reference is generated from the example file: it cannot drift.
   {

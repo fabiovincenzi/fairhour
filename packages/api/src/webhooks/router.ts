@@ -8,6 +8,7 @@ import {
 } from "@fairhour/db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { assertDemoModeAllows } from "../demo-mode";
 import { permittedProcedure } from "../permissions";
 import { router } from "../trpc";
 import {
@@ -137,6 +138,7 @@ export const webhooksRouter = router({
     .input(webhookCreateInput)
     .output(webhookSecretOutput)
     .mutation(async ({ ctx, input }) => {
+      assertDemoModeAllows(ctx.demoMode, "Webhook management");
       await validateUrl(input.url);
       const created = await workspaceScope(ctx)
         .repository(WebhooksRepository)
@@ -148,6 +150,7 @@ export const webhooksRouter = router({
     .input(webhookUpdateInput)
     .output(webhookOutput)
     .mutation(async ({ ctx, input }) => {
+      assertDemoModeAllows(ctx.demoMode, "Webhook management");
       const { id, ...patch } = input;
       if (patch.url !== undefined) await validateUrl(patch.url);
       const webhook = await workspaceScope(ctx)
@@ -160,6 +163,7 @@ export const webhooksRouter = router({
     .input(idInput)
     .output(webhookOutput)
     .mutation(async ({ ctx, input }) => {
+      assertDemoModeAllows(ctx.demoMode, "Webhook management");
       const webhook = await workspaceScope(ctx).repository(WebhooksRepository).archive(input.id);
       return toWebhookDto(webhook);
     }),
@@ -168,6 +172,7 @@ export const webhooksRouter = router({
     .input(idInput)
     .output(webhookSecretOutput)
     .mutation(async ({ ctx, input }) => {
+      assertDemoModeAllows(ctx.demoMode, "Webhook management");
       const rotated = await workspaceScope(ctx)
         .repository(WebhooksRepository)
         .rotateSecret(input.id);

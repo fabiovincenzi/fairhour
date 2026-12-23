@@ -5,11 +5,13 @@ import { budgetsRouter } from "./budgets";
 import { clientsRouter } from "./clients";
 import { entriesRouter } from "./entries";
 import { expensesRouter } from "./expenses";
+import { invoicesRouter } from "./invoices";
 import { projectsRouter } from "./projects";
 import { ratesRouter } from "./rates";
 import { tagsRouter } from "./tags";
 import { tasksRouter } from "./tasks";
 import { taxPacksRouter } from "./tax-packs";
+import { taxProfilesRouter } from "./tax-profiles";
 import { timerRouter } from "./timer";
 import { webhooksRouter } from "../webhooks/router";
 
@@ -20,6 +22,8 @@ export * from "./tags";
 export * from "./tasks";
 export * from "./entries";
 export * from "./timer";
+export * from "./invoices";
+export * from "./tax-profiles";
 
 /**
  * The API root router. Add one property per domain router here; never reorder the existing ones
@@ -28,6 +32,7 @@ export * from "./timer";
 export const appRouter = router({
   health: healthProcedure,
   taxPacks: taxPacksRouter,
+  taxProfiles: taxProfilesRouter,
   gdpr: createGdprRouter(),
   clients: clientsRouter,
   projects: projectsRouter,
@@ -40,6 +45,7 @@ export const appRouter = router({
   expenses: expensesRouter,
   entries: entriesRouter,
   timer: timerRouter,
+  invoices: invoicesRouter,
 });
 
 export type AppRouter = typeof appRouter;

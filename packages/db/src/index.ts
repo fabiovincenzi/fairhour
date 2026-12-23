@@ -7,3 +7,4 @@ export * from "./client.ts";
 export * from "./env.ts";
 export * from "./migrate.ts";
 export * from "./repositories/index.ts";
+export { demoModeSchema } from "./seed/demo/mode.ts";

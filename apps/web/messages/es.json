@@ -258,6 +258,18 @@
       "close": "Cerrar notificación"
     }
   },
+  "timer": {
+    "label": "Temporizador",
+    "loading": "Cargando temporizador…",
+    "idle": "No hay temporizador en marcha",
+    "running": "En marcha",
+    "description": "Descripción",
+    "descriptionPlaceholder": "¿En qué estás trabajando?",
+    "start": "Iniciar temporizador",
+    "starting": "Iniciando…",
+    "stop": "Detener temporizador",
+    "stopping": "Deteniendo…"
+  },
   "projects": {
     "title": "Proyectos",
     "description": "Agrupa proyectos por cliente y gestiona tareas, tarifas y presupuestos.",

@@ -258,6 +258,18 @@
       "close": "Close notification"
     }
   },
+  "timer": {
+    "label": "Timer",
+    "loading": "Loading timer…",
+    "idle": "No timer running",
+    "running": "Running",
+    "description": "Description",
+    "descriptionPlaceholder": "What are you working on?",
+    "start": "Start timer",
+    "starting": "Starting…",
+    "stop": "Stop timer",
+    "stopping": "Stopping…"
+  },
   "projects": {
     "title": "Projects",
     "description": "Group projects by client, manage tasks, rates and budgets.",
