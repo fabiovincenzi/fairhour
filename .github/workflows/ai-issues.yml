@@ -18,7 +18,8 @@ name: AI implements issues
 # It never touches an issue another agent handles: `agent: claude` (Claude on GitHub),
 # `agent: human`, `status: in-progress`, or one an open pull request already references. It claims
 # each issue with `status: in-progress`. `ai-pr` marks issues with an AI pull request,
-# `ai-fallito` the ones it could not do (remove the label to retry).
+# `ai-fallito` the ones it could not do (remove the label to retry). Its tokens cannot push
+# workflow files, so an issue whose Files line names `.github/workflows/` gets `agent: human`.
 #
 # Needs the DEEPSEEK_API_KEY and GH_PAT secrets (fine-grained PAT for this repository: contents,
 # pull requests and issues read/write) and the GIT_NAME / GIT_EMAIL variables (author and DCO
@@ -64,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      issues: read
+      issues: write # labels the issues the AI cannot do (workflow files)
       pull-requests: read
     outputs:
       issues: ${{ steps.list.outputs.issues }}
@@ -101,18 +102,31 @@ jobs:
             echo "issues=[]" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          issues=$(gh issue list --state open --limit 500 --json number,author,labels,milestone)
+          issues=$(gh issue list --state open --limit 500 --json number,author,labels,milestone,body)
+          skip='["type: epic", "agent: claude", "agent: human", "status: in-progress", "ai-pr", "ai-fallito"]'
+          # The AI workflows push without the workflows permission and drop any change under
+          # .github/workflows, so an issue whose Files line names one can only end half done.
+          workflow_re='Files:([^\n]|\n(?!\n))*\.github/workflows/'
+          for n in $(jq -r --arg owner "$OWNER" --argjson skip "$skip" --arg re "$workflow_re" '.[]
+              | select(.author.login == "app/github-actions" or .author.login == $owner)
+              | [.labels[].name] as $l | select(any($skip[]; . as $s | $l | index($s)) | not)
+              | select((.body // "") | test($re)) | .number' <<< "$issues"); do
+            echo "::notice::Issue #$n changes a workflow file, which the AI cannot push: labeled agent: human."
+            gh issue edit "$n" --add-label "agent: human"
+            gh issue comment "$n" --body "🤖 This issue changes a file in \`.github/workflows/\`, which the AI workflows cannot push, so it is labeled \`agent: human\`. Remove the label once the Files line no longer needs a workflow change."
+          done
           # Issue numbers an open pull request references (#N in title/body, issue-N in its branch).
-          list=$(jq -c --arg owner "$OWNER" --arg only "$ONLY" --argjson max "$slots" --argjson prs "$prs" '
+          list=$(jq -c --arg owner "$OWNER" --arg only "$ONLY" --argjson max "$slots" --argjson prs "$prs" \
+              --argjson skip "$skip" --arg re "$workflow_re" '
             ([$prs[] | (.title + "\n" + (.body // "") + "\n" + .headRefName)
               | scan("(?:#|issue-)([0-9]+)") | .[0] | tonumber]) as $taken
-            | ["type: epic", "agent: claude", "agent: human", "status: in-progress", "ai-pr", "ai-fallito"] as $skip
             | [ .[]
                 | . as $i | [.labels[].name] as $l
                 | select(
                     ($i.author.login == "app/github-actions" and ($l | index("status: ready")))
                     or ($i.author.login == $owner and ($l | index("status: blocked") | not)))
                 | select(any($skip[]; . as $s | $l | index($s)) | not)
+                | select((.body // "") | test($re) | not)
                 | select(($taken | index($i.number)) | not)
                 | select($only == "" or ($i.number | tostring) == $only)
                 # Phase first (milestone "v0.3 ..." before "v0.10 ..."), then priority, then age.
