@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isEditableTarget, shortcutForEvent, type KeyEventLike } from "./shortcuts";
+import { isEditableTarget, SHORTCUTS, shortcutForEvent, type KeyEventLike } from "./shortcuts";
 
 function event(overrides: Partial<KeyEventLike> = {}): KeyEventLike {
   return {
@@ -15,6 +15,14 @@ function event(overrides: Partial<KeyEventLike> = {}): KeyEventLike {
     ...overrides,
   };
 }
+
+describe("SHORTCUTS", () => {
+  it("lists every shortcut action once", () => {
+    const actions = SHORTCUTS.map((shortcut) => shortcut.action);
+    expect(actions).toEqual(["open-palette", "toggle-timer", "new-entry", "show-shortcuts"]);
+    expect(new Set(actions).size).toBe(actions.length);
+  });
+});
 
 describe("isEditableTarget", () => {
   it("recognises form controls and editable content", () => {

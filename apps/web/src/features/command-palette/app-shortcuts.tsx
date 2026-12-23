@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { CommandPalette } from "./command-palette";
 import { shortcutForEvent } from "./shortcuts";
-import { ShortcutsDialog } from "./shortcuts-dialog";
+import { HelpDialog } from "./help-dialog";
 import { QuickAddDialog } from "../quick-add/quick-add-dialog";
 import { useTimer } from "../timer/use-timer";
 
@@ -84,7 +84,7 @@ export function AppShortcuts() {
         }}
       />
       <QuickAddDialog open={quickAddOpen} onOpenChange={setQuickAddOpen} />
-      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <HelpDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </>
   );
 }

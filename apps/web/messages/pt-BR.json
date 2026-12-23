@@ -829,6 +829,16 @@
       "timer": "Iniciar ou parar o cronômetro",
       "newEntry": "Nova entrada",
       "help": "Mostrar atalhos de teclado"
+    },
+    "help": {
+      "title": "Atalhos de teclado",
+      "description": "Trabalhe mais rápido sem tirar as mãos do teclado.",
+      "shortcuts": {
+        "palette": "Abrir a paleta de comandos",
+        "timer": "Iniciar ou parar o cronômetro",
+        "newEntry": "Nova entrada",
+        "help": "Mostrar atalhos de teclado"
+      }
     }
   },
   "quickAdd": {
