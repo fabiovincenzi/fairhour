@@ -243,7 +243,8 @@ items:
       billing mode and rounding; archive and delete with undo.
 
       Files: `apps/web/src/app/(app)/clients/**`, `apps/web/src/features/clients/**`, keys under
-      `clients.*` in `apps/web/messages/{en,it}.json`. Owner: `implementer`.
+      `clients.*` in every `apps/web/messages/*.json` (`pnpm i18n:check` needs all locales; add the
+      new keys without reordering the existing ones). Owner: `implementer`.
     acceptance:
       - "Create, edit, archive and delete (with undo) for clients"
       - "E2E for the create → edit → archive flow with axe checks"
