@@ -7,6 +7,7 @@ import { entriesRouter } from "./entries";
 import { expensesRouter } from "./expenses";
 import { projectsRouter } from "./projects";
 import { ratesRouter } from "./rates";
+import { reportsRouter } from "./reports";
 import { tagsRouter } from "./tags";
 import { tasksRouter } from "./tasks";
 import { taxPacksRouter } from "./tax-packs";
@@ -20,6 +21,7 @@ export * from "./tags";
 export * from "./tasks";
 export * from "./entries";
 export * from "./timer";
+export * from "./reports";
 
 /**
  * The API root router. Add one property per domain router here; never reorder the existing ones
@@ -40,6 +42,7 @@ export const appRouter = router({
   expenses: expensesRouter,
   entries: entriesRouter,
   timer: timerRouter,
+  reports: reportsRouter,
 });
 
 export type AppRouter = typeof appRouter;
