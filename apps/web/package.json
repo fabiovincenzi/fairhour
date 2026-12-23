@@ -19,6 +19,7 @@
     "test": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
+    "perf:budget": "node scripts/check-perf-budget.ts",
     "clean": "node --eval \"for (const d of ['.next', 'coverage', 'playwright-report', 'test-results']) fs.rmSync(d, { recursive: true, force: true })\""
   },
   "dependencies": {

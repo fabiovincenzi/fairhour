@@ -181,6 +181,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm build
+      # Reads the route sizes the build just wrote; budgets in apps/web/perf-budget.json.
+      - name: First-load JS budget
+        run: pnpm --filter @fairhour/web perf:budget
 
   # Single required check for branch protection.
   ci-ok:
