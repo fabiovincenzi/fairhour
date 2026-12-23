@@ -544,5 +544,154 @@
       "action": "Ongedaan maken",
       "dismiss": "Sluiten"
     }
+  },
+  "taxProfile": {
+    "title": "Belastingprofiel",
+    "description": "Kies het belastingpakket en stel in hoe facturen voor deze werkruimte worden berekend.",
+    "pack": "Belastingpakket",
+    "packHint": "Het pakket bepaalt de landregels, btw en inhouding op elke factuur.",
+    "anyCountry": "Elk land",
+    "formTitle": "Configuratie",
+    "loading": "Belastingprofiel laden…",
+    "loadingForm": "Configuratie laden…",
+    "noProfileTitle": "Nog geen belastingprofiel",
+    "noProfileDescription": "Er is geen standaardbelastingprofiel gevonden in deze werkruimte.",
+    "noPacks": "Er zijn geen belastingpakketten geïnstalleerd.",
+    "save": "Configuratie opslaan",
+    "saving": "Opslaan…",
+    "saved": "Configuratie opgeslagen.",
+    "invalidForm": "Corrigeer de gemarkeerde velden en probeer het opnieuw.",
+    "saveFailed": "De configuratie kon niet worden opgeslagen. Controleer de waarden en probeer het opnieuw.",
+    "configureField": "{field} configureren",
+    "addItem": "{field} toevoegen",
+    "removeItem": "{field} {index} verwijderen",
+    "selectOption": "Selecteer…",
+    "fields": {
+      "taxLabel": "Belastinglabel",
+      "tax": "Belasting",
+      "rate": "Tarief",
+      "allowedLineRates": "Toegestane regeltarieven",
+      "note": "Opmerking",
+      "exemptNote": "Opmerking bij vrijstelling",
+      "reverseCharge": "Verleggingsregeling",
+      "mode": "Modus",
+      "supplierCountry": "Land van leverancier",
+      "withholding": "Bronheffing",
+      "label": "Label",
+      "appliesTo": "Van toepassing op",
+      "rounding": "Afronding",
+      "taxScope": "Bereik van belastingafronding",
+      "documentNote": "Documentopmerking",
+      "regime": "Stelsel",
+      "socialSecurity": "Sociale zekerheid",
+      "rivalsa": "INPS-toeslag",
+      "preset": "Beroepsfonds",
+      "tipoCassa": "TipoCassa-code",
+      "name": "Naam",
+      "generalExpenses": "Algemene kosten",
+      "stampDuty": "Zegelrecht",
+      "charge": "Belasting",
+      "noWithholdingNote": "Opmerking zonder bronheffing",
+      "wording": "Juridische formulering",
+      "vat": "Btw-formulering",
+      "noWithholding": "Formulering zonder bronheffing",
+      "revenueTracker": "Omzetbewaking",
+      "warningRatio": "Waarschuwingsdrempel",
+      "enabled": "Ingeschakeld",
+      "baseShare": "Grondslagdeel",
+      "tipoRitenuta": "TipoRitenuta-code",
+      "causalePagamento": "CausalePagamento-code",
+      "splitPayment": "Gesplitste betaling",
+      "kind": "Soort"
+    },
+    "options": {
+      "regime": {
+        "forfettario": "Forfettario",
+        "ordinario": "Ordinario"
+      },
+      "tax": {
+        "rate": "Tarief",
+        "none": "Geen belasting"
+      },
+      "socialSecurity": {
+        "none": "Geen",
+        "inps-gestione-separata": "INPS Gestione Separata",
+        "cassa": "Beroepsfonds",
+        "preset": {
+          "cassa-forense": "Cassa Forense",
+          "cnpadc": "CNPADC",
+          "cipag": "CIPAG",
+          "inarcassa": "Inarcassa",
+          "cnpr": "CNPR",
+          "enpacl": "ENPACL",
+          "eppi": "EPPI",
+          "epap": "EPAP",
+          "enpab": "ENPAB",
+          "enpapi": "ENPAPI",
+          "enpap": "ENPAP",
+          "custom": "Eigen fonds"
+        }
+      },
+      "stampDuty": {
+        "charge": {
+          "client": "Aan klant berekend",
+          "absorbed": "Gedragen"
+        }
+      },
+      "noWithholdingNote": {
+        "when-withholding-agent": "Wanneer de klant inhoudingsplichtige is",
+        "always": "Altijd",
+        "never": "Nooit"
+      },
+      "withholding": {
+        "tipoRitenuta": {
+          "RT01": "Natuurlijke persoon (RT01)",
+          "RT02": "Rechtspersoon (RT02)"
+        },
+        "appliesTo": {
+          "withholding-agents": "Inhoudingsplichtige klanten",
+          "business-clients": "Zakelijke klanten"
+        }
+      },
+      "splitPayment": {
+        "auto": "Automatisch",
+        "never": "Nooit"
+      },
+      "reverseCharge": {
+        "mode": {
+          "off": "Uit",
+          "foreign-business-clients": "Buitenlandse zakelijke klanten"
+        }
+      },
+      "rounding": {
+        "mode": {
+          "halfUp": "Half omhoog",
+          "halfEven": "Half even",
+          "halfDown": "Half omlaag",
+          "up": "Omhoog",
+          "down": "Omlaag",
+          "ceiling": "Naar boven",
+          "floor": "Naar beneden"
+        },
+        "taxScope": {
+          "per-document": "Per document",
+          "per-line": "Per regel"
+        }
+      }
+    },
+    "validation": {
+      "required": "Dit veld is verplicht.",
+      "invalidType": "Voer een geldige waarde in.",
+      "invalidOption": "Kies een van de toegestane opties.",
+      "pattern": "De waarde heeft een onverwacht formaat.",
+      "tooShort": "Gebruik minstens {min} tekens.",
+      "tooLong": "Gebruik hoogstens {max} tekens.",
+      "tooManyItems": "Voeg hoogstens {max} items toe.",
+      "tooFewItems": "Voeg minstens {min} items toe.",
+      "belowMinimum": "Voer minstens {min} in.",
+      "aboveMaximum": "Voer hoogstens {max} in.",
+      "notAllowed": "Dit veld is niet toegestaan.",
+      "invalid": "Controleer deze waarde."
+    }
   }
 }

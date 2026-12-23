@@ -544,5 +544,154 @@
       "action": "Undo",
       "dismiss": "Dismiss"
     }
+  },
+  "taxProfile": {
+    "title": "Tax profile",
+    "description": "Choose the tax pack and configure how invoices are computed for this workspace.",
+    "pack": "Tax pack",
+    "packHint": "The pack sets the country rules, VAT and withholding applied to every invoice.",
+    "anyCountry": "Any country",
+    "formTitle": "Configuration",
+    "loading": "Loading tax profile…",
+    "loadingForm": "Loading configuration…",
+    "noProfileTitle": "No tax profile yet",
+    "noProfileDescription": "No default tax profile was found in this workspace.",
+    "noPacks": "No tax packs are installed.",
+    "save": "Save configuration",
+    "saving": "Saving…",
+    "saved": "Configuration saved.",
+    "invalidForm": "Fix the highlighted fields and try again.",
+    "saveFailed": "Could not save the configuration. Check the values and try again.",
+    "configureField": "Configure {field}",
+    "addItem": "Add {field}",
+    "removeItem": "Remove {field} {index}",
+    "selectOption": "Select…",
+    "fields": {
+      "taxLabel": "Tax label",
+      "tax": "Tax",
+      "rate": "Rate",
+      "allowedLineRates": "Allowed line rates",
+      "note": "Note",
+      "exemptNote": "Exemption note",
+      "reverseCharge": "Reverse charge",
+      "mode": "Mode",
+      "supplierCountry": "Supplier country",
+      "withholding": "Withholding tax",
+      "label": "Label",
+      "appliesTo": "Applies to",
+      "rounding": "Rounding",
+      "taxScope": "Tax rounding scope",
+      "documentNote": "Document note",
+      "regime": "Regime",
+      "socialSecurity": "Social security",
+      "rivalsa": "INPS rivalsa",
+      "preset": "Professional fund",
+      "tipoCassa": "TipoCassa code",
+      "name": "Name",
+      "generalExpenses": "General expenses",
+      "stampDuty": "Stamp duty",
+      "charge": "Charge",
+      "noWithholdingNote": "No-withholding note",
+      "wording": "Legal wording",
+      "vat": "VAT wording",
+      "noWithholding": "No-withholding wording",
+      "revenueTracker": "Revenue tracker",
+      "warningRatio": "Warning threshold",
+      "enabled": "Enabled",
+      "baseShare": "Base share",
+      "tipoRitenuta": "TipoRitenuta code",
+      "causalePagamento": "CausalePagamento code",
+      "splitPayment": "Split payment",
+      "kind": "Kind"
+    },
+    "options": {
+      "regime": {
+        "forfettario": "Forfettario",
+        "ordinario": "Ordinario"
+      },
+      "tax": {
+        "rate": "Rate",
+        "none": "No tax"
+      },
+      "socialSecurity": {
+        "none": "None",
+        "inps-gestione-separata": "INPS Gestione Separata",
+        "cassa": "Professional fund",
+        "preset": {
+          "cassa-forense": "Cassa Forense",
+          "cnpadc": "CNPADC",
+          "cipag": "CIPAG",
+          "inarcassa": "Inarcassa",
+          "cnpr": "CNPR",
+          "enpacl": "ENPACL",
+          "eppi": "EPPI",
+          "epap": "EPAP",
+          "enpab": "ENPAB",
+          "enpapi": "ENPAPI",
+          "enpap": "ENPAP",
+          "custom": "Custom fund"
+        }
+      },
+      "stampDuty": {
+        "charge": {
+          "client": "Charged to client",
+          "absorbed": "Absorbed"
+        }
+      },
+      "noWithholdingNote": {
+        "when-withholding-agent": "When the client is a withholding agent",
+        "always": "Always",
+        "never": "Never"
+      },
+      "withholding": {
+        "tipoRitenuta": {
+          "RT01": "Natural person (RT01)",
+          "RT02": "Legal person (RT02)"
+        },
+        "appliesTo": {
+          "withholding-agents": "Withholding-agent clients",
+          "business-clients": "Business clients"
+        }
+      },
+      "splitPayment": {
+        "auto": "Automatic",
+        "never": "Never"
+      },
+      "reverseCharge": {
+        "mode": {
+          "off": "Off",
+          "foreign-business-clients": "Foreign business clients"
+        }
+      },
+      "rounding": {
+        "mode": {
+          "halfUp": "Half up",
+          "halfEven": "Half even",
+          "halfDown": "Half down",
+          "up": "Up",
+          "down": "Down",
+          "ceiling": "Ceiling",
+          "floor": "Floor"
+        },
+        "taxScope": {
+          "per-document": "Per document",
+          "per-line": "Per line"
+        }
+      }
+    },
+    "validation": {
+      "required": "This field is required.",
+      "invalidType": "Enter a valid value.",
+      "invalidOption": "Choose one of the allowed options.",
+      "pattern": "The value has an unexpected format.",
+      "tooShort": "Use at least {min} characters.",
+      "tooLong": "Use at most {max} characters.",
+      "tooManyItems": "Add at most {max} items.",
+      "tooFewItems": "Add at least {min} items.",
+      "belowMinimum": "Enter at least {min}.",
+      "aboveMaximum": "Enter at most {max}.",
+      "notAllowed": "This field is not allowed.",
+      "invalid": "Check this value."
+    }
   }
 }

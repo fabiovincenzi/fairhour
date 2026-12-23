@@ -544,5 +544,154 @@
       "action": "Annuler",
       "dismiss": "Fermer"
     }
+  },
+  "taxProfile": {
+    "title": "Profil fiscal",
+    "description": "Choisissez le pack fiscal et configurez le calcul des factures pour cet espace de travail.",
+    "pack": "Pack fiscal",
+    "packHint": "Le pack définit les règles du pays, la TVA et la retenue appliquées à chaque facture.",
+    "anyCountry": "Tous les pays",
+    "formTitle": "Configuration",
+    "loading": "Chargement du profil fiscal…",
+    "loadingForm": "Chargement de la configuration…",
+    "noProfileTitle": "Aucun profil fiscal pour l'instant",
+    "noProfileDescription": "Aucun profil fiscal par défaut n'a été trouvé dans cet espace de travail.",
+    "noPacks": "Aucun pack fiscal n'est installé.",
+    "save": "Enregistrer la configuration",
+    "saving": "Enregistrement…",
+    "saved": "Configuration enregistrée.",
+    "invalidForm": "Corrigez les champs signalés et réessayez.",
+    "saveFailed": "Impossible d'enregistrer la configuration. Vérifiez les valeurs et réessayez.",
+    "configureField": "Configurer {field}",
+    "addItem": "Ajouter {field}",
+    "removeItem": "Supprimer {field} {index}",
+    "selectOption": "Sélectionnez…",
+    "fields": {
+      "taxLabel": "Libellé de la taxe",
+      "tax": "Taxe",
+      "rate": "Taux",
+      "allowedLineRates": "Taux de ligne autorisés",
+      "note": "Note",
+      "exemptNote": "Note d'exonération",
+      "reverseCharge": "Autoliquidation",
+      "mode": "Mode",
+      "supplierCountry": "Pays du fournisseur",
+      "withholding": "Retenue à la source",
+      "label": "Libellé",
+      "appliesTo": "S'applique à",
+      "rounding": "Arrondi",
+      "taxScope": "Portée de l'arrondi de la taxe",
+      "documentNote": "Note du document",
+      "regime": "Régime",
+      "socialSecurity": "Protection sociale",
+      "rivalsa": "Rivalsa INPS",
+      "preset": "Caisse professionnelle",
+      "tipoCassa": "Code TipoCassa",
+      "name": "Nom",
+      "generalExpenses": "Frais généraux",
+      "stampDuty": "Droit de timbre",
+      "charge": "Imputation",
+      "noWithholdingNote": "Note sans retenue",
+      "wording": "Mention légale",
+      "vat": "Mention TVA",
+      "noWithholding": "Mention sans retenue",
+      "revenueTracker": "Suivi du chiffre d'affaires",
+      "warningRatio": "Seuil d'alerte",
+      "enabled": "Activé",
+      "baseShare": "Part de base",
+      "tipoRitenuta": "Code TipoRitenuta",
+      "causalePagamento": "Code CausalePagamento",
+      "splitPayment": "Paiement fractionné",
+      "kind": "Type"
+    },
+    "options": {
+      "regime": {
+        "forfettario": "Forfettario",
+        "ordinario": "Ordinario"
+      },
+      "tax": {
+        "rate": "Taux",
+        "none": "Pas de taxe"
+      },
+      "socialSecurity": {
+        "none": "Aucune",
+        "inps-gestione-separata": "INPS Gestione Separata",
+        "cassa": "Caisse professionnelle",
+        "preset": {
+          "cassa-forense": "Cassa Forense",
+          "cnpadc": "CNPADC",
+          "cipag": "CIPAG",
+          "inarcassa": "Inarcassa",
+          "cnpr": "CNPR",
+          "enpacl": "ENPACL",
+          "eppi": "EPPI",
+          "epap": "EPAP",
+          "enpab": "ENPAB",
+          "enpapi": "ENPAPI",
+          "enpap": "ENPAP",
+          "custom": "Caisse personnalisée"
+        }
+      },
+      "stampDuty": {
+        "charge": {
+          "client": "Facturé au client",
+          "absorbed": "Absorbé"
+        }
+      },
+      "noWithholdingNote": {
+        "when-withholding-agent": "Quand le client est agent de retenue",
+        "always": "Toujours",
+        "never": "Jamais"
+      },
+      "withholding": {
+        "tipoRitenuta": {
+          "RT01": "Personne physique (RT01)",
+          "RT02": "Personne morale (RT02)"
+        },
+        "appliesTo": {
+          "withholding-agents": "Clients agents de retenue",
+          "business-clients": "Clients professionnels"
+        }
+      },
+      "splitPayment": {
+        "auto": "Automatique",
+        "never": "Jamais"
+      },
+      "reverseCharge": {
+        "mode": {
+          "off": "Désactivée",
+          "foreign-business-clients": "Clients professionnels étrangers"
+        }
+      },
+      "rounding": {
+        "mode": {
+          "halfUp": "Demi vers le haut",
+          "halfEven": "Demi au pair",
+          "halfDown": "Demi vers le bas",
+          "up": "Vers le haut",
+          "down": "Vers le bas",
+          "ceiling": "Plafond",
+          "floor": "Plancher"
+        },
+        "taxScope": {
+          "per-document": "Par document",
+          "per-line": "Par ligne"
+        }
+      }
+    },
+    "validation": {
+      "required": "Ce champ est obligatoire.",
+      "invalidType": "Saisissez une valeur valide.",
+      "invalidOption": "Choisissez l'une des options autorisées.",
+      "pattern": "La valeur a un format inattendu.",
+      "tooShort": "Utilisez au moins {min} caractères.",
+      "tooLong": "Utilisez au plus {max} caractères.",
+      "tooManyItems": "Ajoutez au plus {max} éléments.",
+      "tooFewItems": "Ajoutez au moins {min} éléments.",
+      "belowMinimum": "Saisissez au moins {min}.",
+      "aboveMaximum": "Saisissez au plus {max}.",
+      "notAllowed": "Ce champ n'est pas autorisé.",
+      "invalid": "Vérifiez cette valeur."
+    }
   }
 }

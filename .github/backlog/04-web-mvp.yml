@@ -352,6 +352,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-013, WEB-017]
     body: |
       Choose a tax pack and configure it with a form generated from the pack's JSON Schema
