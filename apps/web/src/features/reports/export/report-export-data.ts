@@ -1,8 +1,10 @@
 import {
   MissingRateError,
-  dayRateAmount,
+  RateCurrencyMismatchError,
+  dayRateDays,
   epochSeconds,
   hoursFromSeconds,
+  localDateOf,
   type ResolvedRate,
 } from "@fairhour/core";
 import {
@@ -18,7 +20,16 @@ import {
   type UserProfile,
   type WorkspaceScope,
 } from "@fairhour/db";
-import { assertCurrencyCode, extend, money, type CurrencyCode, type Money } from "@fairhour/money";
+import {
+  assertCurrencyCode,
+  divideAndRound,
+  extend,
+  minorUnitExponent,
+  money,
+  type CurrencyCode,
+  type Decimal,
+  type Money,
+} from "@fairhour/money";
 
 import { addDays, zonedDateTimeToInstant } from "../../entries/time";
 import type { ReportFilters } from "../filters";
@@ -179,39 +190,131 @@ export async function loadReportExportData(
     return pending;
   }
 
-  async function amountFor(entry: (typeof entries)[number]): Promise<Money | null> {
-    if (!entry.billable || entry.projectId === null) return null;
-    const project = projectsById.get(entry.projectId);
-    if (project === undefined) return null;
-    if (project.billingMode === "fixed") return null;
-    const unit = project.billingMode === "day-rate" ? "day" : "hour";
-    const resolved = await resolveRate(project.id, project.clientId, entry.taskId, unit);
-    if (resolved === null) return null;
-    if (project.billingMode === "hourly") {
-      return extend(resolved.rate, hoursFromSeconds(entry.durationSeconds, 8, "halfUp"), "halfUp");
-    }
-    if (project.hoursPerDay === null || project.halfDayMaxHours === null) return null;
-    return dayRateAmount(
-      [entry.durationSeconds],
-      resolved.rate,
-      {
-        kind: "day-rate",
-        hoursPerDay: project.hoursPerDay,
-        halfDayMaxHours: project.halfDayMaxHours,
-      },
-      "halfUp",
-    ).amount;
+  interface PreparedEntry {
+    readonly entry: TimeEntry;
+    readonly dayRateGroup: { readonly key: string; readonly seconds: bigint } | null;
+    readonly rate:
+      | { readonly kind: "hourly"; readonly rate: ResolvedRate }
+      | {
+          readonly kind: "day-rate";
+          readonly rate: ResolvedRate;
+          readonly key: string;
+          readonly hoursPerDay: Decimal;
+          readonly halfDayMaxHours: Decimal;
+        }
+      | null;
   }
 
-  const priced = await Promise.all(
-    entries.map(async (entry) => ({ entry, amount: await amountFor(entry) })),
+  function dayRateGroupKey(projectId: string, date: string): string {
+    return `${projectId}|${date}`;
+  }
+
+  const prepared: PreparedEntry[] = await Promise.all(
+    entries.map(async (entry): Promise<PreparedEntry> => {
+      if (!entry.billable || entry.projectId === null) {
+        return { entry, dayRateGroup: null, rate: null };
+      }
+      const project = projectsById.get(entry.projectId);
+      if (project === undefined) {
+        return { entry, dayRateGroup: null, rate: null };
+      }
+      if (project.billingMode === "fixed") {
+        return { entry, dayRateGroup: null, rate: null };
+      }
+      const dayRateKey =
+        project.billingMode === "day-rate"
+          ? dayRateGroupKey(project.id, localDateOf(entry.startedAt, timeZone))
+          : null;
+      const dayRateGroup =
+        dayRateKey === null ? null : { key: dayRateKey, seconds: entry.durationSeconds };
+      const unit = project.billingMode === "day-rate" ? "day" : "hour";
+      const resolved = await resolveRate(project.id, project.clientId, entry.taskId, unit);
+      if (resolved === null) return { entry, dayRateGroup, rate: null };
+      if (project.billingMode === "hourly") {
+        return { entry, dayRateGroup, rate: { kind: "hourly", rate: resolved } };
+      }
+      if (dayRateKey === null || project.hoursPerDay === null || project.halfDayMaxHours === null) {
+        return { entry, dayRateGroup, rate: null };
+      }
+      return {
+        entry,
+        dayRateGroup,
+        rate: {
+          kind: "day-rate",
+          rate: resolved,
+          key: dayRateKey,
+          hoursPerDay: project.hoursPerDay,
+          halfDayMaxHours: project.halfDayMaxHours,
+        },
+      };
+    }),
   );
 
+  const dayRateSeconds = new Map<string, bigint>();
+  for (const item of prepared) {
+    if (item.dayRateGroup === null) continue;
+    const current = dayRateSeconds.get(item.dayRateGroup.key) ?? 0n;
+    dayRateSeconds.set(item.dayRateGroup.key, current + item.dayRateGroup.seconds);
+  }
+
+  function splitDayRateAmount(
+    rate: ResolvedRate,
+    quantity: Decimal,
+    entrySeconds: bigint,
+    daySeconds: bigint,
+  ): Money {
+    if (daySeconds <= 0n || entrySeconds <= 0n) return money(0n, rate.rate.currency);
+    const shift = minorUnitExponent(rate.rate.currency) - rate.rate.amount.scale - quantity.scale;
+    const product = rate.rate.amount.coefficient * quantity.coefficient * entrySeconds;
+    const minor =
+      shift >= 0
+        ? divideAndRound(product * 10n ** BigInt(shift), daySeconds, "halfUp")
+        : divideAndRound(product, daySeconds * 10n ** BigInt(-shift), "halfUp");
+    return money(minor, rate.rate.currency);
+  }
+
+  const priced = prepared.map(({ entry, rate }) => {
+    if (rate === null) return { entry, amount: null };
+    if (rate.kind === "hourly") {
+      return {
+        entry,
+        amount: extend(
+          rate.rate.rate,
+          hoursFromSeconds(entry.durationSeconds, 8, "halfUp"),
+          "halfUp",
+        ),
+      };
+    }
+    const daySeconds = dayRateSeconds.get(rate.key) ?? entry.durationSeconds;
+    const quantity = dayRateDays([daySeconds], {
+      kind: "day-rate",
+      hoursPerDay: rate.hoursPerDay,
+      halfDayMaxHours: rate.halfDayMaxHours,
+    });
+    return {
+      entry,
+      amount: splitDayRateAmount(rate.rate, quantity, entry.durationSeconds, daySeconds),
+    };
+  });
+
+  const pricedCurrencies = new Set<CurrencyCode>();
+  for (const item of priced) {
+    if (item.amount !== null) pricedCurrencies.add(item.amount.currency);
+  }
+  const fallbackCurrency = resolveCurrency(workspace.defaultCurrency, "EUR");
+  const [onlyPricedCurrency] = pricedCurrencies;
   const currency =
     client !== null
-      ? resolveCurrency(client.currency, resolveCurrency(workspace.defaultCurrency, "EUR"))
-      : (priced.find((item) => item.amount !== null)?.amount?.currency ??
-        resolveCurrency(workspace.defaultCurrency, "EUR"));
+      ? resolveCurrency(client.currency, fallbackCurrency)
+      : pricedCurrencies.size === 1 && onlyPricedCurrency !== undefined
+        ? onlyPricedCurrency
+        : fallbackCurrency;
+
+  for (const item of priced) {
+    if (item.amount !== null && item.amount.currency !== currency) {
+      throw new RateCurrencyMismatchError(item.amount.currency, currency);
+    }
+  }
 
   const exportEntries: ReportExportEntry[] = priced.map(({ entry, amount }) => ({
     id: entry.id,
@@ -223,7 +326,7 @@ export async function loadReportExportData(
     durationSeconds: entry.durationSeconds,
     billable: entry.billable,
     tagNames: (entry.tagIds ?? []).map((tagId) => tagNames.get(tagId) ?? tagId),
-    amount: amount !== null && amount.currency === currency ? amount : money(0n, currency),
+    amount: amount ?? money(0n, currency),
   }));
 
   let clientSummary: ReportExportData["client"];

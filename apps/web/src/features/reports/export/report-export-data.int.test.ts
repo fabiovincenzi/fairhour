@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { RateCurrencyMismatchError } from "@fairhour/core";
 import { forWorkspace } from "@fairhour/db";
 import { createTestDatabase, type TestDatabase } from "@fairhour/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -147,6 +148,146 @@ describe("loadReportExportData", () => {
     expect(billable.entries.map((entry) => entry.description)).toEqual(["Design review"]);
     expect(billable.locale).toBe("it-IT");
     expect(billable.client.name).toBe("first client");
+  });
+
+  it("groups day-rate entries by project and local date like the report", async () => {
+    const fixture = await createWorkspaceFixture("dayrate");
+    const sql = database.sql;
+    await sql`
+      update projects
+      set billing_mode = 'day-rate', hours_per_day = 8, half_day_max_hours = 4
+      where id = ${fixture.projectId}
+    `;
+    await sql`
+      insert into rates (workspace_id, scope, unit, amount, currency)
+      values (${fixture.workspaceId}, 'workspace', 'day', '400', 'EUR')
+    `;
+    const [extra] = await sql<{ id: string }[]>`
+      insert into time_entries
+        (workspace_id, user_id, project_id, description, started_at, ended_at, duration_seconds, billable)
+      values (
+        ${fixture.workspaceId}, ${fixture.userId}, ${fixture.projectId}, 'Second block',
+        '2026-03-02T10:00:00Z'::timestamptz, '2026-03-02T12:30:00Z'::timestamptz, 9000, true
+      )
+      returning id
+    `;
+    if (extra === undefined) throw new Error("entry insert returned no row");
+
+    const scope = forWorkspace(database.db, {
+      workspaceId: fixture.workspaceId,
+      userId: fixture.userId,
+      membershipId: fixture.membershipId,
+      role: "owner",
+    });
+    const data = await loadReportExportData({
+      scope,
+      profile: {
+        id: fixture.userId,
+        name: "Day rate",
+        email: "dayrate@example.com",
+        locale: "en",
+        timeZone: "UTC",
+      },
+      filters: filters(),
+      locale: null,
+    });
+    expect(data.entries.map((entry) => entry.description)).toEqual([
+      "Design review",
+      "Second block",
+      "Internal sync",
+    ]);
+    expect(data.entries.map((entry) => entry.amount)).toEqual([
+      { amount: 7500n, currency: "EUR" },
+      { amount: 12500n, currency: "EUR" },
+      { amount: 0n, currency: "EUR" },
+    ]);
+    expect(data.currency).toBe("EUR");
+  });
+
+  it("surfaces a rate currency that differs from the filtered client currency", async () => {
+    const fixture = await createWorkspaceFixture("mismatch");
+    const sql = database.sql;
+    await sql`
+      insert into rates (workspace_id, scope, project_id, unit, amount, currency)
+      values (${fixture.workspaceId}, 'project', ${fixture.projectId}, 'hour', '60', 'USD')
+    `;
+    const scope = forWorkspace(database.db, {
+      workspaceId: fixture.workspaceId,
+      userId: fixture.userId,
+      membershipId: fixture.membershipId,
+      role: "owner",
+    });
+    const profile = {
+      id: fixture.userId,
+      name: "Mismatch",
+      email: "mismatch@example.com",
+      locale: "en" as const,
+      timeZone: "UTC",
+    };
+
+    await expect(
+      loadReportExportData({
+        scope,
+        profile,
+        filters: filters({ clientId: fixture.clientId }),
+        locale: null,
+      }),
+    ).rejects.toBeInstanceOf(RateCurrencyMismatchError);
+
+    const unfiltered = await loadReportExportData({
+      scope,
+      profile,
+      filters: filters({ billable: "billable" }),
+      locale: null,
+    });
+    expect(unfiltered.currency).toBe("USD");
+    expect(unfiltered.entries.map((entry) => entry.amount)).toEqual([
+      { amount: 9000n, currency: "USD" },
+    ]);
+  });
+
+  it("surfaces multiple currencies when no client fixes the document currency", async () => {
+    const fixture = await createWorkspaceFixture("multicurrency");
+    const sql = database.sql;
+    const [project] = await sql<{ id: string }[]>`
+      insert into projects (workspace_id, client_id, name, currency)
+      values (${fixture.workspaceId}, ${fixture.clientId}, 'USD project', 'USD')
+      returning id
+    `;
+    if (project === undefined) throw new Error("project insert returned no row");
+    await sql`
+      insert into rates (workspace_id, scope, project_id, unit, amount, currency)
+      values (${fixture.workspaceId}, 'project', ${project.id}, 'hour', '60', 'USD')
+    `;
+    await sql`
+      insert into time_entries
+        (workspace_id, user_id, project_id, description, started_at, ended_at, duration_seconds, billable)
+      values (
+        ${fixture.workspaceId}, ${fixture.userId}, ${project.id}, 'USD work',
+        '2026-03-03T08:00:00Z'::timestamptz, '2026-03-03T09:00:00Z'::timestamptz, 3600, true
+      )
+    `;
+    const scope = forWorkspace(database.db, {
+      workspaceId: fixture.workspaceId,
+      userId: fixture.userId,
+      membershipId: fixture.membershipId,
+      role: "owner",
+    });
+
+    await expect(
+      loadReportExportData({
+        scope,
+        profile: {
+          id: fixture.userId,
+          name: "Multi",
+          email: "multi@example.com",
+          locale: "en",
+          timeZone: "UTC",
+        },
+        filters: filters(),
+        locale: null,
+      }),
+    ).rejects.toBeInstanceOf(RateCurrencyMismatchError);
   });
 
   it("applies the tag filter and maps tag names", async () => {
