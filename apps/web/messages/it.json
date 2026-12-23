@@ -239,6 +239,25 @@
     "revoke": "Revoca",
     "revoking": "Revoca…"
   },
+  "budgets": {
+    "burn": {
+      "label": "Consumo del budget",
+      "loading": "Calcolo del consumo del budget…",
+      "unavailable": "Il consumo del budget non è disponibile finché non viene configurata una tariffa.",
+      "hoursSummary": "{consumed} h di {budget} h utilizzate ({percent})",
+      "amountSummary": "{consumed} di {budget} utilizzati ({percent})",
+      "remainingHours": "{remaining} h rimanenti",
+      "overHours": "{over} h oltre il budget",
+      "remainingAmount": "{remaining} rimanenti",
+      "overAmount": "{over} oltre il budget",
+      "textAlternative": "{summary}. {balance}."
+    },
+    "alert": {
+      "title": "Avviso budget: raggiunto il {threshold}",
+      "description": "{project} ha superato la soglia di budget del {threshold}.",
+      "close": "Chiudi notifica"
+    }
+  },
   "projects": {
     "title": "Progetti",
     "description": "Raggruppa i progetti per cliente e gestisci attività, tariffe e budget.",

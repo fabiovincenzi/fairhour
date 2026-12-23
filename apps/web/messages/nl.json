@@ -239,6 +239,25 @@
     "revoke": "Intrekken",
     "revoking": "Intrekken…"
   },
+  "budgets": {
+    "burn": {
+      "label": "Budgetverbruik",
+      "loading": "Budgetverbruik berekenen…",
+      "unavailable": "Budgetverbruik is niet beschikbaar totdat een tarief is ingesteld.",
+      "hoursSummary": "{consumed} u van {budget} u gebruikt ({percent})",
+      "amountSummary": "{consumed} van {budget} gebruikt ({percent})",
+      "remainingHours": "Nog {remaining} u over",
+      "overHours": "{over} u boven budget",
+      "remainingAmount": "Nog {remaining} over",
+      "overAmount": "{over} boven budget",
+      "textAlternative": "{summary}. {balance}."
+    },
+    "alert": {
+      "title": "Budgetmelding: {threshold} bereikt",
+      "description": "{project} heeft de budgetdrempel van {threshold} overschreden.",
+      "close": "Melding sluiten"
+    }
+  },
   "projects": {
     "title": "Projecten",
     "description": "Groepeer projecten per klant en beheer taken, tarieven en budgetten.",
