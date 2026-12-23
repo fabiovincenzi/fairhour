@@ -87,7 +87,6 @@ export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
   });
 
   const createEntryMutation = useMutation(trpc.entries.create.mutationOptions());
-  const createTagMutation = useMutation(trpc.tags.create.mutationOptions());
 
   const projects = projectsQuery.data?.items ?? [];
   const clients = clientsQuery.data?.items ?? [];
@@ -125,6 +124,10 @@ export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
     draft?.projectId === undefined
       ? undefined
       : parserProjects.find((project) => project.id === draft.projectId);
+  const workspaceProject =
+    draft?.projectId === undefined
+      ? undefined
+      : projects.find((project) => project.id === draft.projectId);
   const projectLabel =
     matchedProject === undefined
       ? t("noProject")
@@ -150,25 +153,17 @@ export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
     }
     setSaving(true);
     try {
-      const tagIds = [...tagPlan.existingIds];
-      for (const name of tagPlan.missingNames) {
-        const created = await createTagMutation.mutateAsync({ name, color: null });
-        tagIds.push(created.id);
-      }
       await createEntryMutation.mutateAsync({
         projectId: draft.projectId ?? null,
         taskId: null,
         description: draft.description,
         startedAt: plan.startedAt,
         endedAt: plan.endedAt,
-        billable: true,
+        billable: workspaceProject?.isBillable ?? true,
         source: "web",
-        tagIds,
+        tagIds: [...tagPlan.existingIds],
       });
       await queryClient.invalidateQueries({ queryKey: trpc.entries.pathKey() });
-      if (tagPlan.missingNames.length > 0) {
-        await queryClient.invalidateQueries({ queryKey: trpc.tags.pathKey() });
-      }
       setInput("");
       onOpenChange(false);
     } catch {
@@ -236,6 +231,13 @@ export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
                   {draft.tags.length === 0
                     ? t("noTags")
                     : draft.tags.map((tag) => `#${tag}`).join(" ")}
+                  {tagPlan !== null && tagPlan.missingNames.length > 0 ? (
+                    <span className="mt-1 block text-xs text-warning-subtle-foreground">
+                      {t("missingTags", {
+                        tags: tagPlan.missingNames.map((name) => `#${name}`).join(" "),
+                      })}
+                    </span>
+                  ) : null}
                 </dd>
               </dl>
 
@@ -283,7 +285,6 @@ export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
             clientsQuery.error,
             tagsQuery.error,
             createEntryMutation.error,
-            createTagMutation.error,
           ]}
         />
       </DialogContent>

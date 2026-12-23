@@ -743,6 +743,7 @@
     "noDescription": "Aucune description",
     "tagsLabel": "Étiquettes",
     "noTags": "Aucune étiquette",
+    "missingTags": "Ces étiquettes n'existent pas encore et ne seront pas enregistrées : {tags}",
     "confidence": {
       "label": "Confiance",
       "high": "Élevée",

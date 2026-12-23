@@ -5,7 +5,7 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useTimer } from "./use-timer";
+import { TimerProvider, useTimer } from "./use-timer";
 import type { TimerEntry } from "./types";
 
 const mocks = vi.hoisted(() => ({
@@ -128,7 +128,11 @@ function createQueryClient(): QueryClient {
 
 function wrapperFor(queryClient: QueryClient) {
   return function Wrapper({ children }: { readonly children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TimerProvider>{children}</TimerProvider>
+      </QueryClientProvider>
+    );
   };
 }
 

@@ -14,7 +14,6 @@ const mocks = vi.hoisted(() => ({
   clientsList: vi.fn<(input: unknown) => Promise<unknown>>(),
   tagsList: vi.fn<(input: unknown) => Promise<unknown>>(),
   createEntry: vi.fn<(input: unknown) => Promise<unknown>>(),
-  createTag: vi.fn<(input: unknown) => Promise<unknown>>(),
 }));
 
 vi.mock("../../lib/trpc/client", () => {
@@ -35,8 +34,6 @@ vi.mock("../../lib/trpc/client", () => {
     clients: { list: query(mocks.clientsList, "clients") },
     tags: {
       list: query(mocks.tagsList, "tags"),
-      create: mutation(mocks.createTag),
-      pathKey: () => ["tags"],
     },
     entries: {
       create: mutation(mocks.createEntry),
@@ -65,7 +62,6 @@ beforeEach(() => {
   mocks.clientsList.mockReset();
   mocks.tagsList.mockReset();
   mocks.createEntry.mockReset();
-  mocks.createTag.mockReset();
   mocks.projectsList.mockResolvedValue({ items: [makeProject()], nextCursor: null });
   mocks.clientsList.mockResolvedValue({
     items: [{ id: "client-1", name: "Acme" }],
@@ -73,7 +69,6 @@ beforeEach(() => {
   });
   mocks.tagsList.mockResolvedValue({ items: [makeTag()], nextCursor: null });
   mocks.createEntry.mockResolvedValue({ entry: {}, warnings: [] });
-  mocks.createTag.mockResolvedValue({ id: "tag-new", name: "newtag", color: null });
 });
 
 afterEach(cleanup);
@@ -125,10 +120,33 @@ describe("QuickAddDialog", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("creates a tag that does not exist yet before saving", async () => {
+  it("skips tags that do not exist yet instead of creating them on save", async () => {
     renderDialog();
     fireEvent.change(screen.getByLabelText("What did you work on?"), {
       target: { value: "1h design 2026-04-30 #newtag" },
+    });
+
+    expect(screen.getByText("These tags don't exist yet and won't be saved: #newtag")).toBeTruthy();
+
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save entry" });
+    await waitFor(() => {
+      expect(save.disabled).toBe(false);
+    });
+    fireEvent.click(save);
+
+    await waitFor(() => {
+      expect(mocks.createEntry).toHaveBeenCalledWith(expect.objectContaining({ tagIds: [] }));
+    });
+  });
+
+  it("defaults billable from the matched project", async () => {
+    mocks.projectsList.mockResolvedValue({
+      items: [makeProject({ isBillable: false })],
+      nextCursor: null,
+    });
+    renderDialog();
+    fireEvent.change(screen.getByLabelText("What did you work on?"), {
+      target: { value: "1h design @Website 2026-04-30" },
     });
 
     const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save entry" });
@@ -138,9 +156,8 @@ describe("QuickAddDialog", () => {
     fireEvent.click(save);
 
     await waitFor(() => {
-      expect(mocks.createTag).toHaveBeenCalledWith({ name: "newtag", color: null });
       expect(mocks.createEntry).toHaveBeenCalledWith(
-        expect.objectContaining({ tagIds: ["tag-new"] }),
+        expect.objectContaining({ projectId: "project-1", billable: false }),
       );
     });
   });

@@ -743,6 +743,7 @@
     "noDescription": "Sin descripción",
     "tagsLabel": "Etiquetas",
     "noTags": "Sin etiquetas",
+    "missingTags": "Estas etiquetas aún no existen y no se guardarán: {tags}",
     "confidence": {
       "label": "Confianza",
       "high": "Alta",

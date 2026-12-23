@@ -743,6 +743,7 @@
     "noDescription": "Nessuna descrizione",
     "tagsLabel": "Tag",
     "noTags": "Nessun tag",
+    "missingTags": "Questi tag non esistono ancora e non verranno salvati: {tags}",
     "confidence": {
       "label": "Affidabilità",
       "high": "Alta",

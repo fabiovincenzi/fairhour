@@ -743,6 +743,7 @@
     "noDescription": "Geen omschrijving",
     "tagsLabel": "Labels",
     "noTags": "Geen labels",
+    "missingTags": "Deze labels bestaan nog niet en worden niet opgeslagen: {tags}",
     "confidence": {
       "label": "Zekerheid",
       "high": "Hoog",

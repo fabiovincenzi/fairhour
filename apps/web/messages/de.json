@@ -743,6 +743,7 @@
     "noDescription": "Keine Beschreibung",
     "tagsLabel": "Tags",
     "noTags": "Keine Tags",
+    "missingTags": "Diese Tags existieren noch nicht und werden nicht gespeichert: {tags}",
     "confidence": {
       "label": "Konfidenz",
       "high": "Hoch",
