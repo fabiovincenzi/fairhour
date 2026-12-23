@@ -544,5 +544,259 @@
       "action": "Desfazer",
       "dismiss": "Dispensar"
     }
+  },
+  "entries": {
+    "title": "Registros de tempo",
+    "description": "Revise o tempo registrado por dia, corrija sobreposições, divida ou mescle registros e planeje sua semana.",
+    "newEntry": "Novo registro",
+    "createTitle": "Novo registro",
+    "createDescription": "Adicione tempo registrado manualmente.",
+    "editTitle": "Editar registro",
+    "editDescription": "Atualize o horário, o projeto ou a descrição deste registro.",
+    "close": "Fechar",
+    "loading": "Carregando registros…",
+    "empty": "Nenhum registro nesta semana.",
+    "emptyDescription": "Inicie o cronômetro, adicione um registro ou arraste no calendário para criar um.",
+    "range": "{from} – {to}",
+    "timeRange": "{start} – {end}",
+    "views": {
+      "list": "Lista",
+      "calendar": "Calendário da semana"
+    },
+    "navigation": {
+      "previous": "Semana anterior",
+      "today": "Hoje",
+      "next": "Próxima semana"
+    },
+    "list": {
+      "dayTotal": "Total: {duration}"
+    },
+    "fields": {
+      "description": "Descrição",
+      "descriptionPlaceholder": "No que você trabalhou?",
+      "project": "Projeto",
+      "noProject": "Sem projeto",
+      "task": "Tarefa",
+      "noTask": "Sem tarefa",
+      "tags": "Etiquetas",
+      "billable": "Faturável",
+      "startedAt": "Início",
+      "endedAt": "Fim",
+      "endedAtHint": "Deixe vazio enquanto o registro estiver em andamento.",
+      "splitAt": "Dividir em"
+    },
+    "actions": {
+      "edit": "Editar",
+      "split": "Dividir",
+      "delete": "Excluir",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "create": "Criar registro",
+      "cancel": "Cancelar",
+      "confirmSplit": "Dividir aqui",
+      "merge": "Mesclar selecionados",
+      "clearSelection": "Limpar seleção",
+      "applyProject": "Aplicar projeto",
+      "markBillable": "Marcar como faturável",
+      "markNonBillable": "Marcar como não faturável",
+      "deleteSelected": "Excluir selecionados"
+    },
+    "badges": {
+      "running": "Em andamento",
+      "nonBillable": "Não faturável",
+      "overlap": "Sobreposição"
+    },
+    "overlaps": {
+      "summary": "{count, plural, one {# par sobreposto} other {# pares sobrepostos}} nesta semana",
+      "entry": "Sobreposto a outro registro em {duration}",
+      "description": "Os registros destacados compartilham horário com outro registro."
+    },
+    "calendar": {
+      "createHint": "Arraste para criar um registro. Use as setas nas alças de redimensionamento para ajustar em 15 minutos.",
+      "addOn": "Adicionar registro em {date}",
+      "dayColumn": "Registros em {date}",
+      "entryLabel": "{description}, {start} até {end}",
+      "untitled": "Registro sem título",
+      "resizeStart": "Redimensionar início de {description}. Use as setas para cima e para baixo para alterar em 15 minutos.",
+      "resizeEnd": "Redimensionar fim de {description}. Use as setas para cima e para baixo para alterar em 15 minutos."
+    },
+    "groups": {
+      "noProject": "Sem projeto",
+      "unknownProject": "Projeto desconhecido",
+      "unknownTask": "Tarefa desconhecida"
+    },
+    "selection": {
+      "select": "Selecionar {description}",
+      "selected": "{count, plural, one {# selecionado} other {# selecionados}}"
+    },
+    "split": {
+      "message": "Registro dividido."
+    },
+    "merge": {
+      "message": "Registros mesclados."
+    },
+    "undo": {
+      "action": "Desfazer",
+      "dismiss": "Dispensar"
+    },
+    "bulk": {
+      "label": "Ações em lote"
+    },
+    "validation": {
+      "startInvalid": "Informe um início válido.",
+      "endInvalid": "Informe um fim válido.",
+      "endAfterStart": "O fim deve ser depois do início.",
+      "splitInside": "Escolha um horário estritamente dentro do registro.",
+      "fixErrors": "Verifique os campos destacados e tente novamente."
+    }
+  },
+  "taxProfile": {
+    "title": "Perfil fiscal",
+    "description": "Escolha o pacote fiscal e configure como as faturas são calculadas neste espaço de trabalho.",
+    "pack": "Pacote fiscal",
+    "packHint": "O pacote define as regras do país, o IVA e a retenção aplicados a cada fatura.",
+    "anyCountry": "Qualquer país",
+    "formTitle": "Configuração",
+    "loading": "Carregando o perfil fiscal…",
+    "loadingForm": "Carregando a configuração…",
+    "noProfileTitle": "Ainda não há perfil fiscal",
+    "noProfileDescription": "Nenhum perfil fiscal padrão foi encontrado neste espaço de trabalho.",
+    "noPacks": "Nenhum pacote fiscal está instalado.",
+    "save": "Salvar configuração",
+    "saving": "Salvando…",
+    "saved": "Configuração salva.",
+    "invalidForm": "Corrija os campos destacados e tente novamente.",
+    "saveFailed": "Não foi possível salvar a configuração. Verifique os valores e tente novamente.",
+    "configureField": "Configurar {field}",
+    "addItem": "Adicionar {field}",
+    "removeItem": "Remover {field} {index}",
+    "selectOption": "Selecione…",
+    "fields": {
+      "taxLabel": "Rótulo do imposto",
+      "tax": "Imposto",
+      "rate": "Alíquota",
+      "allowedLineRates": "Alíquotas de linha permitidas",
+      "note": "Observação",
+      "exemptNote": "Observação de isenção",
+      "reverseCharge": "Inversão do sujeito passivo",
+      "mode": "Modo",
+      "supplierCountry": "País do fornecedor",
+      "withholding": "Retenção na fonte",
+      "label": "Rótulo",
+      "appliesTo": "Aplica-se a",
+      "rounding": "Arredondamento",
+      "taxScope": "Escopo do arredondamento do imposto",
+      "documentNote": "Observação do documento",
+      "regime": "Regime",
+      "socialSecurity": "Previdência social",
+      "rivalsa": "Rivalsa INPS",
+      "preset": "Fundo profissional",
+      "tipoCassa": "Código TipoCassa",
+      "name": "Nome",
+      "generalExpenses": "Despesas gerais",
+      "stampDuty": "Imposto de selo",
+      "charge": "Cobrança",
+      "noWithholdingNote": "Observação sem retenção",
+      "wording": "Texto legal",
+      "vat": "Texto do IVA",
+      "noWithholding": "Texto sem retenção",
+      "revenueTracker": "Acompanhamento de receita",
+      "warningRatio": "Limite de aviso",
+      "enabled": "Ativado",
+      "baseShare": "Parcela da base",
+      "tipoRitenuta": "Código TipoRitenuta",
+      "causalePagamento": "Código CausalePagamento",
+      "splitPayment": "Pagamento dividido",
+      "kind": "Tipo"
+    },
+    "options": {
+      "regime": {
+        "forfettario": "Forfettario",
+        "ordinario": "Ordinario"
+      },
+      "tax": {
+        "rate": "Alíquota",
+        "none": "Sem imposto"
+      },
+      "socialSecurity": {
+        "none": "Nenhuma",
+        "inps-gestione-separata": "INPS Gestione Separata",
+        "cassa": "Fundo profissional",
+        "preset": {
+          "cassa-forense": "Cassa Forense",
+          "cnpadc": "CNPADC",
+          "cipag": "CIPAG",
+          "inarcassa": "Inarcassa",
+          "cnpr": "CNPR",
+          "enpacl": "ENPACL",
+          "eppi": "EPPI",
+          "epap": "EPAP",
+          "enpab": "ENPAB",
+          "enpapi": "ENPAPI",
+          "enpap": "ENPAP",
+          "custom": "Fundo personalizado"
+        }
+      },
+      "stampDuty": {
+        "charge": {
+          "client": "Cobrado do cliente",
+          "absorbed": "Absorvido"
+        }
+      },
+      "noWithholdingNote": {
+        "when-withholding-agent": "Quando o cliente é agente retentor",
+        "always": "Sempre",
+        "never": "Nunca"
+      },
+      "withholding": {
+        "tipoRitenuta": {
+          "RT01": "Pessoa física (RT01)",
+          "RT02": "Pessoa jurídica (RT02)"
+        },
+        "appliesTo": {
+          "withholding-agents": "Clientes agentes retentores",
+          "business-clients": "Clientes empresariais"
+        }
+      },
+      "splitPayment": {
+        "auto": "Automático",
+        "never": "Nunca"
+      },
+      "reverseCharge": {
+        "mode": {
+          "off": "Desligada",
+          "foreign-business-clients": "Clientes empresariais estrangeiros"
+        }
+      },
+      "rounding": {
+        "mode": {
+          "halfUp": "Metade para cima",
+          "halfEven": "Metade par",
+          "halfDown": "Metade para baixo",
+          "up": "Para cima",
+          "down": "Para baixo",
+          "ceiling": "Teto",
+          "floor": "Piso"
+        },
+        "taxScope": {
+          "per-document": "Por documento",
+          "per-line": "Por linha"
+        }
+      }
+    },
+    "validation": {
+      "required": "Este campo é obrigatório.",
+      "invalidType": "Informe um valor válido.",
+      "invalidOption": "Escolha uma das opções permitidas.",
+      "pattern": "O valor tem um formato inesperado.",
+      "tooShort": "Use pelo menos {min} caracteres.",
+      "tooLong": "Use no máximo {max} caracteres.",
+      "tooManyItems": "Adicione no máximo {max} itens.",
+      "tooFewItems": "Adicione pelo menos {min} itens.",
+      "belowMinimum": "Informe pelo menos {min}.",
+      "aboveMaximum": "Informe no máximo {max}.",
+      "notAllowed": "Este campo não é permitido.",
+      "invalid": "Verifique este valor."
+    }
   }
 }

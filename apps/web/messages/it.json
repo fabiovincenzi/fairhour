@@ -544,5 +544,154 @@
       "action": "Annulla",
       "dismiss": "Chiudi"
     }
+  },
+  "taxProfile": {
+    "title": "Profilo fiscale",
+    "description": "Scegli il pacchetto fiscale e configura come vengono calcolate le fatture per questo spazio di lavoro.",
+    "pack": "Pacchetto fiscale",
+    "packHint": "Il pacchetto definisce le regole del paese, l'IVA e la ritenuta applicate a ogni fattura.",
+    "anyCountry": "Qualsiasi paese",
+    "formTitle": "Configurazione",
+    "loading": "Caricamento del profilo fiscale…",
+    "loadingForm": "Caricamento della configurazione…",
+    "noProfileTitle": "Nessun profilo fiscale",
+    "noProfileDescription": "Nessun profilo fiscale predefinito è stato trovato in questo spazio di lavoro.",
+    "noPacks": "Nessun pacchetto fiscale installato.",
+    "save": "Salva configurazione",
+    "saving": "Salvataggio…",
+    "saved": "Configurazione salvata.",
+    "invalidForm": "Correggi i campi evidenziati e riprova.",
+    "saveFailed": "Impossibile salvare la configurazione. Controlla i valori e riprova.",
+    "configureField": "Configura {field}",
+    "addItem": "Aggiungi {field}",
+    "removeItem": "Rimuovi {field} {index}",
+    "selectOption": "Seleziona…",
+    "fields": {
+      "taxLabel": "Etichetta imposta",
+      "tax": "Imposta",
+      "rate": "Aliquota",
+      "allowedLineRates": "Aliquote di riga ammesse",
+      "note": "Nota",
+      "exemptNote": "Nota di esenzione",
+      "reverseCharge": "Inversione contabile",
+      "mode": "Modalità",
+      "supplierCountry": "Paese del fornitore",
+      "withholding": "Ritenuta d'acconto",
+      "label": "Etichetta",
+      "appliesTo": "Si applica a",
+      "rounding": "Arrotondamento",
+      "taxScope": "Ambito di arrotondamento dell'imposta",
+      "documentNote": "Nota sul documento",
+      "regime": "Regime",
+      "socialSecurity": "Previdenza",
+      "rivalsa": "Rivalsa INPS",
+      "preset": "Cassa professionale",
+      "tipoCassa": "Codice TipoCassa",
+      "name": "Nome",
+      "generalExpenses": "Spese generali",
+      "stampDuty": "Imposta di bollo",
+      "charge": "Addebito",
+      "noWithholdingNote": "Nota di esclusione ritenuta",
+      "wording": "Dizione legale",
+      "vat": "Dizione IVA",
+      "noWithholding": "Dizione senza ritenuta",
+      "revenueTracker": "Monitoraggio ricavi",
+      "warningRatio": "Soglia di avviso",
+      "enabled": "Attiva",
+      "baseShare": "Quota imponibile",
+      "tipoRitenuta": "Codice TipoRitenuta",
+      "causalePagamento": "Codice CausalePagamento",
+      "splitPayment": "Scissione dei pagamenti",
+      "kind": "Tipo"
+    },
+    "options": {
+      "regime": {
+        "forfettario": "Forfettario",
+        "ordinario": "Ordinario"
+      },
+      "tax": {
+        "rate": "Aliquota",
+        "none": "Nessuna imposta"
+      },
+      "socialSecurity": {
+        "none": "Nessuna",
+        "inps-gestione-separata": "INPS Gestione Separata",
+        "cassa": "Cassa professionale",
+        "preset": {
+          "cassa-forense": "Cassa Forense",
+          "cnpadc": "CNPADC",
+          "cipag": "CIPAG",
+          "inarcassa": "Inarcassa",
+          "cnpr": "CNPR",
+          "enpacl": "ENPACL",
+          "eppi": "EPPI",
+          "epap": "EPAP",
+          "enpab": "ENPAB",
+          "enpapi": "ENPAPI",
+          "enpap": "ENPAP",
+          "custom": "Cassa personalizzata"
+        }
+      },
+      "stampDuty": {
+        "charge": {
+          "client": "Addebitata al cliente",
+          "absorbed": "Assorbita"
+        }
+      },
+      "noWithholdingNote": {
+        "when-withholding-agent": "Quando il cliente è sostituto d'imposta",
+        "always": "Sempre",
+        "never": "Mai"
+      },
+      "withholding": {
+        "tipoRitenuta": {
+          "RT01": "Persona fisica (RT01)",
+          "RT02": "Persona giuridica (RT02)"
+        },
+        "appliesTo": {
+          "withholding-agents": "Clienti sostituti d'imposta",
+          "business-clients": "Clienti aziende"
+        }
+      },
+      "splitPayment": {
+        "auto": "Automatica",
+        "never": "Mai"
+      },
+      "reverseCharge": {
+        "mode": {
+          "off": "Disattivata",
+          "foreign-business-clients": "Clienti aziende esteri"
+        }
+      },
+      "rounding": {
+        "mode": {
+          "halfUp": "Metà per eccesso",
+          "halfEven": "Metà pari",
+          "halfDown": "Metà per difetto",
+          "up": "Per eccesso",
+          "down": "Per difetto",
+          "ceiling": "Al rialzo",
+          "floor": "Al ribasso"
+        },
+        "taxScope": {
+          "per-document": "Per documento",
+          "per-line": "Per riga"
+        }
+      }
+    },
+    "validation": {
+      "required": "Questo campo è obbligatorio.",
+      "invalidType": "Inserisci un valore valido.",
+      "invalidOption": "Scegli una delle opzioni consentite.",
+      "pattern": "Il valore ha un formato inatteso.",
+      "tooShort": "Usa almeno {min} caratteri.",
+      "tooLong": "Usa al massimo {max} caratteri.",
+      "tooManyItems": "Aggiungi al massimo {max} elementi.",
+      "tooFewItems": "Aggiungi almeno {min} elementi.",
+      "belowMinimum": "Inserisci almeno {min}.",
+      "aboveMaximum": "Inserisci al massimo {max}.",
+      "notAllowed": "Questo campo non è consentito.",
+      "invalid": "Controlla questo valore."
+    }
   }
 }

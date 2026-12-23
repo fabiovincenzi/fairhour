@@ -544,5 +544,154 @@
       "action": "Rückgängig",
       "dismiss": "Schließen"
     }
+  },
+  "taxProfile": {
+    "title": "Steuerprofil",
+    "description": "Wählen Sie das Steuerpaket und konfigurieren Sie die Rechnungsberechnung für diesen Arbeitsbereich.",
+    "pack": "Steuerpaket",
+    "packHint": "Das Paket legt die Länderregeln, die Mehrwertsteuer und die einbehaltene Steuer für jede Rechnung fest.",
+    "anyCountry": "Jedes Land",
+    "formTitle": "Konfiguration",
+    "loading": "Steuerprofil wird geladen…",
+    "loadingForm": "Konfiguration wird geladen…",
+    "noProfileTitle": "Noch kein Steuerprofil",
+    "noProfileDescription": "In diesem Arbeitsbereich wurde kein Standard-Steuerprofil gefunden.",
+    "noPacks": "Es sind keine Steuerpakete installiert.",
+    "save": "Konfiguration speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Konfiguration gespeichert.",
+    "invalidForm": "Korrigieren Sie die markierten Felder und versuchen Sie es erneut.",
+    "saveFailed": "Die Konfiguration konnte nicht gespeichert werden. Prüfen Sie die Werte und versuchen Sie es erneut.",
+    "configureField": "{field} konfigurieren",
+    "addItem": "{field} hinzufügen",
+    "removeItem": "{field} {index} entfernen",
+    "selectOption": "Auswählen…",
+    "fields": {
+      "taxLabel": "Steuerbezeichnung",
+      "tax": "Steuer",
+      "rate": "Satz",
+      "allowedLineRates": "Erlaubte Zeilensätze",
+      "note": "Hinweis",
+      "exemptNote": "Befreiungshinweis",
+      "reverseCharge": "Steuerschuldnerschaft des Leistungsempfängers",
+      "mode": "Modus",
+      "supplierCountry": "Land des Leistenden",
+      "withholding": "Quellensteuer",
+      "label": "Bezeichnung",
+      "appliesTo": "Gilt für",
+      "rounding": "Rundung",
+      "taxScope": "Umfang der Steuerrundung",
+      "documentNote": "Dokumenthinweis",
+      "regime": "Regime",
+      "socialSecurity": "Sozialversicherung",
+      "rivalsa": "INPS-Zuschlag",
+      "preset": "Berufskasse",
+      "tipoCassa": "TipoCassa-Code",
+      "name": "Name",
+      "generalExpenses": "Allgemeine Kosten",
+      "stampDuty": "Stempelsteuer",
+      "charge": "Belastung",
+      "noWithholdingNote": "Hinweis ohne Quellensteuer",
+      "wording": "Rechtlicher Wortlaut",
+      "vat": "Mehrwertsteuer-Wortlaut",
+      "noWithholding": "Wortlaut ohne Quellensteuer",
+      "revenueTracker": "Umsatzverfolgung",
+      "warningRatio": "Warnschwelle",
+      "enabled": "Aktiviert",
+      "baseShare": "Bemessungsanteil",
+      "tipoRitenuta": "TipoRitenuta-Code",
+      "causalePagamento": "CausalePagamento-Code",
+      "splitPayment": "Getrennte Zahlung",
+      "kind": "Art"
+    },
+    "options": {
+      "regime": {
+        "forfettario": "Forfettario",
+        "ordinario": "Ordinario"
+      },
+      "tax": {
+        "rate": "Satz",
+        "none": "Keine Steuer"
+      },
+      "socialSecurity": {
+        "none": "Keine",
+        "inps-gestione-separata": "INPS Gestione Separata",
+        "cassa": "Berufskasse",
+        "preset": {
+          "cassa-forense": "Cassa Forense",
+          "cnpadc": "CNPADC",
+          "cipag": "CIPAG",
+          "inarcassa": "Inarcassa",
+          "cnpr": "CNPR",
+          "enpacl": "ENPACL",
+          "eppi": "EPPI",
+          "epap": "EPAP",
+          "enpab": "ENPAB",
+          "enpapi": "ENPAPI",
+          "enpap": "ENPAP",
+          "custom": "Eigene Kasse"
+        }
+      },
+      "stampDuty": {
+        "charge": {
+          "client": "Dem Kunden berechnet",
+          "absorbed": "Übernommen"
+        }
+      },
+      "noWithholdingNote": {
+        "when-withholding-agent": "Wenn der Kunde Abzugsverpflichteter ist",
+        "always": "Immer",
+        "never": "Nie"
+      },
+      "withholding": {
+        "tipoRitenuta": {
+          "RT01": "Natürliche Person (RT01)",
+          "RT02": "Juristische Person (RT02)"
+        },
+        "appliesTo": {
+          "withholding-agents": "Abzugsverpflichtete Kunden",
+          "business-clients": "Geschäftskunden"
+        }
+      },
+      "splitPayment": {
+        "auto": "Automatisch",
+        "never": "Nie"
+      },
+      "reverseCharge": {
+        "mode": {
+          "off": "Aus",
+          "foreign-business-clients": "Ausländische Geschäftskunden"
+        }
+      },
+      "rounding": {
+        "mode": {
+          "halfUp": "Halber aufwärts",
+          "halfEven": "Halber gerade",
+          "halfDown": "Halber abwärts",
+          "up": "Aufwärts",
+          "down": "Abwärts",
+          "ceiling": "Aufrunden",
+          "floor": "Abrunden"
+        },
+        "taxScope": {
+          "per-document": "Pro Dokument",
+          "per-line": "Pro Zeile"
+        }
+      }
+    },
+    "validation": {
+      "required": "Dieses Feld ist erforderlich.",
+      "invalidType": "Geben Sie einen gültigen Wert ein.",
+      "invalidOption": "Wählen Sie eine der zulässigen Optionen.",
+      "pattern": "Der Wert hat ein unerwartetes Format.",
+      "tooShort": "Verwenden Sie mindestens {min} Zeichen.",
+      "tooLong": "Verwenden Sie höchstens {max} Zeichen.",
+      "tooManyItems": "Fügen Sie höchstens {max} Einträge hinzu.",
+      "tooFewItems": "Fügen Sie mindestens {min} Einträge hinzu.",
+      "belowMinimum": "Geben Sie mindestens {min} ein.",
+      "aboveMaximum": "Geben Sie höchstens {max} ein.",
+      "notAllowed": "Dieses Feld ist nicht zulässig.",
+      "invalid": "Prüfen Sie diesen Wert."
+    }
   }
 }
