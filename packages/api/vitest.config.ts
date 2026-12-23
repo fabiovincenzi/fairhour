@@ -25,6 +25,8 @@ export default defineConfig({
         "src/routers/tasks.ts",
         "src/routers/tags.ts",
         "src/routers/timer.ts",
+        "src/routers/invoices.ts",
+        "src/routers/tax-profiles.ts",
         "src/webhooks/router.ts",
       ],
       reporter: ["text-summary", "lcov"],
