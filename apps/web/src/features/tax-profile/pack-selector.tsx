@@ -47,8 +47,9 @@ export function packCountryLabel(
   const displayNames = new Intl.DisplayNames([locale], { type: "region" });
   return countries
     .map((code) => {
+      const normalized = code.trim().toUpperCase();
       try {
-        return displayNames.of(code) ?? code;
+        return displayNames.of(normalized) ?? code;
       } catch {
         return code;
       }
