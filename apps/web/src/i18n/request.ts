@@ -7,10 +7,11 @@ import es from "../../messages/es.json";
 import fr from "../../messages/fr.json";
 import it from "../../messages/it.json";
 import nl from "../../messages/nl.json";
+import ptBR from "../../messages/pt-BR.json";
 import { defaultLocale, isLocale, localeCookieName, timeZoneCookieName } from "./config";
 import { fallbackTimeZone, isValidTimeZone } from "./time-zones";
 
-const messages = { en, it, es, fr, de, nl };
+const messages = { en, it, es, fr, de, nl, "pt-BR": ptBR };
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();

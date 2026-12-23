@@ -11,7 +11,7 @@ import {
 
 describe("locales", () => {
   it("ships English as the source locale with the available translations", () => {
-    expect(locales).toEqual(["en", "it", "es", "fr", "de", "nl"]);
+    expect(locales).toEqual(["en", "it", "es", "fr", "de", "nl", "pt-BR"]);
     expect(defaultLocale).toBe("en");
   });
 
