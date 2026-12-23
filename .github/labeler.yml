@@ -31,8 +31,9 @@
 "area: tax-packs":
   - changed-files:
       - any-glob-to-any-file:
-          - "packages/tax-pack-*/**"
-          - "!packages/tax-pack-it/**"
+          # Every pack but Italy's (which has its own label). Not a "!" glob: in
+          # any-glob-to-any-file a negated glob matches every other file of the PR.
+          - "packages/tax-pack-!(it)/**"
           - "docs/tax-packs/**"
 
 "area: ui":

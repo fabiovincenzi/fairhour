@@ -94,6 +94,8 @@ UI-001 → WEB-002 web scaffold → WEB-012 tRPC wiring → WEB-013 sign-in → 
   turns a PR it cannot fix in `AI_FIX_MAX_ROUNDS` rounds into a draft labeled `ai-fallito`. Read
   the run log and clarify the issue (your comments reach the prompt), then remove the label to
   retry, or comment `/ai-fix <instructions>` on the draft.
+- **Workflow files.** The AI workflows cannot push changes under `.github/workflows/`, so
+  `ai-issues` labels an issue whose Files line names one `agent: human` and skips it.
 - **Closing an agent PR without merging** leaves its issue claimed: remove `agent: claude` or
   `ai-pr` and `status: in-progress` from the issue too, or it is never picked again.
 - **Pull requests from forks.** `claude.yml` never runs on them: their code would run next to the
