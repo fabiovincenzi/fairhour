@@ -273,6 +273,7 @@ items:
     priority: P0
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-013, WEB-015]
     body: |
       One running timer per user. It survives reloads, updates optimistically, syncs across tabs

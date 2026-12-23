@@ -17,6 +17,7 @@ import {
 } from "@/components/icons";
 import { AccountMenu, type AccountMenuUser } from "@/components/account-menu";
 import { Preferences } from "@/components/preferences/preferences";
+import { TimerWidget } from "@/features/timer/timer-widget";
 
 const navItems: readonly { href: string; label: string; icon: NavIcon }[] = [
   { href: "/", label: "dashboard", icon: DashboardIcon },
@@ -173,6 +174,12 @@ export function AppShell({
             </div>
           </details>
         </header>
+
+        <div className="border-b border-border bg-card/40 px-4 py-2 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl">
+            <TimerWidget />
+          </div>
+        </div>
 
         <main
           id="main-content"

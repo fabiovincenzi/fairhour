@@ -239,6 +239,18 @@
     "revoke": "Révoquer",
     "revoking": "Révocation…"
   },
+  "timer": {
+    "label": "Minuteur",
+    "loading": "Chargement du minuteur…",
+    "idle": "Aucun minuteur en cours",
+    "running": "En cours",
+    "description": "Description",
+    "descriptionPlaceholder": "Sur quoi travaillez-vous ?",
+    "start": "Démarrer le minuteur",
+    "starting": "Démarrage…",
+    "stop": "Arrêter le minuteur",
+    "stopping": "Arrêt…"
+  },
   "projects": {
     "title": "Projets",
     "description": "Regroupez les projets par client et gérez les tâches, tarifs et budgets.",

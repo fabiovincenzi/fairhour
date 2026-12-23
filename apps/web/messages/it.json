@@ -239,6 +239,18 @@
     "revoke": "Revoca",
     "revoking": "Revoca…"
   },
+  "timer": {
+    "label": "Timer",
+    "loading": "Caricamento timer…",
+    "idle": "Nessun timer in corso",
+    "running": "In corso",
+    "description": "Descrizione",
+    "descriptionPlaceholder": "Su cosa stai lavorando?",
+    "start": "Avvia timer",
+    "starting": "Avvio…",
+    "stop": "Ferma timer",
+    "stopping": "Arresto…"
+  },
   "projects": {
     "title": "Progetti",
     "description": "Raggruppa i progetti per cliente e gestisci attività, tariffe e budget.",
