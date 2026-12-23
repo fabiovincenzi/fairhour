@@ -724,6 +724,16 @@
       "timer": "Avvia o ferma il timer",
       "newEntry": "Nuova registrazione",
       "help": "Mostra le scorciatoie da tastiera"
+    },
+    "help": {
+      "title": "Scorciatoie da tastiera",
+      "description": "Lavora più veloce senza lasciare la tastiera.",
+      "shortcuts": {
+        "palette": "Apri la palette dei comandi",
+        "timer": "Avvia o ferma il timer",
+        "newEntry": "Nuova registrazione",
+        "help": "Mostra le scorciatoie da tastiera"
+      }
     }
   },
   "quickAdd": {

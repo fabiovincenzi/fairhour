@@ -724,6 +724,16 @@
       "timer": "Iniciar o detener el temporizador",
       "newEntry": "Nueva entrada",
       "help": "Mostrar los atajos de teclado"
+    },
+    "help": {
+      "title": "Atajos de teclado",
+      "description": "Trabaja más rápido sin soltar el teclado.",
+      "shortcuts": {
+        "palette": "Abrir la paleta de comandos",
+        "timer": "Iniciar o detener el temporizador",
+        "newEntry": "Nueva entrada",
+        "help": "Mostrar los atajos de teclado"
+      }
     }
   },
   "quickAdd": {

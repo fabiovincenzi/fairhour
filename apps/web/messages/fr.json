@@ -724,6 +724,16 @@
       "timer": "Démarrer ou arrêter le minuteur",
       "newEntry": "Nouvelle entrée",
       "help": "Afficher les raccourcis clavier"
+    },
+    "help": {
+      "title": "Raccourcis clavier",
+      "description": "Travaillez plus vite sans quitter le clavier.",
+      "shortcuts": {
+        "palette": "Ouvrir la palette de commandes",
+        "timer": "Démarrer ou arrêter le minuteur",
+        "newEntry": "Nouvelle entrée",
+        "help": "Afficher les raccourcis clavier"
+      }
     }
   },
   "quickAdd": {

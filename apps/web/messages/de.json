@@ -724,6 +724,16 @@
       "timer": "Timer starten oder stoppen",
       "newEntry": "Neuer Eintrag",
       "help": "Tastenkürzel anzeigen"
+    },
+    "help": {
+      "title": "Tastenkürzel",
+      "description": "Arbeite schneller, ohne die Tastatur zu verlassen.",
+      "shortcuts": {
+        "palette": "Befehlspalette öffnen",
+        "timer": "Timer starten oder stoppen",
+        "newEntry": "Neuer Eintrag",
+        "help": "Tastenkürzel anzeigen"
+      }
     }
   },
   "quickAdd": {

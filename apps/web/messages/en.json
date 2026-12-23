@@ -724,6 +724,16 @@
       "timer": "Start or stop the timer",
       "newEntry": "New entry",
       "help": "Show keyboard shortcuts"
+    },
+    "help": {
+      "title": "Keyboard shortcuts",
+      "description": "Work faster without leaving the keyboard.",
+      "shortcuts": {
+        "palette": "Open the command palette",
+        "timer": "Start or stop the timer",
+        "newEntry": "New entry",
+        "help": "Show keyboard shortcuts"
+      }
     }
   },
   "quickAdd": {

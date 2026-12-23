@@ -724,6 +724,16 @@
       "timer": "Timer starten of stoppen",
       "newEntry": "Nieuwe invoer",
       "help": "Sneltoetsen tonen"
+    },
+    "help": {
+      "title": "Sneltoetsen",
+      "description": "Werk sneller zonder je toetsenbord los te laten.",
+      "shortcuts": {
+        "palette": "Opdrachtenpalet openen",
+        "timer": "Timer starten of stoppen",
+        "newEntry": "Nieuwe invoer",
+        "help": "Sneltoetsen tonen"
+      }
     }
   },
   "quickAdd": {
