@@ -270,6 +270,111 @@
     "stop": "Timer stoppen",
     "stopping": "Stoppt…"
   },
+  "entries": {
+    "title": "Zeiteinträge",
+    "description": "Prüfe erfasste Zeit nach Tagen, behebe Überschneidungen, teile oder führe Einträge zusammen und plane deine Woche.",
+    "newEntry": "Neuer Eintrag",
+    "createTitle": "Neuer Eintrag",
+    "createDescription": "Füge manuell erfasste Zeit hinzu.",
+    "editTitle": "Eintrag bearbeiten",
+    "editDescription": "Aktualisiere Zeit, Projekt oder Beschreibung dieses Eintrags.",
+    "close": "Schließen",
+    "loading": "Einträge werden geladen…",
+    "empty": "Diese Woche keine Einträge.",
+    "emptyDescription": "Starte den Timer, füge einen Eintrag hinzu oder ziehe im Kalender, um einen zu erstellen.",
+    "range": "{from} – {to}",
+    "timeRange": "{start} – {end}",
+    "views": {
+      "list": "Liste",
+      "calendar": "Wochenkalender"
+    },
+    "navigation": {
+      "previous": "Vorherige Woche",
+      "today": "Heute",
+      "next": "Nächste Woche"
+    },
+    "list": {
+      "dayTotal": "Gesamt: {duration}"
+    },
+    "fields": {
+      "description": "Beschreibung",
+      "descriptionPlaceholder": "Woran hast du gearbeitet?",
+      "project": "Projekt",
+      "noProject": "Kein Projekt",
+      "task": "Aufgabe",
+      "noTask": "Keine Aufgabe",
+      "tags": "Tags",
+      "billable": "Abrechenbar",
+      "startedAt": "Beginn",
+      "endedAt": "Ende",
+      "endedAtHint": "Leer lassen, solange der Eintrag läuft.",
+      "splitAt": "Teilen um"
+    },
+    "actions": {
+      "edit": "Bearbeiten",
+      "split": "Teilen",
+      "delete": "Löschen",
+      "save": "Speichern",
+      "saving": "Speichern…",
+      "create": "Eintrag erstellen",
+      "cancel": "Abbrechen",
+      "confirmSplit": "Hier teilen",
+      "merge": "Auswahl zusammenführen",
+      "clearSelection": "Auswahl aufheben",
+      "applyProject": "Projekt anwenden",
+      "markBillable": "Als abrechenbar markieren",
+      "markNonBillable": "Als nicht abrechenbar markieren",
+      "deleteSelected": "Auswahl löschen"
+    },
+    "badges": {
+      "running": "Läuft",
+      "nonBillable": "Nicht abrechenbar",
+      "overlap": "Überschneidung"
+    },
+    "overlaps": {
+      "summary": "{count, plural, one {# überschneidendes Paar} other {# überschneidende Paare}} in dieser Woche",
+      "entry": "Überschneidet einen anderen Eintrag um {duration}",
+      "description": "Hervorgehobene Einträge teilen Zeit mit einem anderen Eintrag."
+    },
+    "calendar": {
+      "createHint": "Ziehe, um einen Eintrag zu erstellen. Mit den Pfeiltasten auf einem Griff änderst du ihn um 15 Minuten.",
+      "addOn": "Eintrag am {date} hinzufügen",
+      "dayColumn": "Einträge am {date}",
+      "entryLabel": "{description}, {start} bis {end}",
+      "untitled": "Eintrag ohne Beschreibung",
+      "resizeStart": "Beginn von {description} ändern. Pfeil hoch und runter ändern um 15 Minuten.",
+      "resizeEnd": "Ende von {description} ändern. Pfeil hoch und runter ändern um 15 Minuten."
+    },
+    "groups": {
+      "noProject": "Kein Projekt",
+      "unknownProject": "Unbekanntes Projekt",
+      "unknownTask": "Unbekannte Aufgabe"
+    },
+    "selection": {
+      "select": "{description} auswählen",
+      "selected": "{count, plural, one {# ausgewählt} other {# ausgewählt}}"
+    },
+    "split": {
+      "message": "Eintrag geteilt."
+    },
+    "merge": {
+      "message": "Einträge zusammengeführt."
+    },
+    "undo": {
+      "action": "Rückgängig",
+      "dismiss": "Schließen"
+    },
+    "bulk": {
+      "label": "Sammelaktionen"
+    },
+    "validation": {
+      "startInvalid": "Gib einen gültigen Beginn ein.",
+      "endInvalid": "Gib ein gültiges Ende ein.",
+      "endAfterStart": "Das Ende muss nach dem Beginn liegen.",
+      "splitInside": "Wähle eine Zeit direkt innerhalb des Eintrags.",
+      "fixErrors": "Prüfe die markierten Felder und versuche es erneut."
+    }
+  },
   "projects": {
     "title": "Projekte",
     "description": "Gruppiere Projekte nach Kunde und verwalte Aufgaben, Sätze und Budgets.",

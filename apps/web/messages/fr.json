@@ -270,6 +270,111 @@
     "stop": "Arrêter le minuteur",
     "stopping": "Arrêt…"
   },
+  "entries": {
+    "title": "Saisies de temps",
+    "description": "Consultez le temps suivi par jour, corrigez les chevauchements, divisez ou fusionnez des saisies et planifiez votre semaine.",
+    "newEntry": "Nouvelle saisie",
+    "createTitle": "Nouvelle saisie",
+    "createDescription": "Ajoutez du temps suivi manuellement.",
+    "editTitle": "Modifier la saisie",
+    "editDescription": "Mettez à jour l’heure, le projet ou la description de cette saisie.",
+    "close": "Fermer",
+    "loading": "Chargement des saisies…",
+    "empty": "Aucune saisie cette semaine.",
+    "emptyDescription": "Démarrez le minuteur, ajoutez une saisie ou faites glisser dans le calendrier pour en créer une.",
+    "range": "{from} – {to}",
+    "timeRange": "{start} – {end}",
+    "views": {
+      "list": "Liste",
+      "calendar": "Calendrier hebdomadaire"
+    },
+    "navigation": {
+      "previous": "Semaine précédente",
+      "today": "Aujourd’hui",
+      "next": "Semaine suivante"
+    },
+    "list": {
+      "dayTotal": "Total : {duration}"
+    },
+    "fields": {
+      "description": "Description",
+      "descriptionPlaceholder": "Sur quoi avez-vous travaillé ?",
+      "project": "Projet",
+      "noProject": "Aucun projet",
+      "task": "Tâche",
+      "noTask": "Aucune tâche",
+      "tags": "Étiquettes",
+      "billable": "Facturable",
+      "startedAt": "Début",
+      "endedAt": "Fin",
+      "endedAtHint": "Laissez vide tant que la saisie est en cours.",
+      "splitAt": "Diviser à"
+    },
+    "actions": {
+      "edit": "Modifier",
+      "split": "Diviser",
+      "delete": "Supprimer",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "create": "Créer la saisie",
+      "cancel": "Annuler",
+      "confirmSplit": "Diviser ici",
+      "merge": "Fusionner la sélection",
+      "clearSelection": "Effacer la sélection",
+      "applyProject": "Appliquer le projet",
+      "markBillable": "Marquer facturable",
+      "markNonBillable": "Marquer non facturable",
+      "deleteSelected": "Supprimer la sélection"
+    },
+    "badges": {
+      "running": "En cours",
+      "nonBillable": "Non facturable",
+      "overlap": "Chevauchement"
+    },
+    "overlaps": {
+      "summary": "{count, plural, one {# paire en chevauchement} other {# paires en chevauchement}} cette semaine",
+      "entry": "Chevauche une autre saisie de {duration}",
+      "description": "Les saisies en surbrillance partagent du temps avec une autre saisie."
+    },
+    "calendar": {
+      "createHint": "Faites glisser pour créer une saisie. Utilisez les flèches sur une poignée pour la régler par tranches de 15 minutes.",
+      "addOn": "Ajouter une saisie le {date}",
+      "dayColumn": "Saisies du {date}",
+      "entryLabel": "{description}, de {start} à {end}",
+      "untitled": "Saisie sans description",
+      "resizeStart": "Régler le début de {description}. Utilisez les flèches haut et bas pour changer par 15 minutes.",
+      "resizeEnd": "Régler la fin de {description}. Utilisez les flèches haut et bas pour changer par 15 minutes."
+    },
+    "groups": {
+      "noProject": "Aucun projet",
+      "unknownProject": "Projet inconnu",
+      "unknownTask": "Tâche inconnue"
+    },
+    "selection": {
+      "select": "Sélectionner {description}",
+      "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}"
+    },
+    "split": {
+      "message": "Saisie divisée."
+    },
+    "merge": {
+      "message": "Saisies fusionnées."
+    },
+    "undo": {
+      "action": "Annuler",
+      "dismiss": "Fermer"
+    },
+    "bulk": {
+      "label": "Actions groupées"
+    },
+    "validation": {
+      "startInvalid": "Saisissez un début valide.",
+      "endInvalid": "Saisissez une fin valide.",
+      "endAfterStart": "La fin doit être après le début.",
+      "splitInside": "Choisissez une heure strictement à l’intérieur de la saisie.",
+      "fixErrors": "Vérifiez les champs en surbrillance et réessayez."
+    }
+  },
   "projects": {
     "title": "Projets",
     "description": "Regroupez les projets par client et gérez les tâches, tarifs et budgets.",
