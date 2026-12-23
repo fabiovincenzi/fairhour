@@ -13,6 +13,7 @@ import {
   reportQueryInput,
   type ReportFilters,
 } from "./filters";
+import { ReportCharts } from "./charts/report-charts";
 import { ReportFiltersPanel } from "./report-filters";
 import { ReportSummary } from "./report-summary";
 import { ReportTable } from "./report-table";
@@ -85,6 +86,12 @@ export function ReportsScreen() {
       ) : (
         <>
           <ReportSummary totals={totals} locale={locale} />
+          <ReportCharts
+            filters={filters}
+            groups={groups}
+            projects={projectsQuery.data?.items ?? []}
+            locale={locale}
+          />
           <ReportTable groups={groups} groupBy={filters.groupBy} locale={locale} />
         </>
       )}

@@ -845,6 +845,59 @@
     },
     "groupNames": {
       "unassigned": "Non attribué"
+    },
+    "charts": {
+      "title": "Graphiques",
+      "viewChart": "Graphique",
+      "viewTable": "Tableau",
+      "loading": "Chargement du graphique…",
+      "group": "Groupe",
+      "client": "Client",
+      "project": "Projet",
+      "hours": "Heures",
+      "billableHours": "Heures facturables",
+      "revenue": "Recettes",
+      "currency": "Devise",
+      "amount": "Montant facturable",
+      "rate": "Taux effectif",
+      "kind": "Type",
+      "consumed": "Consommé",
+      "budget": "Budget",
+      "remaining": "Restant",
+      "used": "Utilisé",
+      "none": "—",
+      "hoursOverTime": {
+        "title": "Heures au fil du temps",
+        "description": "Heures suivies sur la période sélectionnée.",
+        "empty": "Aucune heure à afficher.",
+        "ariaLabel": "Heures au fil du temps",
+        "totalSeries": "Heures totales",
+        "billableSeries": "Heures facturables"
+      },
+      "revenueByClient": {
+        "title": "Recettes par client",
+        "description": "Montants facturables par client, dans chaque devise.",
+        "empty": "Aucun montant facturable à afficher.",
+        "ariaLabel": "Recettes par client"
+      },
+      "effectiveRate": {
+        "title": "Taux effectif",
+        "description": "Montant facturable par heure, par devise.",
+        "empty": "Aucun taux effectif à afficher.",
+        "ariaLabel": "Taux effectif",
+        "perHour": "{rate}/h"
+      },
+      "budgetBurn": {
+        "title": "Consommation du budget",
+        "description": "Budget utilisé sur la période sélectionnée.",
+        "empty": "Aucun budget actif à afficher.",
+        "ariaLabel": "Consommation du budget",
+        "itemLabel": "{project} ({kind})",
+        "hoursBudget": "Budget en heures",
+        "amountBudget": "Budget en montant",
+        "percentAxis": "Pourcentage utilisé",
+        "otherCurrencies": "Autres devises"
+      }
     }
   }
 }

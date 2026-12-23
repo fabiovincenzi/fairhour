@@ -950,6 +950,59 @@
     },
     "groupNames": {
       "unassigned": "Não atribuído"
+    },
+    "charts": {
+      "title": "Gráficos",
+      "viewChart": "Gráfico",
+      "viewTable": "Tabela",
+      "loading": "Carregando gráfico…",
+      "group": "Grupo",
+      "client": "Cliente",
+      "project": "Projeto",
+      "hours": "Horas",
+      "billableHours": "Horas faturáveis",
+      "revenue": "Receita",
+      "currency": "Moeda",
+      "amount": "Valor faturável",
+      "rate": "Taxa efetiva",
+      "kind": "Tipo",
+      "consumed": "Consumido",
+      "budget": "Orçamento",
+      "remaining": "Restante",
+      "used": "Usado",
+      "none": "—",
+      "hoursOverTime": {
+        "title": "Horas ao longo do tempo",
+        "description": "Horas registradas no período selecionado.",
+        "empty": "Nenhuma hora para exibir.",
+        "ariaLabel": "Horas ao longo do tempo",
+        "totalSeries": "Horas totais",
+        "billableSeries": "Horas faturáveis"
+      },
+      "revenueByClient": {
+        "title": "Receita por cliente",
+        "description": "Valores faturáveis por cliente, em cada moeda.",
+        "empty": "Nenhum valor faturável para exibir.",
+        "ariaLabel": "Receita por cliente"
+      },
+      "effectiveRate": {
+        "title": "Taxa efetiva",
+        "description": "Valor faturável por hora, por moeda.",
+        "empty": "Nenhuma taxa efetiva para exibir.",
+        "ariaLabel": "Taxa efetiva",
+        "perHour": "{rate}/h"
+      },
+      "budgetBurn": {
+        "title": "Consumo do orçamento",
+        "description": "Orçamento usado no período selecionado.",
+        "empty": "Nenhum orçamento ativo para exibir.",
+        "ariaLabel": "Consumo do orçamento",
+        "itemLabel": "{project} ({kind})",
+        "hoursBudget": "Orçamento em horas",
+        "amountBudget": "Orçamento em valor",
+        "percentAxis": "Percentual usado",
+        "otherCurrencies": "Outras moedas"
+      }
     }
   }
 }
