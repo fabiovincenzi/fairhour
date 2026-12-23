@@ -35,6 +35,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [DATA-005]
     body: |
       A demo mode seed and docs on running a public demo that resets nightly.

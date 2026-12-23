@@ -124,7 +124,7 @@ export function createAuthOptions(env: AuthEnv, deps: AuthDeps): BetterAuthOptio
       magicLink({
         sendMagicLink: ({ email, url }) => deps.sendMagicLink({ email, url }),
       }),
-      createPasskeyPlugin(env),
+      ...(env.DEMO_MODE ? [] : [createPasskeyPlugin(env)]),
     ],
   };
 }

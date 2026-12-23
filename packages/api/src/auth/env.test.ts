@@ -18,6 +18,7 @@ describe("parseAuthEnv", () => {
       SMTP_USER: undefined,
       SMTP_PASSWORD: undefined,
       SMTP_FROM: "Fairhour <no-reply@fairhour.localhost>",
+      DEMO_MODE: false,
     });
   });
 
@@ -50,7 +51,12 @@ describe("parseAuthEnv", () => {
       SMTP_USER: undefined,
       SMTP_PASSWORD: undefined,
       SMTP_FROM: "Fairhour <no-reply@example.com>",
+      DEMO_MODE: false,
     });
+  });
+
+  it("enables demo mode from DEMO_MODE=true", () => {
+    expect(parseAuthEnv({ BETTER_AUTH_SECRET: secret(), DEMO_MODE: "true" }).DEMO_MODE).toBe(true);
   });
 
   it("requires a secret", () => {

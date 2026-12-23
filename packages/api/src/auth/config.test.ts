@@ -94,6 +94,11 @@ describe("createAuthOptions", () => {
     expect(options.plugins?.map((plugin) => plugin.id)).toEqual(["magic-link", "passkey"]);
   });
 
+  it("disables passkey management in demo mode", () => {
+    const options = createAuthOptions(env({ DEMO_MODE: "true" }), { sendMagicLink: noop });
+    expect(options.plugins?.map((plugin) => plugin.id)).toEqual(["magic-link"]);
+  });
+
   it("adds OAuth providers only when configured", () => {
     const without = createAuthOptions(env(), { sendMagicLink: noop });
     expect(without.socialProviders).toEqual({});

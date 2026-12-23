@@ -71,6 +71,7 @@ invalidates every share link.
 | [Backups](/fairhour/self-hosting/backups/)                  | Database dumps, off-host storage and a tested restore       |
 | [Upgrades](/fairhour/self-hosting/upgrades/)                | New releases, migrations and rolling back                   |
 | [Troubleshooting](/fairhour/self-hosting/troubleshooting/)  | Logs, 502s, unhealthy containers, sign-in mail and secrets  |
+| [Public demo](/fairhour/self-hosting/demo/)                 | Demo mode, seeded data and a nightly reset                  |
 
 ## Keeping it safe
 

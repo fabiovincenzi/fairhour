@@ -19,7 +19,8 @@ export async function createServerCaller() {
     requestHeaders.set(key, value);
   });
 
-  const request = new Request(new URL("/api/trpc", parseEnv().APP_URL), {
+  const env = parseEnv();
+  const request = new Request(new URL("/api/trpc", env.APP_URL), {
     headers: requestHeaders,
   });
   const context = await createContext({
@@ -27,6 +28,7 @@ export async function createServerCaller() {
     resolver: createSessionResolver(),
     logger,
     gdprService: getGdprService(),
+    demoMode: env.DEMO_MODE,
     db: getDatabase().db,
   });
 

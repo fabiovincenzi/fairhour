@@ -239,6 +239,18 @@
     "revoke": "Widerrufen",
     "revoking": "Wird widerrufen…"
   },
+  "timer": {
+    "label": "Timer",
+    "loading": "Timer wird geladen…",
+    "idle": "Kein Timer läuft",
+    "running": "Läuft",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Woran arbeitest du?",
+    "start": "Timer starten",
+    "starting": "Startet…",
+    "stop": "Timer stoppen",
+    "stopping": "Stoppt…"
+  },
   "projects": {
     "title": "Projekte",
     "description": "Gruppiere Projekte nach Kunde und verwalte Aufgaben, Sätze und Budgets.",

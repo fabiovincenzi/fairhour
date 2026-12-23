@@ -41,6 +41,8 @@ export interface Context {
   readonly logger: Logger;
   /** Account-wide GDPR use cases, wired by the app against the database store. */
   readonly gdprService?: GdprService;
+  /** True on a public demo instance (`DEMO_MODE=true`): destructive settings are disabled. */
+  readonly demoMode?: boolean;
   /** The workspace-scoped database, injected by the wiring layer (the web app or tests). */
   readonly db: Queryable;
 }
@@ -50,6 +52,7 @@ export interface CreateContextOptions {
   readonly resolver: SessionResolver;
   readonly logger: Logger;
   readonly gdprService?: GdprService;
+  readonly demoMode?: boolean;
   readonly db: Queryable;
 }
 
@@ -62,6 +65,7 @@ export async function createContext({
   resolver,
   logger,
   gdprService,
+  demoMode,
   db,
 }: CreateContextOptions): Promise<Context> {
   const resolved = await resolver.resolve(request);
@@ -76,5 +80,6 @@ export async function createContext({
     logger,
     db,
     ...(gdprService === undefined ? {} : { gdprService }),
+    ...(demoMode === undefined ? {} : { demoMode }),
   };
 }
