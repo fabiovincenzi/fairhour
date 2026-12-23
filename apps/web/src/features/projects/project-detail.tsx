@@ -29,6 +29,7 @@ import { RateStatus } from "./rate-status";
 import { TaskSection } from "./task-section";
 import type { ProjectDto, ProjectPayload } from "./types";
 import { UndoNotice } from "./undo-notice";
+import { FormSkeleton, PageSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "@/lib/trpc/client";
 import { TrpcErrorToasts } from "@/lib/trpc/error-toast";
 
@@ -147,7 +148,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   }
 
   if (projectQuery.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("project.loading")}</p>;
+    return <PageSkeleton label={t("project.loading")} action={false} rows={3} />;
   }
 
   if (project === undefined) {
@@ -425,7 +426,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
           </div>
         )}
         {budgetsQuery.isLoading ? (
-          <p className="text-sm text-muted-foreground">{t("budget.loading")}</p>
+          <FormSkeleton label={t("budget.loading")} fields={2} />
         ) : (
           <BudgetForm
             key={budget?.id ?? "new"}

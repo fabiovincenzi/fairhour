@@ -1,10 +1,11 @@
 "use client";
 
 import type { Passkey } from "@better-auth/passkey/client";
-import { Button, FormField, Input } from "@fairhour/ui";
+import { Button, EmptyState, FormField, Input } from "@fairhour/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type SyntheticEvent } from "react";
 
+import { ListSkeleton } from "@/components/loading-skeletons";
 import { authClient } from "@/lib/auth/client";
 
 type Status = "idle" | "added" | "removed" | "error";
@@ -97,9 +98,9 @@ export function PasskeySettings() {
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">{t("passkeysLoading")}</p>
+        <ListSkeleton label={t("passkeysLoading")} rows={2} />
       ) : passkeys.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("noPasskeys")}</p>
+        <EmptyState title={t("noPasskeys")} description={t("noPasskeysDescription")} />
       ) : (
         <ul className="divide-y rounded-md border">
           {passkeys.map((passkey) => (

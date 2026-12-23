@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@fairhour/ui";
 import { useLocale, useTranslations } from "next-intl";
 
 import { formatRateAmount, formatRateWithUnit } from "./format";
@@ -26,7 +27,12 @@ export function RateInheritance({ context, resolved, loading = false }: RateInhe
   const locale = useLocale();
 
   if (loading) {
-    return <p className="text-sm text-muted-foreground">{t("rate.loading")}</p>;
+    return (
+      <div role="status" className="flex items-center">
+        <Skeleton className="h-4 w-40 max-w-full" />
+        <span className="sr-only">{t("rate.loading")}</span>
+      </div>
+    );
   }
   if (resolved === undefined) {
     return <p className="text-sm text-muted-foreground">{t("rate.unavailable")}</p>;

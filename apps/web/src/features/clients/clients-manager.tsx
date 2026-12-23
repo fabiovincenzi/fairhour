@@ -35,6 +35,7 @@ import {
   type RateUnit,
 } from "./client-form-model";
 import { formatMoneyAmount, trimDecimal } from "./format";
+import { ListSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "@/lib/trpc/client";
 import { TrpcErrorToasts } from "@/lib/trpc/error-toast";
 
@@ -354,9 +355,9 @@ export function ClientsManager() {
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+          <ListSkeleton label={t("loading")} rows={4} />
         ) : list.data === undefined ? null : list.data.items.length === 0 ? (
-          <EmptyState title={t("empty")} />
+          <EmptyState title={t("empty")} description={t("emptyDescription")} />
         ) : (
           <ul className="divide-y rounded-md border">
             {list.data.items.map((client) => {

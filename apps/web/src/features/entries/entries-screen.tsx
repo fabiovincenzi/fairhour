@@ -32,6 +32,7 @@ import type { EntryBulkUpdatePayload, EntryDto, EntryUpdatePayload } from "./typ
 import { mergeUndoPlan, splitUndoIds } from "./undo";
 import { EntriesUndoNotice } from "./undo-notice";
 import type { EntryFormPayload } from "./validation";
+import { CardListSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "../../lib/trpc/client";
 import { TrpcErrorToasts } from "../../lib/trpc/error-toast";
 
@@ -367,7 +368,7 @@ export function EntriesScreen() {
       )}
 
       {entriesQuery.isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <CardListSkeleton label={t("loading")} rows={3} />
       ) : (
         <Tabs
           value={view}

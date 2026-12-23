@@ -14,7 +14,8 @@
     "invoices": "Factures",
     "reports": "Rapports",
     "settings": "Paramètres",
-    "openPreferences": "Préférences"
+    "openPreferences": "Préférences",
+    "loading": "Chargement…"
   },
   "preferences": {
     "title": "Préférences",
@@ -35,7 +36,8 @@
     "previewDescription": "Les dates et les nombres suivent la langue et le fuseau horaire que vous choisissez.",
     "previewValue": "{date} · {amount}",
     "placeholderTitle": "Rien à afficher pour l’instant",
-    "placeholderDescription": "Cette page est un espace réservé jusqu’à l’arrivée de l’élément du tableau de bord."
+    "placeholderDescription": "Cette page est un espace réservé jusqu’à l’arrivée de l’élément du tableau de bord.",
+    "loading": "Chargement du tableau de bord…"
   },
   "health": {
     "title": "Vérification de l’état",
@@ -48,7 +50,8 @@
     "statusOk": "L’API est en bonne santé.",
     "statusError": "L’API a signalé un contrôle échoué.",
     "statusLoading": "Vérification…",
-    "showError": "Afficher une notification d’erreur"
+    "showError": "Afficher une notification d’erreur",
+    "loading": "Chargement du contrôle de santé…"
   },
   "errors": {
     "title": "Une erreur est survenue",
@@ -72,7 +75,8 @@
     "serviceUnavailable": "Le service est temporairement indisponible. Réessayez plus tard.",
     "internalServerError": "Le serveur a rencontré un problème. Réessayez plus tard.",
     "network": "Nous n’avons pas pu joindre le serveur. Vérifiez votre connexion.",
-    "unknown": "Quelque chose d’inattendu s’est produit. Réessayez."
+    "unknown": "Quelque chose d’inattendu s’est produit. Réessayez.",
+    "retry": "Réessayer"
   },
   "offline": {
     "title": "Vous êtes hors ligne",
@@ -143,7 +147,9 @@
     "passkeyCreated": "Ajoutée le {date}",
     "passkeyAdded": "Clé d’accès ajoutée",
     "passkeyRemoved": "Clé d’accès supprimée",
-    "passkeyError": "L’opération sur la clé d’accès n’a pas fonctionné. Réessayez."
+    "passkeyError": "L’opération sur la clé d’accès n’a pas fonctionné. Réessayez.",
+    "loading": "Chargement du compte…",
+    "noPasskeysDescription": "Ajoutez une clé d’accès pour vous connecter sans attendre un lien par e-mail."
   },
   "webhooks": {
     "title": "Webhooks",
@@ -200,7 +206,9 @@
     "responseStatus": "HTTP {status}",
     "deliveryError": "Erreur : {message}",
     "showDeliveries": "Afficher les livraisons",
-    "hideDeliveries": "Masquer les livraisons"
+    "hideDeliveries": "Masquer les livraisons",
+    "emptyDescription": "Ajoutez un endpoint pour recevoir des événements signés lorsque vos données changent.",
+    "deliveriesEmptyDescription": "Les tentatives de livraison apparaissent ici après le déclenchement du webhook."
   },
   "tokens": {
     "title": "Tokens API",
@@ -237,7 +245,8 @@
     "neverUsed": "Jamais utilisé",
     "revoked": "Révoqué",
     "revoke": "Révoquer",
-    "revoking": "Révocation…"
+    "revoking": "Révocation…",
+    "emptyDescription": "Créez un jeton pour appeler l’API publique depuis des scripts et l’application de bureau."
   },
   "budgets": {
     "burn": {
@@ -503,7 +512,8 @@
       "estimateHint": "Facultatif, par exemple 1.5 pour une heure et demie.",
       "billable": "Facturable",
       "estimated": "Estimation {hours} h",
-      "showArchived": "Afficher les tâches archivées"
+      "showArchived": "Afficher les tâches archivées",
+      "emptyDescription": "Ajoutez une tâche pour suivre les estimations et un tarif propre à ce projet."
     },
     "budget": {
       "title": "Budget",
@@ -1020,6 +1030,7 @@
     "roundingScopeOptions": {
       "entry": "Chaque entrée",
       "line": "Ligne de facture"
-    }
+    },
+    "emptyDescription": "Ajoutez un client avec sa devise et son tarif pour commencer à facturer le temps."
   }
 }

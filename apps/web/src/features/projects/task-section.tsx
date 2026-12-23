@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  EmptyState,
 } from "@fairhour/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -20,6 +21,7 @@ import { TaskForm } from "./task-form";
 import type { ProjectDto, RateDto, TaskDto, TaskPayload } from "./types";
 import { taskDtoToPayload } from "./validation";
 import { UndoNotice } from "./undo-notice";
+import { CardListSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "@/lib/trpc/client";
 import { TrpcErrorToasts } from "@/lib/trpc/error-toast";
 
@@ -194,9 +196,9 @@ export function TaskSection({
       </label>
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">{t("tasks.loading")}</p>
+        <CardListSkeleton label={t("tasks.loading")} rows={2} />
       ) : tasks.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("tasks.empty")}</p>
+        <EmptyState title={t("tasks.empty")} description={t("tasks.emptyDescription")} />
       ) : (
         <ul className="space-y-3">
           {tasks.map((task) => {

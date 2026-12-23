@@ -21,6 +21,7 @@ import { RateStatus } from "./rate-status";
 import type { ProjectDto, ProjectPayload } from "./types";
 import { projectDtoToPayload } from "./validation";
 import { UndoNotice } from "./undo-notice";
+import { CardListSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "@/lib/trpc/client";
 import { TrpcErrorToasts } from "@/lib/trpc/error-toast";
 
@@ -161,7 +162,7 @@ export function ProjectListScreen() {
       </label>
 
       {projectsQuery.isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <CardListSkeleton label={t("loading")} rows={3} />
       ) : groups.length === 0 ? (
         <EmptyState title={t("empty")} description={t("emptyDescription")} />
       ) : (

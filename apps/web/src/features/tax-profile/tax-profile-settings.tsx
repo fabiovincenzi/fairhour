@@ -17,6 +17,7 @@ import {
   validateConfig,
   type JsonObject,
 } from "./schema";
+import { FormSkeleton, PageSkeleton } from "@/components/loading-skeletons";
 import { useTRPC } from "../../lib/trpc/client";
 import { TrpcErrorToasts } from "../../lib/trpc/error-toast";
 
@@ -137,7 +138,7 @@ export function TaxProfileSettings() {
   }
 
   if (packsQuery.isLoading || profileQuery.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("loading")}</p>;
+    return <PageSkeleton label={t("loading")} action={false} rows={3} />;
   }
 
   const profileNotFound = isNotFound(profileQuery.error);
@@ -151,7 +152,7 @@ export function TaxProfileSettings() {
   return (
     <div className="space-y-8">
       {packs.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("noPacks")}</p>
+        <EmptyState title={t("noPacks")} />
       ) : (
         <PackSelector
           packs={packs}
@@ -197,7 +198,7 @@ export function TaxProfileSettings() {
           </form>
         </section>
       ) : (
-        <p className="text-sm text-muted-foreground">{t("loadingForm")}</p>
+        <FormSkeleton label={t("loadingForm")} />
       )}
 
       <TrpcErrorToasts

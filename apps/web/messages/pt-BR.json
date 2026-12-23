@@ -14,7 +14,8 @@
     "invoices": "Faturas",
     "reports": "Relatórios",
     "settings": "Configurações",
-    "openPreferences": "Preferências"
+    "openPreferences": "Preferências",
+    "loading": "Carregando…"
   },
   "preferences": {
     "title": "Preferências",
@@ -35,7 +36,8 @@
     "previewDescription": "Datas e números seguem o idioma e o fuso horário que você escolher.",
     "previewValue": "{date} · {amount}",
     "placeholderTitle": "Nada para mostrar ainda",
-    "placeholderDescription": "Esta página é provisória até o painel ficar pronto."
+    "placeholderDescription": "Esta página é provisória até o painel ficar pronto.",
+    "loading": "Carregando painel…"
   },
   "health": {
     "title": "Verificação do sistema",
@@ -48,7 +50,8 @@
     "statusOk": "A API está funcionando.",
     "statusError": "A API informou uma verificação com falha.",
     "statusLoading": "Verificando…",
-    "showError": "Mostrar um aviso de erro"
+    "showError": "Mostrar um aviso de erro",
+    "loading": "Carregando verificação de integridade…"
   },
   "errors": {
     "title": "Algo deu errado",
@@ -72,7 +75,8 @@
     "serviceUnavailable": "O serviço está indisponível no momento. Tente de novo mais tarde.",
     "internalServerError": "O servidor teve um problema. Tente de novo mais tarde.",
     "network": "Não conseguimos falar com o servidor. Confira sua conexão.",
-    "unknown": "Aconteceu algo inesperado. Tente de novo."
+    "unknown": "Aconteceu algo inesperado. Tente de novo.",
+    "retry": "Tentar de novo"
   },
   "offline": {
     "title": "Você está offline",
@@ -143,7 +147,9 @@
     "passkeyCreated": "Adicionada em {date}",
     "passkeyAdded": "Chave de acesso adicionada",
     "passkeyRemoved": "Chave de acesso removida",
-    "passkeyError": "A operação com a chave de acesso não funcionou. Tente de novo."
+    "passkeyError": "A operação com a chave de acesso não funcionou. Tente de novo.",
+    "loading": "Carregando conta…",
+    "noPasskeysDescription": "Adicione uma chave de acesso para entrar sem esperar por um link por e-mail."
   },
   "webhooks": {
     "title": "Webhooks",
@@ -200,7 +206,9 @@
     "responseStatus": "HTTP {status}",
     "deliveryError": "Erro: {message}",
     "showDeliveries": "Mostrar entregas",
-    "hideDeliveries": "Ocultar entregas"
+    "hideDeliveries": "Ocultar entregas",
+    "emptyDescription": "Adicione um endpoint para receber eventos assinados quando seus dados mudarem.",
+    "deliveriesEmptyDescription": "As tentativas de entrega aparecem aqui depois que o webhook dispara."
   },
   "tokens": {
     "title": "Tokens de API",
@@ -237,7 +245,8 @@
     "neverUsed": "Nunca usado",
     "revoked": "Revogado",
     "revoke": "Revogar",
-    "revoking": "Revogando…"
+    "revoking": "Revogando…",
+    "emptyDescription": "Crie um token para chamar a API pública a partir de scripts e do app desktop."
   },
   "budgets": {
     "burn": {
@@ -503,7 +512,8 @@
       "estimateHint": "Opcional, por exemplo 1.5 para uma hora e meia.",
       "billable": "Faturável",
       "estimated": "Estimativa de {hours} h",
-      "showArchived": "Mostrar tarefas arquivadas"
+      "showArchived": "Mostrar tarefas arquivadas",
+      "emptyDescription": "Adicione uma tarefa para acompanhar estimativas e uma tarifa própria deste projeto."
     },
     "budget": {
       "title": "Orçamento",
@@ -1125,6 +1135,7 @@
     "roundingScopeOptions": {
       "entry": "Cada registro",
       "line": "Linha da fatura"
-    }
+    },
+    "emptyDescription": "Adicione um cliente com moeda e tarifa para começar a faturar o tempo."
   }
 }
