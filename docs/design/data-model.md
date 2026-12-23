@@ -704,7 +704,7 @@ an issued invoice are frozen in its computation snapshot, not re-read from this 
 | `period_from`                | `date`        | yes  | —                   | inclusive; both period columns set or both null              |
 | `period_to`                  | `date`        | yes  | —                   | inclusive                                                    |
 | `currency`                   | `char(3)`     | no   | —                   | the invoice's single currency                                |
-| `number`                     | `text`        | yes  | —                   | display number, e.g. `2026-0001`; set at issue               |
+| `number`                     | `text`        | yes  | —                   | display number, e.g. `INV-2026-0001`; set at issue           |
 | `number_year`                | `integer`     | yes  | —                   | 1900..9999                                                   |
 | `number_sequence`            | `integer`     | yes  | —                   | `> 0`; per workspace, document kind and year                 |
 | `issued_at`                  | `timestamptz` | yes  | —                   |                                                              |
@@ -962,7 +962,8 @@ WHERE archived_at IS NULL`.
 5. **Exactly one default tax profile per workspace**:
    partial unique `(workspace_id) WHERE is_default AND archived_at IS NULL`.
 6. **Unique invoice numbers**: `(workspace_id, number)` and
-   `(workspace_id, number_year, number_sequence)`, both partial on `number IS NOT NULL`.
+   `(workspace_id, document_kind, number_year, number_sequence)`, both partial on
+   `number IS NOT NULL`.
 7. **Money and decimals**: `bigint` minor units, `char(3)` currency, `numeric` read as strings;
    no `real`/`double precision` column exists for an amount, rate or quantity.
 8. **Timestamps**: no `timestamp` (without time zone) column exists; all are `timestamptz`.
@@ -1020,8 +1021,8 @@ changes an issued invoice.
 
 Numbering is per `(workspace_id, document_kind, year)`, and the ordinary invoice series
 (`document_kind = 'invoice'`) is gapless per workspace and year. The display number is
-`<year>-<sequence padded to 4 digits>` (e.g. `2026-0001`); sequences above 9999 simply use more
-digits.
+`<INV|CN>-<year>-<sequence padded to 4 digits>` (e.g. `INV-2026-0001`, `CN-2026-0001`); sequences
+above 9999 simply use more digits.
 
 Allocation happens in the same transaction as the invoice update:
 

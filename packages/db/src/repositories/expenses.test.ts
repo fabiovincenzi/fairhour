@@ -213,19 +213,23 @@ describe("expenses repository writes", () => {
   });
 
   it("archives and restores an expense", async () => {
-    const archived = await repository([
-      expenseRow({ archivedAt: new Date("2026-02-01T00:00:00Z") }),
-    ]).archive(expenseId);
+    const archived = await repository(
+      [expenseRow()],
+      [expenseRow({ archivedAt: new Date("2026-02-01T00:00:00Z") })],
+    ).archive(expenseId);
     expect(archived.archivedAt).toBe("2026-02-01T00:00:00.000Z");
     await expect(repository([]).archive(expenseId)).rejects.toBeInstanceOf(NotFoundError);
 
-    const restored = await repository([expenseRow()]).restore(expenseId);
+    const restored = await repository(
+      [expenseRow({ archivedAt: new Date("2026-02-01T00:00:00Z") })],
+      [expenseRow()],
+    ).restore(expenseId);
     expect(restored.archivedAt).toBeNull();
     await expect(repository([]).restore(expenseId)).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("deletes an expense and maps missing rows and foreign keys", async () => {
-    await expect(repository([{ id: expenseId }]).delete(expenseId)).resolves.toBeUndefined();
+    await expect(repository([expenseRow()]).delete(expenseId)).resolves.toBeUndefined();
     await expect(repository([]).delete(expenseId)).rejects.toBeInstanceOf(NotFoundError);
     await expect(
       repository(

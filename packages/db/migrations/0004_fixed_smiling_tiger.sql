@@ -1,0 +1,2 @@
+DROP INDEX "invoices_workspace_year_sequence_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "invoices_workspace_year_sequence_unique" ON "invoices" USING btree ("workspace_id","document_kind","number_year","number_sequence") WHERE "invoices"."number" IS NOT NULL;

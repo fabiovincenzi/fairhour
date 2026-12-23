@@ -1,18 +1,27 @@
 name: AI fix
 
 # Keeps the AI pull requests (branch `ai/issue-<n>`) mergeable without a human:
-# - merges main into a conflicting branch and regenerates pnpm-lock.yaml (no AI needed);
-# - when other files conflict, CI fails or "AI review" asks for changes, the AI agent fixes them;
+# - merges main into a conflicting branch without an AI where it can: pnpm-lock.yaml is
+#   regenerated, the message catalogs merge key by key (scripts/github/src/json-merge.ts) and the
+#   router and repository index files keep the lines of both sides; the checks run before the push;
+# - when other files conflict, the checks fail after that merge, CI fails or "AI review" asks for
+#   changes, the AI agent fixes them;
 # - `/ai-fix <optional instructions>` in a pull request comment by the owner forces an attempt.
-# A round is one AI attempt: the last round uses a stronger model (AI_FIX_LAST_MODEL). After
+# A round is one AI attempt: the last round, and any `/ai-fix`, uses a stronger agent: Claude Code
+# when the CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret is set (optional variable
+# AI_FIX_CLAUDE_MODEL), otherwise the stronger DeepSeek model (AI_FIX_LAST_MODEL). After
 # AI_FIX_MAX_ROUNDS (default 3) failed rounds the pull request becomes a draft labeled `ai-fallito`
 # with auto-merge off, so the work is kept; `/ai-fix <instructions>` on it tries again and, when it
-# succeeds, makes it ready and re-enables auto-merge.
+# succeeds, makes it ready, re-enables auto-merge and starts the round count again from zero.
 #
-# Every run checks all open AI pull requests, so an event replaced in the queue is never lost.
+# Every run checks all open AI pull requests, so an event replaced in the queue is never lost. That
+# includes `/ai-fix`: the newest one by the owner on a pull request is pending until the owner's
+# 🚀 reaction marks it handled (the fix job adds it when it starts), so any later run picks it up.
+# A pull request that touches tax or money code (packages/tax-*, packages/money, docs/tax-packs)
+# gets `needs-human-review` and auto-merge off: the AI keeps it green, a person merges it.
 # Needs the GH_PAT and DEEPSEEK_API_KEY secrets and the GIT_NAME / GIT_EMAIL variables. Optional
 # variables: AI_MODEL (default deepseek/deepseek-flash), AI_FIX_LAST_MODEL (default
-# deepseek/deepseek-v4-pro), AI_FIX_MAX_ROUNDS.
+# deepseek/deepseek-v4-pro), AI_FIX_CLAUDE_MODEL (default: Claude Code's own), AI_FIX_MAX_ROUNDS.
 
 on:
   workflow_run:
@@ -59,20 +68,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
-          FORCED_PR: ${{ github.event_name == 'issue_comment' && github.event.issue.number || '' }}
-          COMMENT_ID: ${{ github.event_name == 'issue_comment' && github.event.comment.id || '' }}
           HAS_SECRETS: ${{ secrets.GH_PAT != '' && secrets.DEEPSEEK_API_KEY != '' }}
         run: |
           if [ "$HAS_SECRETS" != "true" ]; then
             echo "::error::The GH_PAT and DEEPSEEK_API_KEY secrets are required."
             exit 1
           fi
+          # The id of the owner's newest /ai-fix on pull request $1, unless the owner's 🚀 marks it
+          # handled. Not tied to this run's event: a run GitHub replaced in the queue loses nothing.
+          # Only the owner's reaction counts, so nobody else can cancel a command.
+          pending_command() {
+            local id handled
+            id=$(gh api "repos/$GH_REPO/issues/$1/comments?per_page=100" --paginate |
+              jq -rs --arg owner "$OWNER" '[(add // [])[] | select(.user.login == $owner and (.body | startswith("/ai-fix")))] | last | .id // empty')
+            [ -n "$id" ] || return 0
+            handled=$(gh api "repos/$GH_REPO/issues/comments/$id/reactions?content=rocket&per_page=100" --paginate |
+              jq -rs --arg owner "$OWNER" '[(add // [])[] | select(.user.login == $owner)] | length')
+            if [ "$handled" = 0 ]; then echo "$id"; fi
+          }
           result='[]'
           # Only the owner's own AI pull requests, never one from a fork: this job checks out and
           # runs the branch with secrets available.
-          # Drafts are pull requests the AI gave up on: only the owner's /ai-fix retries them.
-          for pr in $(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository,author,isDraft |
-              jq -r --arg owner "$OWNER" --arg forced "$FORCED_PR" '.[] | select((.headRefName | startswith("ai/issue-")) and (.isCrossRepository | not) and .author.login == $owner and ((.isDraft | not) or (.number | tostring) == $forced)) | .number'); do
+          for item in $(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository,author,isDraft |
+              jq -r --arg owner "$OWNER" '.[] | select((.headRefName | startswith("ai/issue-")) and (.isCrossRepository | not) and .author.login == $owner) | "\(.number):\(.isDraft)"'); do
+            pr=${item%%:*}
+            command=$(pending_command "$pr")
+            # Drafts are pull requests the AI gave up on: only the owner's /ai-fix retries them.
+            if [ "${item#*:}" = true ] && [ -z "$command" ]; then
+              continue
+            fi
             # GitHub computes mergeability lazily: wait for an answer.
             for _ in 1 2 3 4 5 6; do
               info=$(gh pr view "$pr" --json headRefName,headRefOid,mergeable,statusCheckRollup)
@@ -86,8 +110,8 @@ jobs:
             ci=$(check "CI OK")
             review=$(check "AI review")
             # The review comment says which commit it judged and with what verdict.
-            marker=$(gh api "repos/$GH_REPO/issues/$pr/comments" --paginate \
-              --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ai-review "))) | .body] | last // "" | split("\n")[0]')
+            marker=$(gh api "repos/$GH_REPO/issues/$pr/comments?per_page=100" --paginate |
+              jq -rs '[(add // [])[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ai-review "))) | .body] | last // "" | split("\n")[0]')
             review_changes=false
             if [ "$review" = "FAILURE" ]; then
               if [ "$marker" = "<!-- ai-review sha=$head verdict=changes -->" ]; then
@@ -106,13 +130,11 @@ jobs:
             [ "$conflict" = true ] && reasons+=(conflict)
             [ "$ci" = FAILURE ] && reasons+=(ci)
             [ "$review_changes" = true ] && reasons+=(review)
-            [ "$pr" = "$FORCED_PR" ] && reasons+=(command)
-            echo "#$pr: conflict=$conflict ci=$ci review=$review -> ${reasons[*]:-nothing to do}"
+            [ -n "$command" ] && reasons+=(command)
+            echo "#$pr: conflict=$conflict ci=$ci review=$review command=${command:-none} -> ${reasons[*]:-nothing to do}"
             if [ ${#reasons[@]} -gt 0 ]; then
-              comment=""
-              [ "$pr" = "$FORCED_PR" ] && comment=$COMMENT_ID
               result=$(jq -c --argjson pr "$pr" --arg branch "$branch" --arg reasons "${reasons[*]}" \
-                --arg comment "$comment" '. + [{pr: $pr, branch: $branch, reasons: $reasons, comment: $comment}]' <<< "$result")
+                --arg comment "$command" '. + [{pr: $pr, branch: $branch, reasons: $reasons, comment: $comment}]' <<< "$result")
             fi
           done
           echo "prs=$result" >> "$GITHUB_OUTPUT"
@@ -154,6 +176,12 @@ jobs:
       COMMENT_ID: ${{ matrix.item.comment }}
       MAX_ROUNDS: ${{ vars.AI_FIX_MAX_ROUNDS || '3' }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # What CI checks (all but build and E2E), so a fix does not fail there first.
+      CHECKS: >-
+        pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm knip
+        && pnpm backlog:validate && pnpm license:check && pnpm i18n:check
+      # Tax and money code always gets a human review before it merges.
+      HUMAN_REVIEW_PATHS: ^(packages/(tax-[^/]+|money)/|docs/tax-packs/)
     steps:
       # No token kept in the checkout: GH_PAT only reaches the steps that write to GitHub.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -172,19 +200,31 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           MODEL: ${{ vars.AI_MODEL || 'deepseek/deepseek-flash' }}
           LAST_MODEL: ${{ vars.AI_FIX_LAST_MODEL || 'deepseek/deepseek-v4-pro' }}
+          HAS_CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
         run: |
           rounds=$(gh pr view "$PR" --json labels --jq '[.labels[].name | select(startswith("ai-fix:"))] | length')
           echo "rounds=$rounds" >> "$GITHUB_OUTPUT"
           issue=$(gh pr view "$PR" --json body --jq .body | grep -oiE 'closes #[0-9]+' | head -n 1 | grep -oE '[0-9]+' || true)
           echo "issue=$issue" >> "$GITHUB_OUTPUT"
+          # Mark the owner's /ai-fix handled now, so no later run repeats it, even if this one fails.
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X POST "repos/$GH_REPO/issues/comments/$COMMENT_ID/reactions" -f content=rocket > /dev/null
+          fi
           # The owner's /ai-fix always gets an attempt.
           if [ "$rounds" -ge "$MAX_ROUNDS" ] && [ -z "$COMMENT_ID" ]; then
             echo "giveup=true" >> "$GITHUB_OUTPUT"
           fi
-          # The last round, and any attempt the owner asks for, uses the stronger model.
+          # The last round, and any attempt the owner asks for, uses the stronger agent: Claude when
+          # it is configured, otherwise the stronger DeepSeek model.
           if [ $((rounds + 1)) -ge "$MAX_ROUNDS" ] || [ -n "$COMMENT_ID" ]; then
-            echo "model=$LAST_MODEL" >> "$GITHUB_OUTPUT"
+            if [ "$HAS_CLAUDE" = true ]; then
+              echo "agent=claude" >> "$GITHUB_OUTPUT"
+            else
+              echo "agent=opencode" >> "$GITHUB_OUTPUT"
+              echo "model=$LAST_MODEL" >> "$GITHUB_OUTPUT"
+            fi
           else
+            echo "agent=opencode" >> "$GITHUB_OUTPUT"
             echo "model=$MODEL" >> "$GITHUB_OUTPUT"
           fi
 
@@ -201,14 +241,33 @@ jobs:
           git config user.email "$GIT_EMAIL"
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git fetch -q origin main
+          # Files every pull request appends to merge without an AI, only in this workflow (local
+          # attributes): message catalogs key by key, index files keeping both sides' lines. The
+          # driver comes from main, as the branch may predate it.
+          driver="$RUNNER_TEMP/merge-driver"
+          mkdir -p "$driver"
+          if git archive origin/main scripts/github/package.json scripts/github/src/json-merge.ts \
+              scripts/github/src/cli/merge-json.ts | tar -x -C "$driver"; then
+            git config merge.json-keys.name "JSON message catalogs, key by key"
+            git config merge.json-keys.driver "node $driver/scripts/github/src/cli/merge-json.ts %O %A %B"
+            printf '%s\n' 'apps/*/messages/*.json merge=json-keys' \
+              'packages/api/src/routers/index.ts merge=union' \
+              'packages/db/src/repositories/index.ts merge=union' >> .git/info/attributes
+          else
+            echo "::warning::The JSON merge driver is not on main; message catalogs merge line by line."
+          fi
           git merge --no-ff --no-commit origin/main > /dev/null 2>&1 || true
           # Never merge lockfiles by hand: take main's and let pnpm add this branch's dependencies.
           git checkout origin/main -- pnpm-lock.yaml
           git diff --name-only --diff-filter=U | grep -vx 'pnpm-lock.yaml' > .ai/conflicts.txt || true
           if [ -s .ai/conflicts.txt ]; then
             echo "Conflicts left for the AI:"; cat .ai/conflicts.txt
-          else
-            CI=1 pnpm install --no-frozen-lockfile > .ai/install.log 2>&1 || echo "::warning::pnpm install failed"
+          fi
+          # Also with conflicts left, so the AI can run the checks (it fails only when a
+          # package.json has conflict markers).
+          if ! CI=1 pnpm install --no-frozen-lockfile > .ai/install.log 2>&1; then
+            echo "::warning::pnpm install failed"
+            touch .ai/install-failed
           fi
 
       - name: Collect what to fix
@@ -253,8 +312,8 @@ jobs:
               echo
               echo "## Blocking findings of the AI review"
               echo
-              GH_TOKEN=$PAT gh api "repos/$GH_REPO/issues/$PR/comments" --paginate \
-                --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ai-review "))) | .body] | last'
+              GH_TOKEN=$PAT gh api "repos/$GH_REPO/issues/$PR/comments?per_page=100" --paginate |
+                jq -rs '[(add // [])[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ai-review "))) | .body] | last // ""'
             fi
             if [ -n "$COMMENT_ID" ]; then
               need_ai=true
@@ -265,64 +324,140 @@ jobs:
               echo
               echo "(If there are no instructions above, check the pull request against the issue and fix what is wrong.)"
             fi
+            if [ -f .ai/install-failed ]; then
+              echo
+              echo "## Dependencies are not installed"
+              echo
+              echo "\`pnpm install\` failed after merging main; run it once package.json files are fixed:"
+              echo
+              echo '```'
+              tail -n 30 .ai/install.log
+              echo '```'
+            fi
           } > .ai/fix.md
           if [ -n "$ISSUE" ]; then
             GH_TOKEN=$PAT gh issue view "$ISSUE" --json title,body,comments | jq -r --arg owner "$OWNER" \
               '"# Issue: \(.title)\n\n\(.body)\n\n## Comments by the maintainer\n\n\([.comments[] | select(.author.login == $owner) | .body] | join("\n\n---\n\n"))"' \
               > .ai/issue.md
           fi
+          # main merged without an AI: check the result before pushing it. When the checks fail,
+          # the AI fixes them instead of the push silently waiting for the next run.
+          if [ "$need_ai" = false ]; then
+            if (pnpm format && eval "$CHECKS") > .ai/verify.log 2>&1; then
+              echo "verified=true" >> "$GITHUB_OUTPUT"
+            else
+              need_ai=true
+              {
+                echo
+                echo "## Checks fail after merging main"
+                echo
+                echo "main merged without conflicts left, but the checks fail. Fix the code so they pass:"
+                echo
+                echo '```'
+                tail -n 150 .ai/verify.log
+                echo '```'
+              } >> .ai/fix.md
+            fi
+          fi
           echo "need_ai=$need_ai" >> "$GITHUB_OUTPUT"
           cat .ai/fix.md
 
-      - name: Install the agent (opencode)
+      - name: Install the agent
         if: steps.context.outputs.need_ai == 'true'
-        run: npm install --global --no-audit --no-fund opencode-ai@1.19.5
+        env:
+          AGENT: ${{ steps.rounds.outputs.agent }}
+        run: |
+          if [ "$AGENT" = claude ]; then
+            npm install --global --no-audit --no-fund @anthropic-ai/claude-code@2.1.357
+            # Claude's env scrubbing (below) needs bubblewrap, as in claude.yml.
+            for i in 1 2 3; do
+              sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends bubblewrap socat && break
+              echo "apt-get attempt $i failed, retrying..."
+              sleep 5
+            done
+            command -v bwrap
+            # Ubuntu 24.04+ restricts unprivileged user namespaces through AppArmor.
+            if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+              sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+            fi
+          else
+            npm install --global --no-audit --no-fund opencode-ai@1.19.5
+          fi
 
       - name: The AI fixes the pull request
         id: agent
         if: steps.context.outputs.need_ai == 'true'
         continue-on-error: true
         env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          AGENT: ${{ steps.rounds.outputs.agent }}
+          # Each agent only gets its own key.
+          DEEPSEEK_API_KEY: ${{ steps.rounds.outputs.agent == 'opencode' && secrets.DEEPSEEK_API_KEY || '' }}
           MODEL: ${{ steps.rounds.outputs.model }}
           OPENCODE_CONFIG_CONTENT: >-
             {"$schema": "https://opencode.ai/config.json", "autoupdate": false,
             "share": "disabled", "permission": {"edit": "allow", "bash": "allow",
             "webfetch": "deny"}}
           OPENCODE_DISABLE_AUTOUPDATE: "true"
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ steps.rounds.outputs.agent == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          ANTHROPIC_API_KEY: ${{ steps.rounds.outputs.agent == 'claude' && secrets.ANTHROPIC_API_KEY || '' }}
+          CLAUDE_MODEL: ${{ vars.AI_FIX_CLAUDE_MODEL }}
+          # Scrub Anthropic, cloud and GitHub secrets from the environment of commands Claude runs.
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         run: |
           cat > .ai/prompt.md <<'EOF'
           You are an unattended developer on the Fairhour repository, fixing an AI pull request so
           it can merge. Read GEMINI.md and follow it exactly, then .ai/fix.md (what is wrong:
-          merge conflicts, CI failures, review findings, maintainer instructions) and .ai/issue.md
-          (the issue the pull request implements). Dependencies are installed and Postgres runs.
+          merge conflicts, failing checks, CI failures, review findings, maintainer instructions)
+          and .ai/issue.md (the issue the pull request implements). Postgres runs, and the
+          dependencies are installed unless .ai/fix.md says otherwise.
 
           - Fix exactly what .ai/fix.md lists; keep the pull request's purpose and scope.
           - Never edit pnpm-lock.yaml by hand: change package.json and run `pnpm install`.
           - Never skip, weaken or delete a test to get green; fix the code instead.
-          - Run `pnpm format`, `pnpm lint`, `pnpm typecheck` and `pnpm test` until they pass.
-          - Do not run git commit, git push or any gh command; the workflow does it.
+          - Run `pnpm format` and the checks GEMINI.md lists under "Done means" until they pass.
+          - Do not run git commit, git merge, git push or any gh command; the workflow does it.
           EOF
           set -o pipefail
-          timeout 50m opencode run --auto --model "$MODEL" "$(cat .ai/prompt.md)" \
-            2> >(tee .ai/agent-errors.log >&2)
+          if [ "$AGENT" = claude ]; then
+            args=(-p "$(cat .ai/prompt.md)" --permission-mode acceptEdits
+              --allowedTools "Edit,Write,Read,Glob,Grep,TodoWrite,Bash(pnpm:*),Bash(node:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(mv:*),Bash(rm:*)"
+              --disallowedTools "Bash(git commit:*),Bash(git merge:*),Bash(git push:*),Bash(git reset:*),Bash(git checkout:*),Bash(gh:*),WebFetch,WebSearch")
+            if [ -n "$CLAUDE_MODEL" ]; then args+=(--model "$CLAUDE_MODEL"); fi
+            timeout 50m claude "${args[@]}" 2>&1 | tee .ai/agent-errors.log
+          else
+            timeout 50m opencode run --auto --model "$MODEL" "$(cat .ai/prompt.md)" \
+              2> >(tee .ai/agent-errors.log >&2)
+          fi
 
       - name: Check the result
         id: check
         if: steps.rounds.outputs.giveup != 'true'
+        env:
+          VERIFIED: ${{ steps.context.outputs.verified }}
         run: |
           git checkout -- .github/workflows 2>/dev/null || true
           git clean -fdq -- .github/workflows
           changed=$( (git diff --name-only HEAD; git ls-files --others --exclude-standard) | sort -u)
-          if git diff --name-only --diff-filter=U | grep -q . ||
-            { [ -n "$changed" ] && xargs -r grep -lE '^(<<<<<<<|>>>>>>>)( |$)' -- <<< "$changed" 2> /dev/null | grep -q .; }; then
+          if [ -n "$changed" ] && xargs -r -d '\n' grep -lE '^(<<<<<<<|>>>>>>>)( |$)' -- <<< "$changed" 2> /dev/null | grep -q .; then
+            echo "reason=Merge conflicts are still unresolved." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          # The agent edits files but never runs git, so the files it resolved are still unmerged
+          # in the index: mark them as merged. Anything left (a workflow file, which the AI may not
+          # touch) still counts as unresolved.
+          if [ -s .ai/conflicts.txt ]; then
+            xargs -r -d '\n' git add -A -- < .ai/conflicts.txt
+          fi
+          if git diff --name-only --diff-filter=U | grep -q .; then
             echo "reason=Merge conflicts are still unresolved." >> "$GITHUB_OUTPUT"
             exit 1
           fi
           set -o pipefail
-          if ! (CI=1 pnpm install --no-frozen-lockfile && pnpm install --frozen-lockfile && pnpm format \
-              && pnpm lint && pnpm typecheck && pnpm test) 2>&1 | tee .ai/checks.log; then
-            echo "reason=The checks (install, lint, typecheck, test) still fail." >> "$GITHUB_OUTPUT"
+          if [ "$VERIFIED" = true ]; then
+            echo "main merged without an AI and the checks passed in \"Collect what to fix\"."
+          elif ! (CI=1 pnpm install --no-frozen-lockfile && pnpm install --frozen-lockfile && pnpm format \
+              && eval "$CHECKS") 2>&1 | tee .ai/checks.log; then
+            echo "reason=The checks (install, lint, typecheck, tests, knip, backlog, license, i18n) still fail." >> "$GITHUB_OUTPUT"
             exit 1
           fi
           git add -A
@@ -348,14 +483,31 @@ jobs:
           fi
           gh auth setup-git
           git push origin "HEAD:$BRANCH"
+          # Tax and money code waits for a person, also when a fix is what brought it in.
+          human=false
+          if git diff --name-only origin/main...HEAD | grep -qE "$HUMAN_REVIEW_PATHS"; then
+            human=true
+            gh label create needs-human-review --color D93F0B --description "Tax or money code: a person reviews and merges it" --force > /dev/null
+            gh pr edit "$PR" --add-label needs-human-review
+            gh pr merge "$PR" --disable-auto || true
+          fi
           # A draft the AI had given up on is fixed now: back to the automatic path.
           if [ "$(gh pr view "$PR" --json isDraft --jq .isDraft)" = true ]; then
             gh pr ready "$PR"
             gh pr edit "$PR" --remove-label ai-fallito
             [ -n "$ISSUE" ] && gh issue edit "$ISSUE" --remove-label ai-fallito
-            gh pr merge "$PR" --auto --squash --delete-branch
+            if [ "$human" = false ]; then
+              gh pr merge "$PR" --auto --squash --delete-branch
+            fi
           fi
-          if [ "$NEED_AI" = true ]; then
+          if [ -n "$COMMENT_ID" ]; then
+            # The owner's /ai-fix worked: the automatic rounds start again from zero, so the next
+            # problem gets its attempts instead of an immediate give-up.
+            used=$(gh pr view "$PR" --json labels --jq '[.labels[].name | select(startswith("ai-fix:"))] | join(",")')
+            if [ -n "$used" ]; then
+              gh pr edit "$PR" --remove-label "$used"
+            fi
+          elif [ "$NEED_AI" = true ]; then
             round=$((ROUNDS + 1))
             gh label create "ai-fix:$round" --color BFD4F2 --description "AI fix round $round" --force > /dev/null
             gh pr edit "$PR" --add-label "ai-fix:$round"
@@ -375,9 +527,12 @@ jobs:
           # Provider trouble is not a failed round: the next run tries again.
           # Only when the agent itself failed, and only from its own error lines (the log also
           # holds file contents that may mention "rate limit" or "500").
-          if [ "$AGENT_OUTCOME" = failure ] && [ -f .ai/agent-errors.log ] &&
+          if [ "$AGENT_OUTCOME" = failure ] && [ -f .ai/agent-errors.log ] && {
             grep -aE 'Error: ' .ai/agent-errors.log |
-            grep -qiE '\b(402|429|500|502|503)\b|Insufficient Balance|rate limit|overload|server is busy|quota'; then
+              grep -qiE '\b(402|429|500|502|503|529)\b|Insufficient Balance|rate limit|overload|server is busy|quota' ||
+            # Claude Code: a subscription's usage limit or an empty API balance.
+            grep -qaiE 'usage limit reached|credit balance is too low' .ai/agent-errors.log
+          }; then
             echo "::warning::The AI provider is unavailable or out of credit; #$PR will be retried."
             exit 0
           fi
@@ -408,7 +563,7 @@ jobs:
           gh pr ready "$PR" --undo || true
           gh label create ai-fallito --force > /dev/null
           gh pr edit "$PR" --add-label ai-fallito
-          gh pr comment "$PR" --body "🤖 The AI could not make this pull request mergeable in $MAX_ROUNDS rounds ([run]($RUN_URL)). It is now a draft with auto-merge off. Comment \`/ai-fix <instructions>\` to try again with the stronger model, fix it by hand, or close it and remove \`ai-fallito\` from the issue to start over."
+          gh pr comment "$PR" --body "🤖 The AI could not make this pull request mergeable in $MAX_ROUNDS rounds ([run]($RUN_URL)). It is now a draft with auto-merge off. Comment \`/ai-fix <instructions>\` to try again with the stronger agent, fix it by hand, or close it and remove \`ai-fallito\` from the issue to start over."
           if [ -n "$ISSUE" ]; then
             gh issue edit "$ISSUE" --add-label ai-fallito
             gh issue comment "$ISSUE" --body "🤖 The AI pull request #$PR is stuck after $MAX_ROUNDS fix rounds and was turned into a draft. See the pull request for what is left."

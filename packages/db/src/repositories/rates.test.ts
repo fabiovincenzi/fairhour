@@ -95,9 +95,10 @@ describe("rates repository writes", () => {
     ["project", null, projectId, null],
     ["task", null, null, taskId],
   ] as const)("upserts a %s rate", async (scope, client, project, task) => {
-    const result = await repository([
-      rateRow({ scope, clientId: client, projectId: project, taskId: task }),
-    ]).set({
+    const result = await repository(
+      [],
+      [rateRow({ scope, clientId: client, projectId: project, taskId: task })],
+    ).set({
       scope,
       ...(client === null ? {} : { clientId: client }),
       ...(project === null ? {} : { projectId: project }),
@@ -107,6 +108,17 @@ describe("rates repository writes", () => {
       currency: "EUR",
     });
     expect(result.scope).toBe(scope);
+  });
+
+  it("updates the active rate for a target and records the audit diff", async () => {
+    const updated = await repository([rateRow()], [rateRow({ amount: "120.00000000" })]).set({
+      scope: "workspace",
+      unit: "hour",
+      amount: decimal("120"),
+      currency: "EUR",
+    });
+    expect(updated.id).toBe(rateId);
+    expect(decimalToString(updated.amount)).toBe("120.00000000");
   });
 
   it("rejects a rate whose target does not match its scope", async () => {
@@ -148,6 +160,7 @@ describe("rates repository writes", () => {
   it("maps a unique conflict on upsert", async () => {
     await expect(
       repository(
+        [],
         new DrizzleQueryError(
           "insert",
           [],
@@ -167,15 +180,16 @@ describe("rates repository writes", () => {
   });
 
   it("archives an active rate", async () => {
-    const archived = await repository([
-      rateRow({ archivedAt: new Date("2026-02-01T00:00:00Z") }),
-    ]).archive(rateId);
+    const archived = await repository(
+      [rateRow()],
+      [rateRow({ archivedAt: new Date("2026-02-01T00:00:00Z") })],
+    ).archive(rateId);
     expect(archived.archivedAt).toBe("2026-02-01T00:00:00.000Z");
     await expect(repository([]).archive(rateId)).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("deletes a rate and maps missing rows and foreign keys", async () => {
-    await expect(repository([{ id: rateId }]).delete(rateId)).resolves.toBeUndefined();
+    await expect(repository([rateRow()]).delete(rateId)).resolves.toBeUndefined();
     await expect(repository([]).delete(rateId)).rejects.toBeInstanceOf(NotFoundError);
     await expect(
       repository(

@@ -31,4 +31,17 @@ describe("createMagicLinkSender", () => {
     const sender = createMagicLinkSender({ env });
     expect(typeof sender.sendMagicLink).toBe("function");
   });
+
+  it("sends no email in demo mode", async () => {
+    const sendMail = vi.fn<MagicLinkTransporter["sendMail"]>(() => Promise.resolve());
+    const demoEnv = parseAuthEnv({ BETTER_AUTH_SECRET: "s".repeat(32), DEMO_MODE: "true" });
+    const sender = createMagicLinkSender({ env: demoEnv, transporter: { sendMail } });
+
+    await sender.sendMagicLink({
+      email: "user@example.com",
+      url: "https://fairhour.example.com/api/auth/magic-link/verify?token=t",
+    });
+
+    expect(sendMail).not.toHaveBeenCalled();
+  });
 });

@@ -1,9 +1,11 @@
+import { parseEnv } from "@fairhour/api";
 import { UserProfiles } from "@fairhour/db";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { AccountForm } from "./account-form";
+import { PasskeySettings } from "./passkey-settings";
 import { listTimeZones } from "@/i18n/time-zones";
 import { signInPath } from "@/lib/auth/paths";
 import { getSignedInUser } from "@/lib/auth/server";
@@ -20,6 +22,7 @@ export default async function AccountPage() {
   const t = await getTranslations("account");
   const profile = await new UserProfiles(getDatabase().db).get(user.id);
   const timeZones = listTimeZones();
+  const demoMode = parseEnv().DEMO_MODE;
 
   return (
     <div className="space-y-6">
@@ -36,6 +39,7 @@ export default async function AccountPage() {
           timeZones.includes(profile.timeZone) ? timeZones : [profile.timeZone, ...timeZones]
         }
       />
+      {demoMode ? null : <PasskeySettings />}
     </div>
   );
 }

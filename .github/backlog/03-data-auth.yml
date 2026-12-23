@@ -201,6 +201,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-004]
     body: |
       Start/stop with at most one running timer per user (starting stops the running one in the same
@@ -237,6 +238,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-004]
     body: |
       Workspace tax profiles (pack id + validated config), invoice drafts, issued invoices with
@@ -256,6 +258,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-013, DATA-014, DATA-015, DATA-016]
     body: |
       Demo workspaces for an Italian forfettario designer, an Italian ordinario developer and a
@@ -297,6 +300,7 @@ items:
     priority: P3
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-006]
     body: |
       Let users register a passkey and sign in without email (Better Auth passkey plugin).
@@ -334,6 +338,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [DATA-013, DATA-014, DATA-015, DATA-016]
     body: |
       Who changed what and when, for time entries, rates, tax profiles and invoices. Provide a
@@ -353,6 +358,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-008]
     body: |
       Users can export everything as JSON and delete their account; retention is documented.

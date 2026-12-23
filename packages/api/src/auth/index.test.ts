@@ -8,7 +8,13 @@ const env = parseAuthEnv({ BETTER_AUTH_SECRET: "s".repeat(32) });
 
 function createTestAuth(sendMagicLink: SendMagicLink = () => undefined) {
   return createAuth({
-    database: memoryAdapter({ users: [], sessions: [], accounts: [], verifications: [] }),
+    database: memoryAdapter({
+      users: [],
+      sessions: [],
+      accounts: [],
+      verifications: [],
+      passkeys: [],
+    }),
     env,
     sendMagicLink,
   });
@@ -63,6 +69,31 @@ describe("createAuth", () => {
     expect(resolved.session?.userId).toBeTypeOf("string");
     expect(resolved.session?.userId).not.toBe("");
     expect(resolved.workspace).toBeNull();
+  });
+
+  it("lists no passkeys for a signed-in user", async () => {
+    let magicLinkUrl = "";
+    const { handler } = createTestAuth(({ url }) => {
+      magicLinkUrl = url;
+    });
+
+    await handler(
+      new Request("http://localhost:3000/api/auth/sign-in/magic-link", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "http://localhost:3000" },
+        body: JSON.stringify({ email: "passkey@example.com" }),
+      }),
+    );
+    const cookie = sessionCookieFrom(await handler(new Request(magicLinkUrl)));
+
+    const response = await handler(
+      new Request("http://localhost:3000/api/auth/passkey/list-user-passkeys", {
+        headers: { cookie },
+      }),
+    );
+    expect(response.status).toBe(200);
+    const passkeys: unknown = await response.json();
+    expect(passkeys).toEqual([]);
   });
 
   it("returns an anonymous request without a session cookie", async () => {

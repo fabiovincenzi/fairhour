@@ -43,6 +43,12 @@ describe("content security policy", () => {
     expect(policy).toContain("style-src 'self' 'unsafe-inline'");
     expect(policy).not.toContain("style-src 'self' 'nonce-dev-nonce'");
   });
+
+  it("does not upgrade requests to https in development, where the app runs on http://localhost", () => {
+    expect(buildContentSecurityPolicy("dev-nonce", true)).not.toContain(
+      "upgrade-insecure-requests",
+    );
+  });
 });
 
 describe("nonce", () => {

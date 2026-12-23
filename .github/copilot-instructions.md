@@ -12,7 +12,7 @@ definition of done, hard rules). The essentials:
 - Money is never a float: use `@fairhour/money` (`bigint` minor units, explicit rounding).
 - zod at every boundary. Timestamps stored in UTC.
 - Every query is scoped by `workspaceId`; every new table or route gets a tenant-isolation test.
-- UI copy goes through next-intl (`en` source, `it` required). No hard-coded strings.
+- UI copy goes through next-intl (`en` source, every key in all six locales). No hard-coded strings.
 - Anything under `packages/tax-*` follows `packages/tax-core/CLAUDE.md`: pure functions,
   versioned parameters, legal sources cited in code and in `docs/tax-packs/<country>.md`.
 - Change only the files the issue lists under "Files:". Write tests with the code; never weaken

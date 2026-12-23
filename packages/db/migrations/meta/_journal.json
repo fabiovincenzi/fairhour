@@ -15,6 +15,27 @@
       "when": 1796052581523,
       "tag": "0001_core_domain_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796262790786,
+      "tag": "0002_lethal_luminals",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796263251287,
+      "tag": "0003_gdpr_audit_anonymization",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797674957835,
+      "tag": "0004_fixed_smiling_tiger",
+      "breakpoints": true
     }
   ]
 }

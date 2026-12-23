@@ -1,6 +1,8 @@
 import { createCaller, createContext, parseEnv } from "@fairhour/api";
 import { headers } from "next/headers";
 
+import { getGdprService } from "./gdpr";
+import { getDatabase } from "@/lib/db";
 import { logger } from "./logger";
 import { createSessionResolver } from "./session";
 
@@ -17,13 +19,17 @@ export async function createServerCaller() {
     requestHeaders.set(key, value);
   });
 
-  const request = new Request(new URL("/api/trpc", parseEnv().APP_URL), {
+  const env = parseEnv();
+  const request = new Request(new URL("/api/trpc", env.APP_URL), {
     headers: requestHeaders,
   });
   const context = await createContext({
     request,
     resolver: createSessionResolver(),
     logger,
+    gdprService: getGdprService(),
+    demoMode: env.DEMO_MODE,
+    db: getDatabase().db,
   });
 
   return createCaller(context);

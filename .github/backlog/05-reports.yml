@@ -106,6 +106,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-014, DATA-015, DATA-008]
     body: |
       SQL aggregations for reports (hours and billable amounts by day, week, client, project,

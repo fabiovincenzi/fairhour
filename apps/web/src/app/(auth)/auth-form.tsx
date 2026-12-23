@@ -40,7 +40,7 @@ export function AuthForm({ mode, providers, callbackPath, failed }: AuthFormProp
   const t = useTranslations("auth");
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<"sendFailed" | "signInFailed" | null>(
+  const [error, setError] = useState<"sendFailed" | "signInFailed" | "passkeyFailed" | null>(
     failed ? "signInFailed" : null,
   );
 
@@ -64,6 +64,20 @@ export function AuthForm({ mode, providers, callbackPath, failed }: AuthFormProp
       return;
     }
     router.push(`/check-email?email=${encodeURIComponent(email)}`);
+  }
+
+  async function handlePasskey() {
+    setPending(true);
+    setError(null);
+    const result = await authClient.signIn.passkey();
+    if (result.error) {
+      setPending(false);
+      const cancelled = "code" in result.error && result.error.code === "AUTH_CANCELLED";
+      setError(cancelled ? null : "passkeyFailed");
+      return;
+    }
+    router.push(callbackPath);
+    router.refresh();
   }
 
   async function handleProvider(provider: OAuthProvider) {
@@ -124,6 +138,18 @@ export function AuthForm({ mode, providers, callbackPath, failed }: AuthFormProp
             {pending ? t("sending") : t("sendLink")}
           </Button>
         </form>
+
+        {mode === "sign-in" ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={pending}
+            onClick={() => void handlePasskey()}
+          >
+            {t("signInWithPasskey")}
+          </Button>
+        ) : null}
 
         {providers.length > 0 ? (
           <div className="space-y-2">

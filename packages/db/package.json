@@ -15,6 +15,14 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./testing": {
+      "types": "./test/harness.ts",
+      "default": "./test/harness.ts"
+    },
+    "./webhooks": {
+      "types": "./src/repositories/webhooks.ts",
+      "default": "./src/repositories/webhooks.ts"
     }
   },
   "scripts": {
@@ -24,17 +32,19 @@
     "test": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:migrate": "node --env-file-if-exists=../../.env src/migrate.ts",
+    "db:seed": "node --env-file-if-exists=../../.env src/seed/cli.ts",
+    "db:seed:reset": "node --env-file-if-exists=../../.env src/seed/demo/cli.ts",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@fairhour/core": "workspace:*",
     "@fairhour/money": "workspace:*",
+    "@fairhour/tax-core": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.2.0",
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@fairhour/api": "workspace:*",
     "@fairhour/config": "workspace:*",
     "@types/node": "^22.20.5",
     "@vitest/coverage-v8": "^5.0.3",

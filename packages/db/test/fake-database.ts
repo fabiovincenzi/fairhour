@@ -21,6 +21,11 @@ export function fakeDatabase(...results: TerminalResult[]): FakeDatabase {
       "where",
       "orderBy",
       "limit",
+      "for",
+      "innerJoin",
+      "leftJoin",
+      "groupBy",
+      "having",
       "values",
       "onConflictDoUpdate",
       "onConflictDoNothing",
@@ -45,6 +50,7 @@ export function fakeDatabase(...results: TerminalResult[]): FakeDatabase {
     insert: () => builder(),
     update: () => builder(),
     delete: () => builder(),
+    transaction: <T>(fn: (tx: Queryable) => Promise<T>): Promise<T> => fn(db),
   } as unknown as Queryable;
 
   return { db };

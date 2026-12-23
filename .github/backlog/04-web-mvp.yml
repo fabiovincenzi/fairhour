@@ -135,6 +135,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-013, DATA-008]
     body: |
       tRPC routers over the DATA-013 repositories: list (with archived filter), get, create,
@@ -155,6 +156,7 @@ items:
     priority: P0
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-014, DATA-008]
     body: |
       tRPC routers over DATA-014: list by range (in the user's time zone, DST-safe), create,
@@ -174,6 +176,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [DATA-015, DATA-008]
     body: |
       tRPC routers over DATA-015, plus `rates.resolve` (which rate applies to an entry and where
@@ -192,6 +195,7 @@ items:
     priority: P0
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-016, DATA-008, WEB-018]
     body: |
       tRPC routers over DATA-016: tax profile get/update (config validated by the pack's zod
@@ -251,6 +255,7 @@ items:
     priority: P1
     size: L
     status: blocked
+    state: done
     depends_on: [WEB-013, WEB-014, WEB-016]
     body: |
       Projects grouped by client, tasks inside a project, rates at every level, fixed-price
@@ -269,6 +274,7 @@ items:
     priority: P0
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-013, WEB-015]
     body: |
       One running timer per user. It survives reloads, updates optimistically, syncs across tabs
@@ -381,6 +387,7 @@ items:
     priority: P2
     size: S
     status: blocked
+    state: done
     depends_on: [WEB-019, CORE-006]
     body: |
       Show budget burn on project pages and alert at 80% and 100%.

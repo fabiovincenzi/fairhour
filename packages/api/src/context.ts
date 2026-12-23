@@ -1,4 +1,6 @@
+import type { Queryable } from "@fairhour/db";
 import type { Logger } from "pino";
+import type { GdprService } from "./gdpr/service";
 
 /** Roles a person can have in a workspace (DATA-008 enforces the permission matrix). */
 export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
@@ -37,12 +39,21 @@ export interface Context {
   readonly session: Session | null;
   readonly workspace: Workspace | null;
   readonly logger: Logger;
+  /** Account-wide GDPR use cases, wired by the app against the database store. */
+  readonly gdprService?: GdprService;
+  /** True on a public demo instance (`DEMO_MODE=true`): destructive settings are disabled. */
+  readonly demoMode?: boolean;
+  /** The workspace-scoped database, injected by the wiring layer (the web app or tests). */
+  readonly db: Queryable;
 }
 
 export interface CreateContextOptions {
   readonly request: Request;
   readonly resolver: SessionResolver;
   readonly logger: Logger;
+  readonly gdprService?: GdprService;
+  readonly demoMode?: boolean;
+  readonly db: Queryable;
 }
 
 /**
@@ -53,6 +64,9 @@ export async function createContext({
   request,
   resolver,
   logger,
+  gdprService,
+  demoMode,
+  db,
 }: CreateContextOptions): Promise<Context> {
   const resolved = await resolver.resolve(request);
 
@@ -60,5 +74,12 @@ export async function createContext({
     throw new Error("SessionResolver returned a workspace without a session");
   }
 
-  return { session: resolved.session, workspace: resolved.workspace, logger };
+  return {
+    session: resolved.session,
+    workspace: resolved.workspace,
+    logger,
+    db,
+    ...(gdprService === undefined ? {} : { gdprService }),
+    ...(demoMode === undefined ? {} : { demoMode }),
+  };
 }
