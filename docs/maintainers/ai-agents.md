@@ -20,7 +20,9 @@ to set them up, and how to run a wave of agents. The rules every agent follows a
 4. **Lanes.** Each item lists the files it owns. Parallel PRs touch different files; the few
    shared files (lockfile, router index, message catalogs, backlog YAML) have append-only rules
    in AGENTS.md §4.
-5. **Review.** Every PR runs CI and needs a maintainer's approval. Agents never merge.
+5. **Review.** Every PR runs CI. People's and Claude's PRs wait for the maintainer. The AI
+   workflow's PRs (`ai-pr`) merge on their own once CI and the AI review pass, except those that
+   touch tax or money code (`needs-human-review`).
 
 ## Ways to run agents
 
@@ -28,7 +30,7 @@ to set them up, and how to run a wave of agents. The rules every agent follows a
 | --------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Claude Code (CLI, web, app) | Open a session on the repo and run `/next-issue`, or `/implement-issue 42`. One session per issue. | Most items; design work          |
 | Claude on GitHub            | Comment `@claude …` on an issue or PR, or add the `agent: claude` label to an issue.               | Hands-off items, PR review fixes |
-| Autopilot                   | Scheduled workflow: claims the next ready issue every 3 hours and lets Claude open a PR.           | Keeping a steady flow unattended |
+| AI workflows                | Automatic: `ai-issues` takes the next ready issue whenever no AI PR is open; see below.            | Keeping a steady flow unattended |
 | Copilot coding agent        | Assign the issue to Copilot. It reads `.github/copilot-instructions.md` and AGENTS.md.             | Small, well-specified items      |
 | Codex, Cursor, others       | Point them at an issue; they read AGENTS.md.                                                       | Anything with a clear `Files:`   |
 
@@ -45,14 +47,15 @@ Locally, use one git worktree per session (`git worktree add ../fairhour-<id> -b
 3. **Credentials** (repository secrets, one of):
    - `CLAUDE_CODE_OAUTH_TOKEN`: run `claude setup-token` with your Claude subscription;
    - `ANTHROPIC_API_KEY`: an API key (billed per use).
-     Without one, `claude.yml` and `autopilot.yml` do nothing.
-4. **Autopilot** (optional; it never takes epics, good first issues or `agent: human` issues),
-   as repository variables:
-   - `AUTOPILOT_ENABLED=true` turns it on (delete the variable to turn it off);
-   - `AUTOPILOT_MAX_IN_FLIGHT` (default `2`): how many agent tasks may be open at once (a claimed issue and its PR count once).
-     Raise it only as fast as you can review.
-5. **Branch protection** on `main` (see [repo-settings.md](repo-settings.md)): required checks,
-   one approving review, no direct pushes. Agents then cannot land anything without you.
+     Without one, `claude.yml` does nothing and the last attempt of `ai-fix.yml` uses DeepSeek.
+4. **AI workflows** (`ai-issues.yml` → `ai-review.yml` → `ai-fix.yml`, opencode with DeepSeek):
+   - secrets `DEEPSEEK_API_KEY` and `GH_PAT` (fine-grained, this repository: contents, pull
+     requests and issues read/write), variables `GIT_NAME` and `GIT_EMAIL`;
+   - optional variables: `AI_ISSUES_MAX_IN_FLIGHT` (default `1`: the next issue starts when the
+     open AI PR merges, so PRs never conflict with each other), `AI_MODEL`, `AI_REVIEW_MODEL`,
+     `AI_FIX_LAST_MODEL`, `AI_FIX_CLAUDE_MODEL`, `AI_FIX_MAX_ROUNDS` (default `3`).
+5. **Branch protection** on `main` (see [repo-settings.md](repo-settings.md)): required checks
+   (`CI OK`, DCO, PR title, `AI review`), no direct pushes.
 
 ## Running a wave
 
@@ -67,8 +70,8 @@ with the others:
 - **Phase 2 follow-ups**: REV-002, REV-003, REV-004 (`tax-core`, disjoint files), REV-005
   (`tax-pack-it`; REV-006, FPA-002 and REV-013 wait for it), REV-007, REV-008, REV-009, REV-010,
   REV-011, REV-012.
-- **Docs and small libraries**: GFI-015, GFI-018…020, LAUNCH-004. Good first issues are left for
-  newcomers by the autopilot; a supervised session may take them.
+- **Docs and small libraries**: GFI-015, GFI-018…020, LAUNCH-004. The AI workflow takes good
+  first issues too: label one `agent: human` to keep it for a newcomer.
 - **For people** (`agent: human`): country tax packs GFI-007…012 need someone who can read the
   local law; REV-013 needs the Italian statutes read on Normattiva.
 
@@ -87,17 +90,20 @@ UI-001 → WEB-002 web scaffold → WEB-012 tRPC wiring → WEB-013 sign-in → 
   dependency are wasted runs.
 - **Conflicts.** Ask the agent (or `@claude` on the PR) to merge the base branch; lockfile and
   migration conflicts are resolved by regenerating, never by hand.
-- **Stuck issues.** Autopilot labels an issue `agent: human` when a run ends without a PR. Read
-  the run log, clarify the issue, then remove the label to retry.
-- **Closing an agent PR without merging** leaves its issue claimed: remove `agent: claude` and
-  `status: in-progress` from the issue too, or it counts against `AUTOPILOT_MAX_IN_FLIGHT` and is
-  never picked again.
+- **Stuck issues.** The AI workflow labels an issue `ai-fallito` when it cannot implement it, and
+  turns a PR it cannot fix in `AI_FIX_MAX_ROUNDS` rounds into a draft labeled `ai-fallito`. Read
+  the run log and clarify the issue (your comments reach the prompt), then remove the label to
+  retry, or comment `/ai-fix <instructions>` on the draft.
+- **Closing an agent PR without merging** leaves its issue claimed: remove `agent: claude` or
+  `ai-pr` and `status: in-progress` from the issue too, or it is never picked again.
 - **Pull requests from forks.** `claude.yml` never runs on them: their code would run next to the
   credentials. Ask the contributor to make the change, or push it to a branch of this repository
   first. Only comments by `CLAUDE_TRUSTED_ACTORS` (a repository variable, comma-separated
   logins; default: the repository owner) reach Claude's prompt; add co-maintainers there.
 - **Scope creep.** A PR that edits files outside its issue's `Files:` list needs a reason in the
   PR body; otherwise ask for a follow-up issue instead.
-- **Tax and legal content** always gets a human review against the cited sources.
+- **Tax and legal content** always gets a human review against the cited sources. AI PRs that
+  touch `packages/tax-*`, `packages/money` or `docs/tax-packs` get `needs-human-review` and never
+  auto-merge: review them and merge them by hand.
 - **PROGRESS.md** is updated when a phase closes (by the maintainer or the session that merges
   the last item), not in every PR.

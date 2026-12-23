@@ -54,17 +54,18 @@ can claim it. To release a claim, undo the labels and comment why.
   over editing another item's files.
 - **Shared hotspots** (several PRs touch them; keep your change minimal and append-only):
 
-  | File                                           | Rule                                                                         |
-  | ---------------------------------------------- | ---------------------------------------------------------------------------- |
-  | `pnpm-lock.yaml`                               | Never edit by hand. On conflict: merge the base branch, run `pnpm install`.  |
-  | `.github/backlog/*.yml`                        | Only your item's `state: done` line, plus new follow-up items you file.      |
-  | `packages/api/src/routers/index.ts`            | Add one line for your router; do not reorder.                                |
-  | `apps/web/messages/{en,it}.json`               | Add keys under your feature's namespace only; both locales.                  |
-  | `docs/tax-packs/*.md`                          | Add or edit only the sections your item covers; never reorder sections.      |
-  | `docs/adr/README.md`                           | One line per ADR. Take the next free number; renumber if someone merged it.  |
-  | `packages/db/migrations/**`                    | Generated only (`pnpm db:generate`). On conflict: merge, delete, regenerate. |
-  | `turbo.json`, `knip.json`, root `package.json` | Only scaffold items change them.                                             |
-  | `PROGRESS.md`                                  | Not in feature PRs; updated when a phase closes.                             |
+  | File                                           | Rule                                                                          |
+  | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+  | `pnpm-lock.yaml`                               | Never edit by hand. On conflict: merge the base branch, run `pnpm install`.   |
+  | `.github/backlog/*.yml`                        | Only your item's `state: done` line, plus new follow-up items you file.       |
+  | `packages/api/src/routers/index.ts`            | Add one line for your router; do not reorder.                                 |
+  | `packages/db/src/repositories/index.ts`        | Add one export line for your repository; do not reorder.                      |
+  | `apps/web/messages/*.json`                     | Add keys under your feature's namespace only, in every locale; never re-sort. |
+  | `docs/tax-packs/*.md`                          | Add or edit only the sections your item covers; never reorder sections.       |
+  | `docs/adr/README.md`                           | One line per ADR. Take the next free number; renumber if someone merged it.   |
+  | `packages/db/migrations/**`                    | Generated only (`pnpm db:generate`). On conflict: merge, delete, regenerate.  |
+  | `turbo.json`, `knip.json`, root `package.json` | Only scaffold items change them.                                              |
+  | `PROGRESS.md`                                  | Not in feature PRs; updated when a phase closes.                              |
 
 - Follow the conventions of CLAUDE.md: TypeScript strict, zod at every boundary, money only
   through `@fairhour/money`, tenant-scoped queries with a tenant-isolation test for every new
@@ -110,15 +111,16 @@ secrets, disable a check, touch another claimed issue's files, or work on an iss
 - **Claude on GitHub**: mention `@claude` in an issue or PR, or label an issue `agent: claude`
   (`.github/workflows/claude.yml`). The action names its branch `claude/issue-<n>-<time>`
   instead of the convention of §4; that is fine.
-- **Autopilot** (opt-in): `.github/workflows/autopilot.yml` claims the next ready issue on a
-  schedule and opens a PR for it.
 - **AI issue workflow** (maintainer-run): `.github/workflows/ai-issues.yml` implements ready issues
-  with opencode and DeepSeek (instructions in `GEMINI.md`), claims them with `status: in-progress`,
-  skips issues labeled `agent: claude` / `agent: human` or referenced by an open PR, and opens
-  `ai-pr` pull requests that auto-merge on green checks (an exception to §7 decided by the
-  maintainer). `.github/workflows/ai-review.yml` reviews them (required check `AI review`) and
-  `.github/workflows/ai-fix.yml` resolves conflicts, CI failures and review findings (`/ai-fix`
-  in a PR comment by the owner forces an attempt).
+  one at a time with opencode and DeepSeek (instructions in `GEMINI.md`): the next one starts when
+  the previous pull request merges. It claims them with `status: in-progress`, skips issues
+  labeled `agent: claude` / `agent: human` or referenced by an open PR, and opens `ai-pr` pull
+  requests that auto-merge on green checks (an exception to §7 decided by the maintainer), except
+  those touching tax or money code, which get `needs-human-review`.
+  `.github/workflows/ai-review.yml` reviews them (required check `AI review`) and
+  `.github/workflows/ai-fix.yml` resolves conflicts, CI failures and review findings; its last
+  attempt uses Claude Code when configured (`/ai-fix` in a PR comment by the owner forces an
+  attempt).
 - **Copilot coding agent, Codex and others**: read this file; Copilot also reads
   `.github/copilot-instructions.md`.
 

@@ -279,7 +279,7 @@ export async function syncBacklog(
       item.milestone === undefined ? undefined : milestoneNumbers.get(item.milestone);
     const body = renderIssueBody(item, context());
     let plan = planIssuePatch(item, issue, body, milestone);
-    // The labels were listed minutes ago; someone (or the autopilot) may have claimed the issue
+    // The labels were listed minutes ago; someone (or an AI workflow) may have claimed the issue
     // since. Re-read it so replacing the label set never drops a claim.
     if (plan.patch?.labels && !dryRun) {
       plan = planIssuePatch(item, await api.getIssue(issue.number), body, milestone);
