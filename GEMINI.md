@@ -1,10 +1,13 @@
 # Instructions for the AI issue workflow: Fairhour
 
-These instructions are for the agent of `.github/workflows/ai-issues.yml` (currently opencode with
-DeepSeek; the file keeps its original name). You run unattended in GitHub Actions (`.github/workflows/ai-issues.yml`) and implement one issue
-per run. The workflow commits, pushes and opens the pull request for you; it merges automatically
-once CI, the DCO check and the PR title check pass. So the code you leave must be correct and
-complete: nobody reviews it before merge.
+These instructions are for the agents of the AI workflows (the file keeps its original name):
+`.github/workflows/ai-issues.yml` implements one issue per run, `.github/workflows/ai-fix.yml`
+fixes its pull requests (opencode with DeepSeek; Claude Code for the last attempt when configured).
+You run unattended in GitHub Actions. The workflow commits, pushes and opens the pull request for
+you; it merges automatically once CI, the DCO check, the PR title check and an AI review pass. No
+person reads it before merge, so the code you leave must be correct and complete. The exception is
+tax and money code (`packages/tax-*`, `packages/money`, `docs/tax-packs`): those pull requests wait
+for the maintainer.
 
 ## Read first
 
@@ -25,8 +28,8 @@ points under "Your environment".
 
 - Node.js 22 and pnpm (corepack) are set up and `pnpm install` has run. Postgres 16 runs as a
   service: `DATABASE_URL=postgres://fairhour:fairhour@localhost:5432/fairhour_test`.
-- `packages/db`, `packages/api`, `apps/web` and `apps/desktop` do not exist yet (later phases).
-  `pnpm db:migrate`, `pnpm db:seed` and `pnpm test:integration` are no-ops until they do.
+- Every package and app in CLAUDE.md's repo map exists. `pnpm test:integration` runs the
+  integration tests of `packages/db`, `packages/api` and `apps/web` against that Postgres.
 - Do **not** run `git commit`, `git push`, `gh` or any interactive command (`pnpm changeset`
   without arguments asks questions: write changeset files by hand instead).
 - Do **not** change `.github/workflows/`: those changes are discarded.
@@ -40,16 +43,23 @@ pnpm format          # prettier --write (run before lint)
 pnpm lint            # turbo lint + eslint (strict-type-checked, --max-warnings=0) + prettier --check
 pnpm typecheck       # tsc --noEmit in every package
 pnpm test            # vitest unit tests with coverage thresholds
+pnpm test:integration   # integration tests against Postgres (db, api, web)
 pnpm knip            # unused files, exports and dependencies (CI runs it)
 pnpm backlog:validate   # after editing .github/backlog/*.yml (CI runs it)
 pnpm license:check   # MIT packages depend only on MIT/permissive code (CI runs it)
-pnpm i18n:check      # when you touch locale files
+pnpm i18n:check      # every locale has every English key
 pnpm --filter @fairhour/<pkg> test   # one package
 ```
 
-**Done means** `pnpm lint && pnpm typecheck && pnpm test` pass, plus `pnpm knip`,
-`pnpm backlog:validate` and `pnpm license:check`. The workflow runs the first three again and
-gives up on the issue if they fail.
+**Done means** all of these pass (run `pnpm format` first):
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm knip \
+  && pnpm backlog:validate && pnpm license:check && pnpm i18n:check
+```
+
+The workflow runs the same checks after you, and CI runs them again plus the build and the E2E
+tests. Every check that fails there costs another fix round.
 
 ## Packages
 
@@ -71,9 +81,12 @@ Never copy AGPL code into an MIT package (ADR-0002, enforced by `pnpm license:ch
 
 - The issue text is in `.ai/issue.md`. Backlog issues have acceptance criteria and a **`Files:`**
   line: change those files. Need something elsewhere? Keep it minimal and mention it in the
-  summary. Shared hotspots (AGENTS.md §4): never edit `pnpm-lock.yaml` by hand, add only your own
-  keys to locale files, never reorder `docs/tax-packs/*.md` sections, do not touch `turbo.json`,
-  `knip.json`, root `package.json` or `PROGRESS.md` unless the issue is about them.
+  summary. Shared hotspots (AGENTS.md §4): never edit `pnpm-lock.yaml` by hand; add your keys to
+  every locale in `apps/web/messages/` (de, en, es, fr, it, nl) without re-sorting or reformatting
+  the existing ones; add one line to `packages/api/src/routers/index.ts` or
+  `packages/db/src/repositories/index.ts` without reordering; never reorder `docs/tax-packs/*.md`
+  sections; do not touch `turbo.json`, `knip.json`, root `package.json` or `PROGRESS.md` unless the
+  issue is about them.
 - If a dependency in the issue's "Depends on" list is not done yet, or the requirement is unclear,
   a tax or legal question has no cited source, or you cannot make the checks pass: change nothing
   and explain why in `.ai/summary.md`. Never guess on tax rules.
@@ -97,7 +110,8 @@ Never copy AGPL code into an MIT package (ADR-0002, enforced by `pnpm license:ch
   (tests check this). They must keep passing the conformance suite and golden fixtures; update a
   snapshot only when the issue asks for that change. Tax rules cite their legal source in code
   comments and in `docs/tax-packs/<country>.md`.
-- No hard-coded UI strings (next-intl, English source, `en` and `it`). No PII or secrets in logs.
+- No hard-coded UI strings (next-intl, English source, every key in all six locales: de, en, es,
+  fr, it, nl). No PII or secrets in logs.
 - Files kebab-case; tests `*.test.ts` next to the code. Write tests with the code and keep the
   coverage thresholds. **Never skip, weaken or delete a test** to get green.
 - Do not add dependencies unless the issue needs one. Code and comments in English. Follow the
