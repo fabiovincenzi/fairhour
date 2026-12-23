@@ -774,5 +774,67 @@
     "save": "Eintrag speichern",
     "saving": "Speichern…",
     "cancel": "Abbrechen"
+  },
+  "reports": {
+    "title": "Berichte",
+    "description": "Sieh, wohin deine Zeit und deine abrechenbaren Beträge gehen.",
+    "loading": "Bericht wird geladen…",
+    "empty": "Keine Zeiteinträge passen zu diesen Filtern.",
+    "emptyDescription": "Ändere den Zeitraum oder die Filter, um erfasste Zeit zu sehen.",
+    "filters": {
+      "title": "Filter",
+      "period": "Zeitraum",
+      "day": "Tag",
+      "week": "Woche",
+      "month": "Monat",
+      "custom": "Benutzerdefinierter Zeitraum",
+      "from": "Von",
+      "to": "Bis",
+      "groupBy": "Gruppieren nach",
+      "client": "Kunde",
+      "project": "Projekt",
+      "task": "Aufgabe",
+      "tags": "Tags",
+      "billable": "Abrechnungsstatus",
+      "allClients": "Alle Kunden",
+      "allProjects": "Alle Projekte",
+      "allTasks": "Alle Aufgaben",
+      "allBillable": "Alle Einträge",
+      "billableOnly": "Nur abrechenbar",
+      "nonBillableOnly": "Nur nicht abrechenbar",
+      "invalidRange": "Das Startdatum darf nicht nach dem Enddatum liegen.",
+      "reset": "Filter zurücksetzen"
+    },
+    "groups": {
+      "day": "Tag",
+      "week": "Woche",
+      "month": "Monat",
+      "client": "Kunde",
+      "project": "Projekt",
+      "task": "Aufgabe",
+      "tag": "Tag",
+      "member": "Mitglied"
+    },
+    "totals": {
+      "title": "Summen",
+      "totalHours": "Gesamtstunden",
+      "billableHours": "Abrechenbare Stunden",
+      "amounts": "Abrechenbare Beträge",
+      "noAmounts": "Keine abrechenbaren Beträge",
+      "hoursValue": "{hours} Std."
+    },
+    "table": {
+      "title": "Berichtsgruppen"
+    },
+    "columns": {
+      "group": "Gruppe",
+      "hours": "Stunden",
+      "billableHours": "Abrechenbare Stunden",
+      "amounts": "Beträge",
+      "none": "—"
+    },
+    "groupNames": {
+      "unassigned": "Nicht zugewiesen"
+    }
   }
 }

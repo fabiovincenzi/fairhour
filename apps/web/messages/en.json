@@ -774,5 +774,67 @@
     "save": "Save entry",
     "saving": "Saving…",
     "cancel": "Cancel"
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "See where your time and billable amounts go.",
+    "loading": "Loading report…",
+    "empty": "No time entries match these filters.",
+    "emptyDescription": "Change the period or filters to see tracked time.",
+    "filters": {
+      "title": "Filters",
+      "period": "Period",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "custom": "Custom range",
+      "from": "From",
+      "to": "To",
+      "groupBy": "Group by",
+      "client": "Client",
+      "project": "Project",
+      "task": "Task",
+      "tags": "Tags",
+      "billable": "Billable status",
+      "allClients": "All clients",
+      "allProjects": "All projects",
+      "allTasks": "All tasks",
+      "allBillable": "All entries",
+      "billableOnly": "Billable only",
+      "nonBillableOnly": "Non-billable only",
+      "invalidRange": "The start date must not be after the end date.",
+      "reset": "Reset filters"
+    },
+    "groups": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "client": "Client",
+      "project": "Project",
+      "task": "Task",
+      "tag": "Tag",
+      "member": "Member"
+    },
+    "totals": {
+      "title": "Totals",
+      "totalHours": "Total hours",
+      "billableHours": "Billable hours",
+      "amounts": "Billable amounts",
+      "noAmounts": "No billable amounts",
+      "hoursValue": "{hours} h"
+    },
+    "table": {
+      "title": "Report groups"
+    },
+    "columns": {
+      "group": "Group",
+      "hours": "Hours",
+      "billableHours": "Billable hours",
+      "amounts": "Amounts",
+      "none": "—"
+    },
+    "groupNames": {
+      "unassigned": "Unassigned"
+    }
   }
 }

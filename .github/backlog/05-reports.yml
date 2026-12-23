@@ -20,6 +20,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [WEB-005, REP-007]
     body: |
       Day/week/month/custom range; filter by client, project, task, tag and billable status;

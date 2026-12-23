@@ -774,5 +774,67 @@
     "save": "Enregistrer l'entrée",
     "saving": "Enregistrement…",
     "cancel": "Annuler"
+  },
+  "reports": {
+    "title": "Rapports",
+    "description": "Voyez où vont votre temps et vos montants facturables.",
+    "loading": "Chargement du rapport…",
+    "empty": "Aucune entrée ne correspond à ces filtres.",
+    "emptyDescription": "Modifiez la période ou les filtres pour voir le temps suivi.",
+    "filters": {
+      "title": "Filtres",
+      "period": "Période",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois",
+      "custom": "Plage personnalisée",
+      "from": "Du",
+      "to": "Au",
+      "groupBy": "Grouper par",
+      "client": "Client",
+      "project": "Projet",
+      "task": "Tâche",
+      "tags": "Étiquettes",
+      "billable": "Statut de facturation",
+      "allClients": "Tous les clients",
+      "allProjects": "Tous les projets",
+      "allTasks": "Toutes les tâches",
+      "allBillable": "Toutes les entrées",
+      "billableOnly": "Facturables uniquement",
+      "nonBillableOnly": "Non facturables uniquement",
+      "invalidRange": "La date de début ne doit pas être postérieure à la date de fin.",
+      "reset": "Réinitialiser les filtres"
+    },
+    "groups": {
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois",
+      "client": "Client",
+      "project": "Projet",
+      "task": "Tâche",
+      "tag": "Étiquette",
+      "member": "Membre"
+    },
+    "totals": {
+      "title": "Totaux",
+      "totalHours": "Heures totales",
+      "billableHours": "Heures facturables",
+      "amounts": "Montants facturables",
+      "noAmounts": "Aucun montant facturable",
+      "hoursValue": "{hours} h"
+    },
+    "table": {
+      "title": "Groupes du rapport"
+    },
+    "columns": {
+      "group": "Groupe",
+      "hours": "Heures",
+      "billableHours": "Heures facturables",
+      "amounts": "Montants",
+      "none": "—"
+    },
+    "groupNames": {
+      "unassigned": "Non attribué"
+    }
   }
 }
