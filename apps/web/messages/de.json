@@ -845,6 +845,59 @@
     },
     "groupNames": {
       "unassigned": "Nicht zugewiesen"
+    },
+    "charts": {
+      "title": "Diagramme",
+      "viewChart": "Diagramm",
+      "viewTable": "Tabelle",
+      "loading": "Diagramm wird geladen…",
+      "group": "Gruppe",
+      "client": "Kunde",
+      "project": "Projekt",
+      "hours": "Stunden",
+      "billableHours": "Abrechenbare Stunden",
+      "revenue": "Umsatz",
+      "currency": "Währung",
+      "amount": "Abrechenbarer Betrag",
+      "rate": "Effektiver Satz",
+      "kind": "Typ",
+      "consumed": "Verbraucht",
+      "budget": "Budget",
+      "remaining": "Verbleibend",
+      "used": "Genutzt",
+      "none": "—",
+      "hoursOverTime": {
+        "title": "Stunden im Zeitverlauf",
+        "description": "Erfasste Stunden im gewählten Zeitraum.",
+        "empty": "Keine Stunden zum Anzeigen.",
+        "ariaLabel": "Stunden im Zeitverlauf",
+        "totalSeries": "Gesamtstunden",
+        "billableSeries": "Abrechenbare Stunden"
+      },
+      "revenueByClient": {
+        "title": "Umsatz nach Kunde",
+        "description": "Abrechenbare Beträge pro Kunde, je Währung.",
+        "empty": "Keine abrechenbaren Beträge zum Anzeigen.",
+        "ariaLabel": "Umsatz nach Kunde"
+      },
+      "effectiveRate": {
+        "title": "Effektiver Satz",
+        "description": "Abrechenbarer Betrag pro Stunde, je Währung.",
+        "empty": "Kein effektiver Satz zum Anzeigen.",
+        "ariaLabel": "Effektiver Satz",
+        "perHour": "{rate}/Std."
+      },
+      "budgetBurn": {
+        "title": "Budgetverbrauch",
+        "description": "Im gewählten Zeitraum genutztes Budget.",
+        "empty": "Keine aktiven Budgets zum Anzeigen.",
+        "ariaLabel": "Budgetverbrauch",
+        "itemLabel": "{project} ({kind})",
+        "hoursBudget": "Stundenbudget",
+        "amountBudget": "Betragsbudget",
+        "percentAxis": "Genutzter Prozentsatz",
+        "otherCurrencies": "Andere Währungen"
+      }
     }
   }
 }

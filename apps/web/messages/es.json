@@ -845,6 +845,59 @@
     },
     "groupNames": {
       "unassigned": "Sin asignar"
+    },
+    "charts": {
+      "title": "Gráficos",
+      "viewChart": "Gráfico",
+      "viewTable": "Tabla",
+      "loading": "Cargando gráfico…",
+      "group": "Grupo",
+      "client": "Cliente",
+      "project": "Proyecto",
+      "hours": "Horas",
+      "billableHours": "Horas facturables",
+      "revenue": "Ingresos",
+      "currency": "Moneda",
+      "amount": "Importe facturable",
+      "rate": "Tarifa efectiva",
+      "kind": "Tipo",
+      "consumed": "Consumido",
+      "budget": "Presupuesto",
+      "remaining": "Restante",
+      "used": "Usado",
+      "none": "—",
+      "hoursOverTime": {
+        "title": "Horas a lo largo del tiempo",
+        "description": "Horas registradas en el periodo seleccionado.",
+        "empty": "No hay horas que mostrar.",
+        "ariaLabel": "Horas a lo largo del tiempo",
+        "totalSeries": "Horas totales",
+        "billableSeries": "Horas facturables"
+      },
+      "revenueByClient": {
+        "title": "Ingresos por cliente",
+        "description": "Importes facturables por cliente, en cada moneda.",
+        "empty": "No hay importes facturables que mostrar.",
+        "ariaLabel": "Ingresos por cliente"
+      },
+      "effectiveRate": {
+        "title": "Tarifa efectiva",
+        "description": "Importe facturable por hora, por moneda.",
+        "empty": "No hay tarifa efectiva que mostrar.",
+        "ariaLabel": "Tarifa efectiva",
+        "perHour": "{rate}/h"
+      },
+      "budgetBurn": {
+        "title": "Consumo del presupuesto",
+        "description": "Presupuesto usado en el periodo seleccionado.",
+        "empty": "No hay presupuestos activos que mostrar.",
+        "ariaLabel": "Consumo del presupuesto",
+        "itemLabel": "{project} ({kind})",
+        "hoursBudget": "Presupuesto en horas",
+        "amountBudget": "Presupuesto en importe",
+        "percentAxis": "Porcentaje usado",
+        "otherCurrencies": "Otras monedas"
+      }
     }
   }
 }

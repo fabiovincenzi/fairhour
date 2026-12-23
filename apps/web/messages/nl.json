@@ -845,6 +845,59 @@
     },
     "groupNames": {
       "unassigned": "Niet toegewezen"
+    },
+    "charts": {
+      "title": "Grafieken",
+      "viewChart": "Grafiek",
+      "viewTable": "Tabel",
+      "loading": "Grafiek laden…",
+      "group": "Groep",
+      "client": "Klant",
+      "project": "Project",
+      "hours": "Uren",
+      "billableHours": "Factureerbare uren",
+      "revenue": "Omzet",
+      "currency": "Valuta",
+      "amount": "Factureerbaar bedrag",
+      "rate": "Effectief tarief",
+      "kind": "Type",
+      "consumed": "Verbruikt",
+      "budget": "Budget",
+      "remaining": "Resterend",
+      "used": "Gebruikt",
+      "none": "—",
+      "hoursOverTime": {
+        "title": "Uren over tijd",
+        "description": "Geregistreerde uren in de geselecteerde periode.",
+        "empty": "Geen uren om te tonen.",
+        "ariaLabel": "Uren over tijd",
+        "totalSeries": "Totale uren",
+        "billableSeries": "Factureerbare uren"
+      },
+      "revenueByClient": {
+        "title": "Omzet per klant",
+        "description": "Factureerbare bedragen per klant, per valuta.",
+        "empty": "Geen factureerbare bedragen om te tonen.",
+        "ariaLabel": "Omzet per klant"
+      },
+      "effectiveRate": {
+        "title": "Effectief tarief",
+        "description": "Factureerbaar bedrag per uur, per valuta.",
+        "empty": "Geen effectief tarief om te tonen.",
+        "ariaLabel": "Effectief tarief",
+        "perHour": "{rate}/u"
+      },
+      "budgetBurn": {
+        "title": "Budgetverbruik",
+        "description": "Budget gebruikt in de geselecteerde periode.",
+        "empty": "Geen actieve budgetten om te tonen.",
+        "ariaLabel": "Budgetverbruik",
+        "itemLabel": "{project} ({kind})",
+        "hoursBudget": "Urenbudget",
+        "amountBudget": "Bedragbudget",
+        "percentAxis": "Gebruikt percentage",
+        "otherCurrencies": "Andere valuta"
+      }
     }
   }
 }

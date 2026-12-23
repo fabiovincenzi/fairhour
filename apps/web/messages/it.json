@@ -845,6 +845,59 @@
     },
     "groupNames": {
       "unassigned": "Non assegnato"
+    },
+    "charts": {
+      "title": "Grafici",
+      "viewChart": "Grafico",
+      "viewTable": "Tabella",
+      "loading": "Caricamento del grafico…",
+      "group": "Gruppo",
+      "client": "Cliente",
+      "project": "Progetto",
+      "hours": "Ore",
+      "billableHours": "Ore fatturabili",
+      "revenue": "Ricavo",
+      "currency": "Valuta",
+      "amount": "Importo fatturabile",
+      "rate": "Tariffa effettiva",
+      "kind": "Tipo",
+      "consumed": "Consumato",
+      "budget": "Budget",
+      "remaining": "Rimanente",
+      "used": "Utilizzato",
+      "none": "—",
+      "hoursOverTime": {
+        "title": "Ore nel tempo",
+        "description": "Ore registrate nel periodo selezionato.",
+        "empty": "Nessuna ora da mostrare.",
+        "ariaLabel": "Ore nel tempo",
+        "totalSeries": "Ore totali",
+        "billableSeries": "Ore fatturabili"
+      },
+      "revenueByClient": {
+        "title": "Ricavo per cliente",
+        "description": "Importi fatturabili per cliente, in ogni valuta.",
+        "empty": "Nessun importo fatturabile da mostrare.",
+        "ariaLabel": "Ricavo per cliente"
+      },
+      "effectiveRate": {
+        "title": "Tariffa effettiva",
+        "description": "Importo fatturabile per ora, per valuta.",
+        "empty": "Nessuna tariffa effettiva da mostrare.",
+        "ariaLabel": "Tariffa effettiva",
+        "perHour": "{rate}/h"
+      },
+      "budgetBurn": {
+        "title": "Consumo del budget",
+        "description": "Budget utilizzato nel periodo selezionato.",
+        "empty": "Nessun budget attivo da mostrare.",
+        "ariaLabel": "Consumo del budget",
+        "itemLabel": "{project} ({kind})",
+        "hoursBudget": "Budget in ore",
+        "amountBudget": "Budget in importo",
+        "percentAxis": "Percentuale utilizzata",
+        "otherCurrencies": "Altre valute"
+      }
     }
   }
 }

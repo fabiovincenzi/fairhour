@@ -845,6 +845,59 @@
     },
     "groupNames": {
       "unassigned": "Unassigned"
+    },
+    "charts": {
+      "title": "Charts",
+      "viewChart": "Chart",
+      "viewTable": "Table",
+      "loading": "Loading chart…",
+      "group": "Group",
+      "client": "Client",
+      "project": "Project",
+      "hours": "Hours",
+      "billableHours": "Billable hours",
+      "revenue": "Revenue",
+      "currency": "Currency",
+      "amount": "Billable amount",
+      "rate": "Effective rate",
+      "kind": "Type",
+      "consumed": "Consumed",
+      "budget": "Budget",
+      "remaining": "Remaining",
+      "used": "Used",
+      "none": "—",
+      "hoursOverTime": {
+        "title": "Hours over time",
+        "description": "Tracked hours in the selected period.",
+        "empty": "No hours to chart.",
+        "ariaLabel": "Hours over time",
+        "totalSeries": "Total hours",
+        "billableSeries": "Billable hours"
+      },
+      "revenueByClient": {
+        "title": "Revenue by client",
+        "description": "Billable amounts per client, in each currency.",
+        "empty": "No billable amounts to chart.",
+        "ariaLabel": "Revenue by client"
+      },
+      "effectiveRate": {
+        "title": "Effective rate",
+        "description": "Billable amount per hour, per currency.",
+        "empty": "No effective rate to chart.",
+        "ariaLabel": "Effective rate",
+        "perHour": "{rate}/h"
+      },
+      "budgetBurn": {
+        "title": "Budget burn",
+        "description": "Budget used in the selected period.",
+        "empty": "No active budgets to chart.",
+        "ariaLabel": "Budget burn",
+        "itemLabel": "{project} ({kind})",
+        "hoursBudget": "Hours budget",
+        "amountBudget": "Amount budget",
+        "percentAxis": "Percent used",
+        "otherCurrencies": "Other currencies"
+      }
     }
   }
 }

@@ -38,6 +38,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [REP-002]
     body: |
       Recharts visualizations with accessible data tables as alternatives.

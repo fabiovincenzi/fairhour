@@ -18,6 +18,9 @@ const tagId = "00000000-0000-4000-8000-000000000004";
 const mocks = vi.hoisted(() => ({
   replace: vi.fn<(url: string) => void>(),
   reportsQuery: vi.fn<(input: unknown) => Promise<unknown>>(),
+  reportsByClient: vi.fn<(input: unknown) => Promise<unknown>>(),
+  effectiveRate: vi.fn<(input: unknown) => Promise<unknown>>(),
+  budgetBurn: vi.fn<(input: unknown) => Promise<unknown>>(),
   clientsList: vi.fn<(input: unknown) => Promise<unknown>>(),
   projectsList: vi.fn<(input: unknown) => Promise<unknown>>(),
   tasksList: vi.fn<(input: unknown) => Promise<unknown>>(),
@@ -41,7 +44,12 @@ vi.mock("../../lib/trpc/client", () => {
     }),
   });
   const trpc = {
-    reports: { query: query(mocks.reportsQuery, "reports") },
+    reports: {
+      query: query(mocks.reportsQuery, "reports"),
+      byClient: query(mocks.reportsByClient, "reportsByClient"),
+      effectiveRate: query(mocks.effectiveRate, "effectiveRate"),
+      budgetBurn: query(mocks.budgetBurn, "budgetBurn"),
+    },
     clients: { list: query(mocks.clientsList, "clients") },
     projects: { list: query(mocks.projectsList, "projects") },
     tasks: { list: query(mocks.tasksList, "tasks") },
@@ -71,6 +79,9 @@ beforeEach(() => {
   searchParams = new URLSearchParams();
   mocks.replace.mockReset();
   mocks.reportsQuery.mockReset();
+  mocks.reportsByClient.mockReset();
+  mocks.effectiveRate.mockReset();
+  mocks.budgetBurn.mockReset();
   mocks.clientsList.mockReset();
   mocks.projectsList.mockReset();
   mocks.tasksList.mockReset();
@@ -108,6 +119,9 @@ beforeEach(() => {
       amounts: [],
     },
   ]);
+  mocks.reportsByClient.mockResolvedValue([]);
+  mocks.effectiveRate.mockResolvedValue([]);
+  mocks.budgetBurn.mockResolvedValue([]);
 });
 
 afterEach(cleanup);
