@@ -195,6 +195,7 @@ items:
     priority: P0
     size: M
     status: blocked
+    state: done
     depends_on: [DATA-016, DATA-008, WEB-018]
     body: |
       tRPC routers over DATA-016: tax profile get/update (config validated by the pack's zod
