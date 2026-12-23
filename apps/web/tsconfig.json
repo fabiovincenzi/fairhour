@@ -11,6 +11,7 @@
     "next-env.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
+    "scripts/**/*.ts",
     "e2e/**/*.ts",
     "next.config.ts",
     "playwright.config.ts",
