@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { assertDemoModeAllows } from "../demo-mode";
 import { authedProcedure, router } from "../trpc";
 import { deleteAccountRequestSchema } from "./types";
 
@@ -28,6 +29,7 @@ export function createGdprRouter() {
     deleteAccount: authedProcedure
       .input(deleteAccountRequestSchema)
       .mutation(async ({ ctx, input }) => {
+        assertDemoModeAllows(ctx.demoMode, "Account deletion");
         const service = ctx.gdprService;
         if (service === undefined) {
           throw new TRPCError({

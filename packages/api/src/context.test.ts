@@ -49,6 +49,14 @@ describe("createContext", () => {
     });
   });
 
+  it("passes the demo mode flag to procedures", async () => {
+    const resolver = resolverReturning({ session: null, workspace: null });
+
+    await expect(
+      createContext({ request, resolver, logger, demoMode: true, db }),
+    ).resolves.toMatchObject({ demoMode: true });
+  });
+
   it("returns nulls for anonymous requests", async () => {
     const resolver = resolverReturning({ session: null, workspace: null });
 

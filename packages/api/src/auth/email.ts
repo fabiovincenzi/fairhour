@@ -46,6 +46,10 @@ export function createMagicLinkSender({
   env,
   transporter,
 }: MagicLinkSenderOptions): MagicLinkSender {
+  if (env.DEMO_MODE) {
+    return { sendMagicLink: () => Promise.resolve() };
+  }
+
   const mailer: MagicLinkTransporter =
     transporter ??
     createTransport({

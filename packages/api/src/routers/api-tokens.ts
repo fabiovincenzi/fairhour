@@ -1,5 +1,6 @@
 import { ApiTokensRepository, apiTokenScopeSchema, type ApiToken } from "@fairhour/db";
 import { z } from "zod";
+import { assertDemoModeAllows } from "../demo-mode";
 import { router, workspaceProcedure } from "../trpc";
 import { compact, idInput, pageOutput, workspaceScope } from "./catalog";
 
@@ -69,6 +70,7 @@ export const apiTokensRouter = router({
     .input(apiTokenCreateInput)
     .output(apiTokenCreateOutput)
     .mutation(async ({ ctx, input }) => {
+      assertDemoModeAllows(ctx.demoMode, "API token management");
       const created = await workspaceScope(ctx)
         .repository(ApiTokensRepository)
         .create(compact(input));
@@ -76,6 +78,7 @@ export const apiTokensRouter = router({
     }),
 
   revoke: workspaceProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    assertDemoModeAllows(ctx.demoMode, "API token management");
     await workspaceScope(ctx)
       .repository(ApiTokensRepository)
       .revoke(input.id, new Date().toISOString());

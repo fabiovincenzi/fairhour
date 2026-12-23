@@ -5,6 +5,7 @@
  */
 export * from "./auth";
 export * from "./context";
+export * from "./demo-mode";
 export * from "./env";
 export * from "./errors";
 export * from "./gdpr";

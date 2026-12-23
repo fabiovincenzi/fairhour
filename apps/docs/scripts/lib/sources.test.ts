@@ -104,6 +104,7 @@ describe("the repository's own documents", () => {
     expect(outputs).toContain("self-hosting/backups.md");
     expect(outputs).toContain("self-hosting/upgrades.md");
     expect(outputs).toContain("self-hosting/troubleshooting.md");
+    expect(outputs).toContain("self-hosting/demo.md");
     expect(outputs).toContain("self-hosting/environment.md");
     expect(outputs).toContain("self-hosting/environment-variables.md");
   });
