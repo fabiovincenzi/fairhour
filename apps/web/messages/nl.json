@@ -899,5 +899,14 @@
         "otherCurrencies": "Andere valuta"
       }
     }
+  },
+  "share": {
+    "title": "Gedeeld rapport",
+    "description": "Een alleen-lezen rapport dat met je is gedeeld.",
+    "readOnly": "Alleen lezen",
+    "invalidTitle": "Deze link is niet beschikbaar",
+    "invalidDescription": "De link is ongeldig, verlopen of ingetrokken.",
+    "empty": "Geen tijdregistraties komen overeen met dit rapport.",
+    "emptyDescription": "Er is niets te tonen voor deze periode."
   }
 }

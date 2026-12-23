@@ -49,6 +49,14 @@ describe("createContext", () => {
     });
   });
 
+  it("passes the share link secret to procedures", async () => {
+    const resolver = resolverReturning({ session: null, workspace: null });
+
+    await expect(
+      createContext({ request, resolver, logger, shareLinkSecret: "s".repeat(32), db }),
+    ).resolves.toMatchObject({ shareLinkSecret: "s".repeat(32) });
+  });
+
   it("passes the demo mode flag to procedures", async () => {
     const resolver = resolverReturning({ session: null, workspace: null });
 

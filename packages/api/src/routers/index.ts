@@ -9,6 +9,7 @@ import { invoicesRouter } from "./invoices";
 import { projectsRouter } from "./projects";
 import { ratesRouter } from "./rates";
 import { reportsRouter } from "./reports";
+import { shareLinksRouter } from "./share-links";
 import { tagsRouter } from "./tags";
 import { tasksRouter } from "./tasks";
 import { taxPacksRouter } from "./tax-packs";
@@ -49,6 +50,7 @@ export const appRouter = router({
   timer: timerRouter,
   reports: reportsRouter,
   invoices: invoicesRouter,
+  shareLinks: shareLinksRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -899,5 +899,14 @@
         "otherCurrencies": "Andere Währungen"
       }
     }
+  },
+  "share": {
+    "title": "Geteilter Bericht",
+    "description": "Ein schreibgeschützter Bericht, der mit dir geteilt wurde.",
+    "readOnly": "Schreibgeschützt",
+    "invalidTitle": "Dieser Link ist nicht verfügbar",
+    "invalidDescription": "Der Link ist ungültig, abgelaufen oder wurde widerrufen.",
+    "empty": "Keine Zeiteinträge passen zu diesem Bericht.",
+    "emptyDescription": "Für diesen Zeitraum gibt es nichts anzuzeigen."
   }
 }

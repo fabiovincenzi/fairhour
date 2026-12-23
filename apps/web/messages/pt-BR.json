@@ -1004,5 +1004,14 @@
         "otherCurrencies": "Outras moedas"
       }
     }
+  },
+  "share": {
+    "title": "Relatório compartilhado",
+    "description": "Um relatório somente leitura compartilhado com você.",
+    "readOnly": "Somente leitura",
+    "invalidTitle": "Este link não está disponível",
+    "invalidDescription": "O link é inválido, expirou ou foi revogado.",
+    "empty": "Nenhum registro de tempo corresponde a este relatório.",
+    "emptyDescription": "Não há nada para mostrar neste período."
   }
 }

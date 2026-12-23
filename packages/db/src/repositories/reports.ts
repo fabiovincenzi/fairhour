@@ -12,7 +12,7 @@ import {
 import { and, asc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { budgets } from "../schema/budgets.ts";
-import { WorkspaceRepository } from "./base.ts";
+import { WorkspaceRepository, type Queryable } from "./base.ts";
 import type { BudgetKind } from "./budgets.ts";
 import type { Id, IsoInstant, LocalDate, UserId } from "./context.ts";
 
@@ -430,57 +430,70 @@ const effectiveRateRowSchema = z.object({
   amount_minor: integerStringSchema,
 });
 
+/**
+ * Group tracked hours and billable amounts of one workspace by day, week, month, client, project,
+ * task, tag or member. Exported separately from {@link ReportsRepository} for public read-only
+ * paths (share links) that know the workspace but act without a membership context.
+ */
+export async function aggregateReports(
+  db: Queryable,
+  workspaceId: Id,
+  input: ReportQuery,
+): Promise<readonly ReportGroup[]> {
+  const parsed = reportQuerySchema.parse(input);
+  const filter = validateFilter(parsed);
+  const spec = groupSpec(parsed.groupBy);
+  const ctes = pricedCtes(filter, workspaceId);
+
+  const hoursRows = hoursRowSchema.array().parse(
+    await db.execute(sql`
+      with ${ctes}
+      select
+        ${spec.key} as group_key,
+        ${spec.label} as group_label,
+        sum(s.seconds)::bigint as seconds,
+        sum(case when s.billable then s.seconds else 0 end)::bigint as billable_seconds
+      from priced s
+      ${spec.joins}
+      group by 1
+      order by 1
+    `),
+  );
+  const amountRows = amountRowSchema.array().parse(
+    await db.execute(sql`
+      with ${ctes}
+      select
+        ${spec.key} as group_key,
+        s.rate_currency as currency,
+        sum(s.amount_minor)::bigint as amount_minor
+      from priced s
+      ${spec.joins}
+      where s.amount_minor is not null
+      group by 1, 2
+      order by 1, 2
+    `),
+  );
+
+  const amountsByKey = new Map<string, Money[]>();
+  for (const row of amountRows) {
+    const list = amountsByKey.get(row.group_key) ?? [];
+    list.push(money(BigInt(row.amount_minor), assertCurrencyCode(row.currency)));
+    amountsByKey.set(row.group_key, list);
+  }
+  return hoursRows.map((row) => ({
+    key: row.group_key,
+    label: row.group_label,
+    seconds: BigInt(row.seconds),
+    billableSeconds: BigInt(row.billable_seconds),
+    amounts: amountsByKey.get(row.group_key) ?? [],
+  }));
+}
+
 /** SQL aggregations for reports, grouped in the user's time zone with exact money totals. */
 export class ReportsRepository extends WorkspaceRepository {
   /** Group tracked hours and billable amounts by day, week, month, client, project, task, tag or member. */
-  async aggregate(input: ReportQuery): Promise<readonly ReportGroup[]> {
-    const parsed = reportQuerySchema.parse(input);
-    const filter = validateFilter(parsed);
-    const spec = groupSpec(parsed.groupBy);
-    const ctes = pricedCtes(filter, this.ctx.workspaceId);
-
-    const hoursRows = hoursRowSchema.array().parse(
-      await this.db.execute(sql`
-        with ${ctes}
-        select
-          ${spec.key} as group_key,
-          ${spec.label} as group_label,
-          sum(s.seconds)::bigint as seconds,
-          sum(case when s.billable then s.seconds else 0 end)::bigint as billable_seconds
-        from priced s
-        ${spec.joins}
-        group by 1
-        order by 1
-      `),
-    );
-    const amountRows = amountRowSchema.array().parse(
-      await this.db.execute(sql`
-        with ${ctes}
-        select
-          ${spec.key} as group_key,
-          s.rate_currency as currency,
-          sum(s.amount_minor)::bigint as amount_minor
-        from priced s
-        ${spec.joins}
-        where s.amount_minor is not null
-        group by 1, 2
-        order by 1, 2
-      `),
-    );
-
-    const amountsByKey = new Map<string, Money[]>();
-    for (const row of amountRows) {
-      const list = amountsByKey.get(row.group_key) ?? [];
-      list.push(money(BigInt(row.amount_minor), assertCurrencyCode(row.currency)));
-      amountsByKey.set(row.group_key, list);
-    }
-    return hoursRows.map((row) => ({
-      key: row.group_key,
-      label: row.group_label,
-      seconds: BigInt(row.seconds),
-      billableSeconds: BigInt(row.billable_seconds),
-      amounts: amountsByKey.get(row.group_key) ?? [],
-    }));
+  aggregate(input: ReportQuery): Promise<readonly ReportGroup[]> {
+    return aggregateReports(this.db, this.ctx.workspaceId, input);
   }
 
   /** @see {@link aggregate} */

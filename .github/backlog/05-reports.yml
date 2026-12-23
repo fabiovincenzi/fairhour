@@ -91,6 +91,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [REP-002]
     body: |
       Share a report with a client through a link signed with HMAC and an expiry, revocable.

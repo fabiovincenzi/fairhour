@@ -899,5 +899,14 @@
         "otherCurrencies": "Other currencies"
       }
     }
+  },
+  "share": {
+    "title": "Shared report",
+    "description": "A read-only report shared with you.",
+    "readOnly": "Read-only",
+    "invalidTitle": "This link is not available",
+    "invalidDescription": "The link is invalid, expired or has been revoked.",
+    "empty": "No time entries match this report.",
+    "emptyDescription": "There is nothing to show for this period."
   }
 }

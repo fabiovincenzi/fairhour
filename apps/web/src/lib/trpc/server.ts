@@ -29,6 +29,7 @@ export async function createServerCaller() {
     logger,
     gdprService: getGdprService(),
     demoMode: env.DEMO_MODE,
+    ...(env.SHARE_LINK_SECRET === undefined ? {} : { shareLinkSecret: env.SHARE_LINK_SECRET }),
     db: getDatabase().db,
   });
 

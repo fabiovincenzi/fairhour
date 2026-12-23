@@ -43,4 +43,22 @@ describe("parseEnv", () => {
   it("rejects a DEMO_MODE other than true or false", () => {
     expect(() => parseEnv({ DEMO_MODE: "maybe" })).toThrow();
   });
+
+  it("accepts a strong SHARE_LINK_SECRET and treats an empty value as unset", () => {
+    const secret = "a".repeat(32);
+    expect(parseEnv({ SHARE_LINK_SECRET: secret }).SHARE_LINK_SECRET).toBe(secret);
+    expect(parseEnv({ SHARE_LINK_SECRET: "" }).SHARE_LINK_SECRET).toBeUndefined();
+    expect(
+      parseEnv({ NODE_ENV: "development", SHARE_LINK_SECRET: "short" }).SHARE_LINK_SECRET,
+    ).toBe("short");
+  });
+
+  it("rejects a placeholder or short SHARE_LINK_SECRET", () => {
+    expect(() =>
+      parseEnv({ SHARE_LINK_SECRET: "replace-me-with-the-output-of-openssl-rand-base64-32" }),
+    ).toThrow(/SHARE_LINK_SECRET/);
+    expect(() => parseEnv({ NODE_ENV: "production", SHARE_LINK_SECRET: "too-short" })).toThrow(
+      /SHARE_LINK_SECRET/,
+    );
+  });
 });
