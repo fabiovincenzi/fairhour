@@ -115,7 +115,8 @@ describe("generateFatturaPaXml: forfettario", () => {
     expect(xml).toContain("<AlCassa>4.00</AlCassa>");
     expect(xml).toContain("<ImportoContributoCassa>40.00</ImportoContributoCassa>");
     expect(xml).toContain("<ImponibileCassa>1000.00</ImponibileCassa>");
-    expect(xml).toContain("<Ritenuta>NO</Ritenuta>");
+    // The rivalsa is not subject to withholding, and the schema has no `NO`: no Ritenuta at all.
+    expect(xml).not.toContain("<Ritenuta>");
   });
 
   test("maps the stamp duty to DatiBollo and the lines to N2.2", () => {
@@ -124,8 +125,8 @@ describe("generateFatturaPaXml: forfettario", () => {
     expect(xml).toContain("<Natura>N2.2</Natura>");
     expect(xml).toContain("<AliquotaIVA>0.00</AliquotaIVA>");
     expect(xml).toContain("<UnitaMisura>ORE</UnitaMisura>");
-    expect(xml).toContain("<Quantita>20</Quantita>");
-    expect(xml).toContain("<PrezzoUnitario>50</PrezzoUnitario>");
+    expect(xml).toContain("<Quantita>20.00</Quantita>");
+    expect(xml).toContain("<PrezzoUnitario>50.00</PrezzoUnitario>");
     expect(xml).toContain("<PrezzoTotale>1000.00</PrezzoTotale>");
     expect(xml).toContain("<ImportoTotaleDocumento>1042.00</ImportoTotaleDocumento>");
   });
@@ -174,6 +175,15 @@ describe("generateFatturaPaXml: ordinario", () => {
 });
 
 describe("generateFatturaPaXml: components", () => {
+  test("Quantita and PrezzoUnitario carry at least two decimals and keep the significant ones", () => {
+    const computation = compute(ORDINARIO, {
+      lines: [line("a", "33.3333", { quantity: "1.5", unit: "hour" })],
+    });
+    const xml = generateFatturaPaXml(input(computation, { supplier: ORDINARIO_SUPPLIER }));
+    expect(xml).toContain("<Quantita>1.50</Quantita>");
+    expect(xml).toContain("<PrezzoUnitario>33.3333</PrezzoUnitario>");
+  });
+
   test("a credit note is TD04", () => {
     const computation = compute(FORFETTARIO, { documentKind: "credit-note" });
     expect(generateFatturaPaXml(input(computation))).toContain(
@@ -210,6 +220,7 @@ describe("generateFatturaPaXml: components", () => {
     expect(xml.match(/<DettaglioLinee>/g)).toHaveLength(2);
     expect(xml).toContain("<Descrizione>Spese generali 15%</Descrizione>");
     expect(xml).toContain("<NumeroLinea>2</NumeroLinea>");
+    expect(xml).toContain("<Quantita>1.00</Quantita>");
     expect(xml).toContain("<TipoCassa>TC01</TipoCassa>");
     expect(xml).toContain("<ImportoContributoCassa>46.00</ImportoContributoCassa>");
     expect(xml).toContain("<Imposta>263.12</Imposta>");

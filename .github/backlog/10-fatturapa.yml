@@ -38,6 +38,7 @@ items:
     priority: P2
     size: M
     status: blocked
+    state: done
     depends_on: [FPA-002]
     body: |
       Validate every generated document against the official schema in tests.

@@ -740,12 +740,13 @@ Other key families (both locales required): `meta.name`, `meta.description`,
 
 The computation carries `exportCodes` so that the XML generator (FPA-002) needs no tax logic.
 Codes from the FatturaPA technical specifications (version 1.9 in force since 1 April 2025 [S];
-1.9.1 published on the Agenzia site [O]); confirm every table against the vendored XSD and
-specification in phase 10.
+1.9.1 published on the Agenzia site [O]). The generated XML is validated against the official
+schemas vendored in `packages/tax-pack-it/src/fatturapa/xsd/` (FPA-003), which also confirm the
+`RegimeFiscale` and `TipoDocumento` codes below [O].
 
 | Concept            | FatturaPA field                    | Value                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Regime             | `RegimeFiscale`                    | `RF01` ordinario [TBV], `RF19` forfettario [S]                                                                                                                                                                                                                                                                                                                                            |
+| Regime             | `RegimeFiscale`                    | `RF01` ordinario [O], `RF19` forfettario [S]                                                                                                                                                                                                                                                                                                                                              |
 | Forfettario lines  | `Natura`                           | `N2.2` [O]                                                                                                                                                                                                                                                                                                                                                                                |
 | Foreign B2B        | `Natura`                           | `N2.1` [S]                                                                                                                                                                                                                                                                                                                                                                                |
 | Art. 15            | `Natura`                           | `N1` [S]                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -755,8 +756,8 @@ specification in phase 10.
 | Withholding        | `DatiRitenuta/TipoRitenuta`        | `RT01` natural persons, `RT02` legal persons [S] (RT03-RT06 are social-security withholdings, not used)                                                                                                                                                                                                                                                                                   |
 | Withholding reason | `CausalePagamento`                 | `A` (habitual self-employed professional services); commercial agents use `R` or `Q` (art. 25-bis) [S]                                                                                                                                                                                                                                                                                    |
 | Stamp duty         | `DatiBollo`                        | `BolloVirtuale` = `SI`, `ImportoBollo` = `2.00` [S]                                                                                                                                                                                                                                                                                                                                       |
-| Split payment      | `EsigibilitaIVA`                   | `S` [TBV]                                                                                                                                                                                                                                                                                                                                                                                 |
-| Credit note        | `TipoDocumento`                    | `TD04` [TBV]                                                                                                                                                                                                                                                                                                                                                                              |
+| Split payment      | `EsigibilitaIVA`                   | `S` [O]                                                                                                                                                                                                                                                                                                                                                                                   |
+| Credit note        | `TipoDocumento`                    | `TD04` [O]                                                                                                                                                                                                                                                                                                                                                                                |
 
 ### 13.1 XML generator (`@fairhour/tax-pack-it/fatturapa`)
 
@@ -794,12 +795,14 @@ const xml = generateFatturaPaXml({
 - `DettaglioLinee` follows the computation's lines, with `AliquotaIVA` or `Natura` from the line's
   group. `Natura` is `N2.2` for forfettario (and ordinario out-of-scope lines), `N2.1`, `N4` or
   `N1` for the other non-taxable groups. A surcharge such as the lawyers' general expenses becomes
-  its own line, one per tax group.
+  its own line, one per tax group. `Quantita` and `PrezzoUnitario` keep their significant decimals,
+  at least two (`20.00`), as the schema requires.
 - `DatiRitenuta` comes from the withholding component (`TipoRitenuta` and `CausalePagamento` from
   its export codes). `DatiBollo` comes from the stamp-duty component, including when the duty is
   absorbed. Each contribution (INPS rivalsa or a cassa) becomes one `DatiCassaPrevidenziale` per
-  tax group it is allocated to, with `ImponibileCassa` from the allocation's base and `Ritenuta`
-  from its export codes.
+  tax group it is allocated to, with `ImponibileCassa` from the allocation's base. `Ritenuta` is
+  `SI` when its export codes say the contribution is subject to withholding, and absent otherwise:
+  the schema has no `NO`.
 - `DatiRiepilogo` has one row per computation summary group. Its `ImponibileImporto` excludes the
   stamp duty (which is declared in `DatiBollo`), so the row reconciles with the lines and the
   `DatiCassaPrevidenziale` amounts. `EsigibilitaIVA` is `S` on the taxable rows when the
@@ -807,9 +810,11 @@ const xml = generateFatturaPaXml({
 - `Causale` is the computation's legal notes, formatted in Italian and split into chunks of at
   most 200 characters (the caller can override them). `RegimeFiscale` is supplied by the caller,
   because the computation does not store the regime.
-- XSD validation against the official schema is FPA-003; until then `RF01`, `TD04` and
-  `EsigibilitaIVA = S` remain marked [TBV] in the table above. Payment terms are not emitted
-  without the caller's `ModalitaPagamento`.
+- The tests validate the golden fixtures and the XML of every invoice scenario against the official
+  schemas 1.2.3 (in force since 1 April 2025) and 1.2.4 (from 11 January 2027), vendored with their
+  source and checksums in `packages/tax-pack-it/src/fatturapa/xsd/` (FPA-003). `EsigibilitaIVA` = `S`
+  is confirmed by the official tabular specification of the format [O]. Payment terms are not
+  emitted without the caller's `ModalitaPagamento`.
 
 ---
 
