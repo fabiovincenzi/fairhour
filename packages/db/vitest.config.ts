@@ -27,6 +27,7 @@ export default defineConfig({
         "src/repositories/webhooks.ts",
         "src/repositories/tax-profiles.ts",
         "src/repositories/invoices.ts",
+        "src/repositories/share-links.ts",
         // The seed writes through Drizzle against PostgreSQL and is covered by
         // `test/seed.int.test.ts`; its pure generators have unit tests in `src/seed`.
         "src/seed/**",

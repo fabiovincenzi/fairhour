@@ -899,5 +899,14 @@
         "otherCurrencies": "Autres devises"
       }
     }
+  },
+  "share": {
+    "title": "Rapport partagé",
+    "description": "Un rapport partagé avec vous en lecture seule.",
+    "readOnly": "Lecture seule",
+    "invalidTitle": "Ce lien n'est pas disponible",
+    "invalidDescription": "Le lien est invalide, a expiré ou a été révoqué.",
+    "empty": "Aucune entrée de temps ne correspond à ce rapport.",
+    "emptyDescription": "Rien à afficher pour cette période."
   }
 }

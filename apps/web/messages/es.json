@@ -899,5 +899,14 @@
         "otherCurrencies": "Otras monedas"
       }
     }
+  },
+  "share": {
+    "title": "Informe compartido",
+    "description": "Un informe compartido contigo en modo de solo lectura.",
+    "readOnly": "Solo lectura",
+    "invalidTitle": "Este enlace no está disponible",
+    "invalidDescription": "El enlace no es válido, ha caducado o se ha revocado.",
+    "empty": "Ninguna entrada de tiempo coincide con este informe.",
+    "emptyDescription": "No hay nada que mostrar para este periodo."
   }
 }

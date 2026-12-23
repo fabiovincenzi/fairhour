@@ -899,5 +899,14 @@
         "otherCurrencies": "Altre valute"
       }
     }
+  },
+  "share": {
+    "title": "Report condiviso",
+    "description": "Un report condiviso con te, in sola lettura.",
+    "readOnly": "Sola lettura",
+    "invalidTitle": "Questo link non è disponibile",
+    "invalidDescription": "Il link non è valido, è scaduto o è stato revocato.",
+    "empty": "Nessuna voce di tempo corrisponde a questo report.",
+    "emptyDescription": "Non c'è nulla da mostrare per questo periodo."
   }
 }

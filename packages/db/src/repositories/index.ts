@@ -17,6 +17,7 @@ export * from "./memberships.ts";
 export * from "./projects.ts";
 export * from "./rates.ts";
 export * from "./reports.ts";
+export * from "./share-links.ts";
 export * from "./tags.ts";
 export * from "./tasks.ts";
 export * from "./tax-profiles.ts";

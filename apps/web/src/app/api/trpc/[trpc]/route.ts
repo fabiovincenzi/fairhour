@@ -28,15 +28,18 @@ async function handler(request: Request): Promise<Response> {
     endpoint: "/api/trpc",
     req: request,
     router: appRouter,
-    createContext: () =>
-      createContext({
+    createContext: () => {
+      const env = parseEnv();
+      return createContext({
         request,
         resolver,
         logger,
         gdprService: getGdprService(),
-        demoMode: parseEnv().DEMO_MODE,
+        demoMode: env.DEMO_MODE,
+        ...(env.SHARE_LINK_SECRET === undefined ? {} : { shareLinkSecret: env.SHARE_LINK_SECRET }),
         db: getDatabase().db,
-      }),
+      });
+    },
   });
 
   for (const [name, value] of Object.entries(rateLimitHeaders(decision))) {

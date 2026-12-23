@@ -26,6 +26,7 @@ export default defineConfig({
         "src/routers/tags.ts",
         "src/routers/timer.ts",
         "src/routers/invoices.ts",
+        "src/routers/share-links.ts",
         "src/routers/tax-profiles.ts",
         "src/webhooks/router.ts",
       ],

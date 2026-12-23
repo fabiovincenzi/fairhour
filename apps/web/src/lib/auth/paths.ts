@@ -3,8 +3,8 @@ export const signInPath = "/sign-in";
 
 export const authPaths = ["/sign-in", "/sign-up", "/check-email"] as const;
 
-/** Pages that never require a session: the auth pages and the offline fallback. */
-const publicPaths: readonly string[] = [...authPaths, "/offline"];
+/** Pages that never require a session: the auth pages, the offline fallback and share views. */
+const publicPaths: readonly string[] = [...authPaths, "/offline", "/share"];
 
 /** Better Auth's session cookie (the `__Secure-` variant is used over HTTPS in production). */
 export const sessionCookieNames = [
