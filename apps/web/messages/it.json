@@ -774,5 +774,67 @@
     "save": "Salva registrazione",
     "saving": "Salvataggio…",
     "cancel": "Annulla"
+  },
+  "reports": {
+    "title": "Report",
+    "description": "Scopri dove vanno il tuo tempo e i tuoi importi fatturabili.",
+    "loading": "Caricamento report…",
+    "empty": "Nessuna registrazione corrisponde a questi filtri.",
+    "emptyDescription": "Cambia periodo o filtri per vedere il tempo registrato.",
+    "filters": {
+      "title": "Filtri",
+      "period": "Periodo",
+      "day": "Giorno",
+      "week": "Settimana",
+      "month": "Mese",
+      "custom": "Intervallo personalizzato",
+      "from": "Dal",
+      "to": "Al",
+      "groupBy": "Raggruppa per",
+      "client": "Cliente",
+      "project": "Progetto",
+      "task": "Attività",
+      "tags": "Tag",
+      "billable": "Stato fatturabile",
+      "allClients": "Tutti i clienti",
+      "allProjects": "Tutti i progetti",
+      "allTasks": "Tutte le attività",
+      "allBillable": "Tutte le registrazioni",
+      "billableOnly": "Solo fatturabili",
+      "nonBillableOnly": "Solo non fatturabili",
+      "invalidRange": "La data iniziale non può essere successiva alla data finale.",
+      "reset": "Reimposta filtri"
+    },
+    "groups": {
+      "day": "Giorno",
+      "week": "Settimana",
+      "month": "Mese",
+      "client": "Cliente",
+      "project": "Progetto",
+      "task": "Attività",
+      "tag": "Tag",
+      "member": "Membro"
+    },
+    "totals": {
+      "title": "Totali",
+      "totalHours": "Ore totali",
+      "billableHours": "Ore fatturabili",
+      "amounts": "Importi fatturabili",
+      "noAmounts": "Nessun importo fatturabile",
+      "hoursValue": "{hours} h"
+    },
+    "table": {
+      "title": "Gruppi del report"
+    },
+    "columns": {
+      "group": "Gruppo",
+      "hours": "Ore",
+      "billableHours": "Ore fatturabili",
+      "amounts": "Importi",
+      "none": "—"
+    },
+    "groupNames": {
+      "unassigned": "Non assegnato"
+    }
   }
 }

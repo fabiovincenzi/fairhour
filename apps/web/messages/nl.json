@@ -774,5 +774,67 @@
     "save": "Invoer opslaan",
     "saving": "Opslaan…",
     "cancel": "Annuleren"
+  },
+  "reports": {
+    "title": "Rapporten",
+    "description": "Zie waar je tijd en factureerbare bedragen naartoe gaan.",
+    "loading": "Rapport laden…",
+    "empty": "Geen tijdregistraties komen overeen met deze filters.",
+    "emptyDescription": "Wijzig de periode of filters om geregistreerde tijd te zien.",
+    "filters": {
+      "title": "Filters",
+      "period": "Periode",
+      "day": "Dag",
+      "week": "Week",
+      "month": "Maand",
+      "custom": "Aangepast bereik",
+      "from": "Van",
+      "to": "Tot",
+      "groupBy": "Groeperen op",
+      "client": "Klant",
+      "project": "Project",
+      "task": "Taak",
+      "tags": "Tags",
+      "billable": "Factureerbare status",
+      "allClients": "Alle klanten",
+      "allProjects": "Alle projecten",
+      "allTasks": "Alle taken",
+      "allBillable": "Alle registraties",
+      "billableOnly": "Alleen factureerbaar",
+      "nonBillableOnly": "Alleen niet-factureerbaar",
+      "invalidRange": "De begindatum mag niet na de einddatum liggen.",
+      "reset": "Filters resetten"
+    },
+    "groups": {
+      "day": "Dag",
+      "week": "Week",
+      "month": "Maand",
+      "client": "Klant",
+      "project": "Project",
+      "task": "Taak",
+      "tag": "Tag",
+      "member": "Lid"
+    },
+    "totals": {
+      "title": "Totalen",
+      "totalHours": "Totale uren",
+      "billableHours": "Factureerbare uren",
+      "amounts": "Factureerbare bedragen",
+      "noAmounts": "Geen factureerbare bedragen",
+      "hoursValue": "{hours} u"
+    },
+    "table": {
+      "title": "Rapportgroepen"
+    },
+    "columns": {
+      "group": "Groep",
+      "hours": "Uren",
+      "billableHours": "Factureerbare uren",
+      "amounts": "Bedragen",
+      "none": "—"
+    },
+    "groupNames": {
+      "unassigned": "Niet toegewezen"
+    }
   }
 }

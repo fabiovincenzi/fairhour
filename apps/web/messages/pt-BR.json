@@ -879,5 +879,67 @@
     "save": "Salvar entrada",
     "saving": "Salvando…",
     "cancel": "Cancelar"
+  },
+  "reports": {
+    "title": "Relatórios",
+    "description": "Veja para onde vão seu tempo e seus valores faturáveis.",
+    "loading": "Carregando relatório…",
+    "empty": "Nenhuma entrada corresponde a esses filtros.",
+    "emptyDescription": "Altere o período ou os filtros para ver o tempo registrado.",
+    "filters": {
+      "title": "Filtros",
+      "period": "Período",
+      "day": "Dia",
+      "week": "Semana",
+      "month": "Mês",
+      "custom": "Intervalo personalizado",
+      "from": "De",
+      "to": "Até",
+      "groupBy": "Agrupar por",
+      "client": "Cliente",
+      "project": "Projeto",
+      "task": "Tarefa",
+      "tags": "Tags",
+      "billable": "Status de faturamento",
+      "allClients": "Todos os clientes",
+      "allProjects": "Todos os projetos",
+      "allTasks": "Todas as tarefas",
+      "allBillable": "Todas as entradas",
+      "billableOnly": "Apenas faturáveis",
+      "nonBillableOnly": "Apenas não faturáveis",
+      "invalidRange": "A data inicial não pode ser posterior à data final.",
+      "reset": "Limpar filtros"
+    },
+    "groups": {
+      "day": "Dia",
+      "week": "Semana",
+      "month": "Mês",
+      "client": "Cliente",
+      "project": "Projeto",
+      "task": "Tarefa",
+      "tag": "Tag",
+      "member": "Membro"
+    },
+    "totals": {
+      "title": "Totais",
+      "totalHours": "Horas totais",
+      "billableHours": "Horas faturáveis",
+      "amounts": "Valores faturáveis",
+      "noAmounts": "Nenhum valor faturável",
+      "hoursValue": "{hours} h"
+    },
+    "table": {
+      "title": "Grupos do relatório"
+    },
+    "columns": {
+      "group": "Grupo",
+      "hours": "Horas",
+      "billableHours": "Horas faturáveis",
+      "amounts": "Valores",
+      "none": "—"
+    },
+    "groupNames": {
+      "unassigned": "Não atribuído"
+    }
   }
 }
