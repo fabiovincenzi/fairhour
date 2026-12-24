@@ -12,23 +12,22 @@ Every public API operation except `GET /api/v1/openapi.json` needs a token. Inte
 Authorization: Bearer fh_7c2a1b9d_…
 ```
 
-:::caution[In development]
-Personal access tokens are part of the v0.7 milestone and are still in development. Until they
-ship, the public API accepts the session cookie of the web app, which the app itself uses; do not
-build an integration on that cookie. The token contract below is what the API will use.
-:::
-
 ## Create and manage tokens
 
-Create tokens in the workspace settings under **API tokens**.
+Create tokens in the workspace settings under **Settings → API tokens** (`/settings/tokens`).
 
 - A token has a **scope**, `read` or `write`, and an optional **expiry**. A `read` token can call
   every `GET` operation; a `write` token can also create, update and delete.
-- It is **shown once**, when you create or rotate it. Fairhour stores only a SHA-256 hash, plus a
-  non-secret display prefix (for example `fh_7c2a1b9d`) and the time it was last used, so a leaked
-  database does not leak tokens.
-- A token belongs to **one workspace**, so every request reads and writes that workspace's data.
-- Revoke a token in the same settings page; revocation takes effect on the next request.
+- It is **shown once**, when you create it. Fairhour stores only a SHA-256 hash, plus a non-secret
+  display prefix (for example `fh_7c2a1b9d`) and the time it was last used, so a leaked database
+  does not leak tokens.
+- A token belongs to **one workspace** and to the user who created it, so every request reads and
+  writes that workspace's data with that user's role.
+- Revoke a token in the same settings page; revocation takes effect on the next request. The list
+  shows each token's scopes, expiry, last use and whether it has been revoked.
+
+The desktop app uses a personal access token to connect to your server. Each member manages their
+own tokens; tokens are refused in demo mode.
 
 Keep the token in an environment variable or a secret manager; never commit it to a repository or
 put it in browser code.

@@ -1,6 +1,6 @@
 # Data model design: tenancy, PostgreSQL schema and repositories
 
-- **Status:** Accepted design, ready for implementation (phase 3)
+- **Status:** Accepted design, implemented (phase 3)
 - **Date:** 2026-11-30
 - **Owner:** `architect` subagent
 - **Backlog:** DATA-011 (this design), DATA-002 (schema), DATA-004 (repository foundation),

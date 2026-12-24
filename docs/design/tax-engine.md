@@ -1,6 +1,6 @@
 # Tax engine design: `@fairhour/money`, `@fairhour/tax-core`, conformance suite and the core bridge
 
-- **Status:** Accepted design, ready for implementation (phase 2)
+- **Status:** Accepted design, implemented (phase 2)
 - **Date:** 2026-10-09
 - **Owner:** `architect` subagent (design and implementation of `packages/tax-*`)
 - **Backlog:** CORE-002, CORE-009, TAX-002, TAX-003, TAX-009, TAX-011 (the country packs, TAX-004 to

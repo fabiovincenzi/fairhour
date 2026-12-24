@@ -5,14 +5,11 @@ sidebar:
   order: 3
 ---
 
-Fairhour can notify your systems when something happens. Add a webhook in the workspace settings,
-choose the events to receive and keep the signing secret; deliveries are HTTP `POST` requests with
-a JSON body.
-
-:::caution[In development]
-Outgoing webhooks are part of the v0.7 milestone and are still in development. This guide describes
-the contract they will ship with.
-:::
+Fairhour can notify your systems when something happens. Add a webhook in the workspace settings
+under **Settings → Webhooks** (`/settings/webhooks`), choose the events to receive and keep the
+signing secret; deliveries are HTTP `POST` requests with a JSON body. The same page shows the
+delivery log, lets you pause, edit or archive a webhook and rotate its signing secret. Owners and
+admins manage webhooks; see [workspace settings](/fairhour/guides/workspace-settings/#webhooks).
 
 ## Events
 

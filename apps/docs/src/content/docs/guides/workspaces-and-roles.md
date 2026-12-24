@@ -2,7 +2,7 @@
 title: Workspaces and roles
 description: How workspaces, members, invitations and the four roles (owner, admin, member, viewer) work in Fairhour.
 sidebar:
-  order: 4
+  order: 6
 ---
 
 Everything in Fairhour (clients, projects, time entries, invoices) belongs to a **workspace**. You
@@ -26,7 +26,9 @@ personal workspace where you are the owner.
 | Read reports and exports                                   |  ✅   |  ✅   |   ✅   |   ✅   |
 
 A workspace always keeps at least one owner: the last owner cannot be removed or demoted. Make
-someone else an owner first.
+someone else an owner first. Saving invoices and changing the tax profile need the billing
+permission (owners); managing webhooks needs the workspace update permission (owners and admins),
+and each member manages their own API tokens; see [workspace settings](/fairhour/guides/workspace-settings/).
 
 For developers, this table is `PERMISSION_MATRIX` in `packages/api/src/permissions.ts`, the only
 place roles are checked. Tenant-scoped API procedures declare the action they need with
@@ -47,3 +49,9 @@ Owners and admins invite people by email, with a role. Only owners can invite an
 Requests act in the workspace named by the `x-fairhour-workspace` header or the
 `fairhour_workspace` cookie, as long as you are a member of it. Otherwise they use your oldest
 workspace.
+
+## Audit log
+
+Changes to time entries, rates, tax profiles and invoices are written to an audit log with the
+actor, the action and the before/after diff. Account deletion keeps the history but anonymizes the
+actor ([data export and retention](/fairhour/guides/data-retention/)).

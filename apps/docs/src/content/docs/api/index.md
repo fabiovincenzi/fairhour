@@ -11,11 +11,6 @@ from the same zod schemas that validate the data in the app. The server publishe
 `/api/v1/openapi.json`, and the [reference](/fairhour/api/clients/) on this site is rendered from
 the same snapshot, so the contract and the server cannot drift.
 
-:::caution[In development]
-The REST API v1 is available. Personal access tokens and outgoing webhooks are part of the v0.7
-milestone and are still in development; their guides describe the contract they will ship with.
-:::
-
 Fairhour has two API surfaces:
 
 - **tRPC**, which serves the web app and the desktop companion. It is an internal contract and may

@@ -6,12 +6,6 @@ sidebar:
   order: 0
 ---
 
-:::caution[In development]
-The tax engine and the packs ship in v0.2 (Core & Tax Engine). Until then they exist as designs
-and as the documentation pages of this section; there is no code to install yet. This page
-describes the planned behavior, which may change before the release.
-:::
-
 A **tax pack** is the part of Fairhour that knows the rules of one country. The engine hands it an
 invoice (lines, client, date, the freelancer's tax profile) and it returns the exact amounts to
 put on that invoice, each with an explanation and a legal source.
@@ -43,13 +37,17 @@ The design is written down in the [tax engine design](/fairhour/design/tax-engin
 
 ## Available packs
 
-The packs are specified; the implementation lands in v0.2 (Core & Tax Engine).
+The packs ship with Fairhour and are tested against the shared conformance suite and golden
+fixtures.
 
 | Pack                          | Country | Covers                                                                                            | Documentation                                                     |
 | ----------------------------- | ------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `@fairhour/tax-pack-it`       | Italy   | Regime forfettario and regime ordinario: VAT, ritenuta d'acconto, INPS rivalsa, casse, stamp duty | [Italy tax pack](/fairhour/tax-packs/it/)                         |
 | `@fairhour/tax-pack-generic`  | Any     | A configurable tax label and rate (VAT, GST, sales tax) or none, wording, optional withholding    | [Generic tax pack](/fairhour/tax-packs/generic/)                  |
 | `@fairhour/tax-pack-template` | None    | A copy-me template with `TEMPLATE` markers for new packs                                          | [Pack layout](/fairhour/design/tax-engine/#8-pack-package-layout) |
+
+With the Italy pack, a saved invoice can also be exported as FatturaPA FPR12 XML from the invoice
+screen; see [invoices and taxes](/fairhour/guides/invoices-and-taxes/).
 
 Every page of this section is documentation of one pack, written next to the code in
 `docs/tax-packs/`.
