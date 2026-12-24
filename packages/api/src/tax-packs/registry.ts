@@ -1,9 +1,12 @@
 import {
   PACK_ID_PATTERN,
   formatMessage,
+  formatTrace,
   message,
   toPackHandle,
   type CountryCode,
+  type FormattedTraceStep,
+  type InvoiceComputation,
   type JsonValue,
   type LocaleTag,
   type PackFacts,
@@ -32,6 +35,11 @@ export interface RegisteredTaxPack {
   readonly meta: PackMeta;
   readonly configSchema: z.ZodType;
   readonly handle: PackHandle;
+  /** Formats the explanation trace of a computation with the pack's rules and message catalogs. */
+  readonly trace: (
+    computation: InvoiceComputation,
+    locale: LocaleTag,
+  ) => readonly FormattedTraceStep[];
 }
 
 /** What `taxPacks.list` returns for one pack, with the name and description in the request locale. */
@@ -69,6 +77,8 @@ export class TaxPackRegistry {
         meta: pack.meta,
         configSchema: pack.configSchema,
         handle: toPackHandle(pack),
+        trace: (computation: InvoiceComputation, locale: LocaleTag) =>
+          formatTrace(computation, pack, locale),
       }),
     );
     return this;

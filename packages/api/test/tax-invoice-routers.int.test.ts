@@ -335,10 +335,19 @@ describe("invoices router", () => {
       total: "1200.00",
       netPayable: "1200.00",
     });
+    const formattedEn = preview.formatted.en as {
+      readonly trace: readonly {
+        readonly step: number;
+        readonly ruleId: string;
+        readonly text: string;
+      }[];
+    };
     expect(preview.formatted.en).toMatchObject({
       locale: "en",
       totals: { subtotal: "€1,000.00", total: "€1,200.00" },
     });
+    expect(formattedEn.trace[0]).toMatchObject({ step: 1, ruleId: "core" });
+    expect(formattedEn.trace.some((step) => step.text.includes("Subtotal"))).toBe(true);
     expect(preview.formatted.it).toMatchObject({ locale: "it" });
 
     await expect(callerFor(tenant.viewer).invoices.preview(previewInput(tenant))).resolves.toEqual(

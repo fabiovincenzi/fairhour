@@ -1032,5 +1032,117 @@
       "line": "Riga di fattura"
     },
     "emptyDescription": "Aggiungi un cliente con valuta e tariffa per iniziare a fatturare il tempo."
+  },
+  "invoices": {
+    "title": "Fatture",
+    "description": "Scegli un cliente e un periodo, anteprima il tempo fatturabile e vedi ogni importo calcolato dal tuo pacchetto fiscale.",
+    "loading": "Caricamento fatture…",
+    "loadingPreview": "Calcolo della fattura…",
+    "noClients": "Nessun cliente",
+    "noClientsDescription": "Aggiungi un cliente prima di preparare una fattura.",
+    "saveFailed": "Non è stato possibile salvare la fattura.",
+    "previewFailed": "Non è stato possibile leggere l'anteprima.",
+    "emptyValue": "—",
+    "filters": {
+      "title": "Dati della fattura",
+      "client": "Cliente",
+      "clientPlaceholder": "Scegli un cliente…",
+      "clientOption": "{name} ({currency})",
+      "issueDate": "Data di emissione",
+      "periodFrom": "Inizio periodo",
+      "periodTo": "Fine periodo",
+      "invalidRange": "La fine del periodo non può precedere l'inizio.",
+      "chooseClient": "Scegli un cliente e un periodo per l'anteprima di una fattura."
+    },
+    "exchange": {
+      "title": "Tassi di cambio",
+      "description": "Il cliente viene fatturato in {currency}. Inserisci il tasso di cambio manuale per ogni valuta estera usata da questo cliente.",
+      "rateLabel": "1 {from} in {to}",
+      "date": "Data del tasso",
+      "source": "Fonte del tasso",
+      "sourcePlaceholder": "Ad esempio il tasso di riferimento BCE",
+      "required": "Inserisci un tasso di cambio valido per ogni valuta estera per vedere l'anteprima.",
+      "rateInvalid": "Inserisci un tasso di cambio decimale positivo, ad esempio 1,08."
+    },
+    "actions": {
+      "save": "Salva fattura",
+      "saving": "Salvataggio…"
+    },
+    "units": {
+      "hour": "h",
+      "day": "giorno",
+      "km": "km",
+      "item": "unità",
+      "lump-sum": "forfait"
+    },
+    "lines": {
+      "title": "Righe fatturabili",
+      "description": "Righe create dal tempo fatturabile nel periodo selezionato.",
+      "descriptionColumn": "Descrizione",
+      "quantity": "Quantità",
+      "unitPrice": "Prezzo unitario",
+      "net": "Netto",
+      "empty": "Nessun tempo fatturabile in questo periodo."
+    },
+    "summary": {
+      "title": "Importi",
+      "label": "Importo",
+      "amount": "Valore",
+      "subtotal": "Subtotale",
+      "taxableBase": "Imponibile",
+      "contributions": "Contributi",
+      "vat": "IVA",
+      "withholding": "Ritenuta",
+      "stampDuty": "Imposta di bollo",
+      "total": "Totale",
+      "netPayable": "Netto a pagare"
+    },
+    "components": {
+      "title": "Componenti fiscali",
+      "description": "Ogni componente calcolato dal pacchetto fiscale del workspace.",
+      "label": "Componente",
+      "base": "Base",
+      "rate": "Aliquota",
+      "amount": "Importo"
+    },
+    "vatSummary": {
+      "title": "Riepilogo fiscale",
+      "group": "Gruppo",
+      "reference": "Riferimento",
+      "base": "Base",
+      "tax": "Imposta"
+    },
+    "trace": {
+      "title": "Traccia del calcolo",
+      "description": "Calcolo passo per passo con le fonti normative citate dal pacchetto fiscale del workspace.",
+      "sources": "Fonti",
+      "verified": "Verificata",
+      "toBeVerified": "Da verificare",
+      "verifiedOn": "Verificata il"
+    },
+    "warnings": {
+      "title": "Avvisi",
+      "severity": {
+        "info": "Info",
+        "warning": "Attenzione"
+      }
+    },
+    "legalNotes": {
+      "title": "Note legali"
+    },
+    "disclaimer": {
+      "title": "Avvertenza informativa"
+    },
+    "saved": {
+      "title": "Fattura salvata",
+      "number": "Fattura {number}",
+      "status": "Stato: {status}",
+      "snapshot": "Lo snapshot del calcolo, inclusi la versione del pacchetto e i parametri, è salvato in modo immutabile."
+    },
+    "status": {
+      "draft": "Bozza",
+      "issued": "Emessa",
+      "void": "Annullata"
+    }
   }
 }

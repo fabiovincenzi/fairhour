@@ -1032,5 +1032,117 @@
       "line": "Línea de factura"
     },
     "emptyDescription": "Añade un cliente con su moneda y tarifa para empezar a facturar tiempo."
+  },
+  "invoices": {
+    "title": "Facturas",
+    "description": "Elige un cliente y un periodo, previsualiza el tiempo facturable y consulta cada importe calculado por tu paquete fiscal.",
+    "loading": "Cargando facturas…",
+    "loadingPreview": "Calculando la factura…",
+    "noClients": "Aún no hay clientes",
+    "noClientsDescription": "Añade un cliente antes de preparar una factura.",
+    "saveFailed": "No se pudo guardar la factura.",
+    "previewFailed": "No se pudo leer la vista previa.",
+    "emptyValue": "—",
+    "filters": {
+      "title": "Datos de la factura",
+      "client": "Cliente",
+      "clientPlaceholder": "Elige un cliente…",
+      "clientOption": "{name} ({currency})",
+      "issueDate": "Fecha de emisión",
+      "periodFrom": "Inicio del periodo",
+      "periodTo": "Fin del periodo",
+      "invalidRange": "El fin del periodo no puede ser anterior al inicio.",
+      "chooseClient": "Elige un cliente y un periodo para previsualizar una factura."
+    },
+    "exchange": {
+      "title": "Tipos de cambio",
+      "description": "El cliente se factura en {currency}. Introduce el tipo de cambio manual para cada moneda extranjera usada por este cliente.",
+      "rateLabel": "1 {from} en {to}",
+      "date": "Fecha del tipo",
+      "source": "Fuente del tipo",
+      "sourcePlaceholder": "Por ejemplo el tipo de referencia del BCE",
+      "required": "Introduce un tipo de cambio válido para cada moneda extranjera para ver la vista previa.",
+      "rateInvalid": "Introduce un tipo de cambio decimal positivo, como 1,08."
+    },
+    "actions": {
+      "save": "Guardar factura",
+      "saving": "Guardando…"
+    },
+    "units": {
+      "hour": "h",
+      "day": "día",
+      "km": "km",
+      "item": "unidad",
+      "lump-sum": "a tanto alzado"
+    },
+    "lines": {
+      "title": "Líneas facturables",
+      "description": "Líneas creadas a partir del tiempo facturable del periodo seleccionado.",
+      "descriptionColumn": "Descripción",
+      "quantity": "Cantidad",
+      "unitPrice": "Precio unitario",
+      "net": "Neto",
+      "empty": "No hay tiempo facturable en este periodo."
+    },
+    "summary": {
+      "title": "Importes",
+      "label": "Importe",
+      "amount": "Valor",
+      "subtotal": "Subtotal",
+      "taxableBase": "Base imponible",
+      "contributions": "Contribuciones",
+      "vat": "IVA",
+      "withholding": "Retención",
+      "stampDuty": "Impuesto de timbre",
+      "total": "Total",
+      "netPayable": "Neto a pagar"
+    },
+    "components": {
+      "title": "Componentes fiscales",
+      "description": "Cada componente calculado por el paquete fiscal del espacio de trabajo.",
+      "label": "Componente",
+      "base": "Base",
+      "rate": "Tipo",
+      "amount": "Importe"
+    },
+    "vatSummary": {
+      "title": "Resumen fiscal",
+      "group": "Grupo",
+      "reference": "Referencia",
+      "base": "Base",
+      "tax": "Impuesto"
+    },
+    "trace": {
+      "title": "Traza del cálculo",
+      "description": "Cálculo paso a paso con las fuentes legales citadas por el paquete fiscal del espacio de trabajo.",
+      "sources": "Fuentes",
+      "verified": "Verificada",
+      "toBeVerified": "Por verificar",
+      "verifiedOn": "Verificada el"
+    },
+    "warnings": {
+      "title": "Avisos",
+      "severity": {
+        "info": "Info",
+        "warning": "Atención"
+      }
+    },
+    "legalNotes": {
+      "title": "Notas legales"
+    },
+    "disclaimer": {
+      "title": "Aviso informativo"
+    },
+    "saved": {
+      "title": "Factura guardada",
+      "number": "Factura {number}",
+      "status": "Estado: {status}",
+      "snapshot": "La instantánea del cálculo, incluida la versión del paquete y los parámetros, se guarda de forma inmutable."
+    },
+    "status": {
+      "draft": "Borrador",
+      "issued": "Emitida",
+      "void": "Anulada"
+    }
   }
 }

@@ -1032,5 +1032,117 @@
       "line": "Invoice line"
     },
     "emptyDescription": "Add a client with its currency and rate to start billing time."
+  },
+  "invoices": {
+    "title": "Invoices",
+    "description": "Pick a client and a period, preview the billable time and see every amount computed by your tax pack.",
+    "loading": "Loading invoices…",
+    "loadingPreview": "Computing the invoice…",
+    "noClients": "No clients yet",
+    "noClientsDescription": "Add a client before you prepare an invoice.",
+    "saveFailed": "The invoice could not be saved.",
+    "previewFailed": "The preview could not be read.",
+    "emptyValue": "—",
+    "filters": {
+      "title": "Invoice details",
+      "client": "Client",
+      "clientPlaceholder": "Choose a client…",
+      "clientOption": "{name} ({currency})",
+      "issueDate": "Issue date",
+      "periodFrom": "Period start",
+      "periodTo": "Period end",
+      "invalidRange": "The period end must not precede its start.",
+      "chooseClient": "Choose a client and a period to preview an invoice."
+    },
+    "exchange": {
+      "title": "Exchange rates",
+      "description": "The client is billed in {currency}. Enter the manual exchange rate for each foreign currency used by this client.",
+      "rateLabel": "1 {from} in {to}",
+      "date": "Rate date",
+      "source": "Rate source",
+      "sourcePlaceholder": "For example the ECB reference rate",
+      "required": "Enter a valid exchange rate for each foreign currency to preview the invoice.",
+      "rateInvalid": "Enter a positive decimal exchange rate, such as 1.08."
+    },
+    "actions": {
+      "save": "Save invoice",
+      "saving": "Saving…"
+    },
+    "units": {
+      "hour": "h",
+      "day": "day",
+      "km": "km",
+      "item": "item",
+      "lump-sum": "lump sum"
+    },
+    "lines": {
+      "title": "Billable lines",
+      "description": "Lines built from the billable time in the selected period.",
+      "descriptionColumn": "Description",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "net": "Net",
+      "empty": "No billable time in this period."
+    },
+    "summary": {
+      "title": "Amounts",
+      "label": "Amount",
+      "amount": "Value",
+      "subtotal": "Subtotal",
+      "taxableBase": "Taxable base",
+      "contributions": "Contributions",
+      "vat": "VAT",
+      "withholding": "Withholding",
+      "stampDuty": "Stamp duty",
+      "total": "Total",
+      "netPayable": "Net payable"
+    },
+    "components": {
+      "title": "Tax components",
+      "description": "Every component computed by the workspace tax pack.",
+      "label": "Component",
+      "base": "Base",
+      "rate": "Rate",
+      "amount": "Amount"
+    },
+    "vatSummary": {
+      "title": "Tax summary",
+      "group": "Group",
+      "reference": "Reference",
+      "base": "Base",
+      "tax": "Tax"
+    },
+    "trace": {
+      "title": "Explanation trace",
+      "description": "Step-by-step calculation with the legal sources the workspace tax pack cites.",
+      "sources": "Sources",
+      "verified": "Verified",
+      "toBeVerified": "To be verified",
+      "verifiedOn": "Verified on"
+    },
+    "warnings": {
+      "title": "Warnings",
+      "severity": {
+        "info": "Info",
+        "warning": "Warning"
+      }
+    },
+    "legalNotes": {
+      "title": "Legal notes"
+    },
+    "disclaimer": {
+      "title": "Informational disclaimer"
+    },
+    "saved": {
+      "title": "Invoice saved",
+      "number": "Invoice {number}",
+      "status": "Status: {status}",
+      "snapshot": "The computation snapshot, including the pack version and parameters, is stored immutably."
+    },
+    "status": {
+      "draft": "Draft",
+      "issued": "Issued",
+      "void": "Void"
+    }
   }
 }

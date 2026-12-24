@@ -1032,5 +1032,117 @@
       "line": "Rechnungszeile"
     },
     "emptyDescription": "Füge einen Kunden mit Währung und Stundensatz hinzu, um Zeit abzurechnen."
+  },
+  "invoices": {
+    "title": "Rechnungen",
+    "description": "Wähle einen Kunden und einen Zeitraum, zeige abrechenbare Zeit als Vorschau und sieh jeden Betrag, den dein Steuerpaket berechnet.",
+    "loading": "Rechnungen werden geladen…",
+    "loadingPreview": "Rechnung wird berechnet…",
+    "noClients": "Noch keine Kunden",
+    "noClientsDescription": "Füge einen Kunden hinzu, bevor du eine Rechnung vorbereitest.",
+    "saveFailed": "Die Rechnung konnte nicht gespeichert werden.",
+    "previewFailed": "Die Vorschau konnte nicht gelesen werden.",
+    "emptyValue": "—",
+    "filters": {
+      "title": "Rechnungsdaten",
+      "client": "Kunde",
+      "clientPlaceholder": "Wähle einen Kunden…",
+      "clientOption": "{name} ({currency})",
+      "issueDate": "Ausstellungsdatum",
+      "periodFrom": "Zeitraum Beginn",
+      "periodTo": "Zeitraum Ende",
+      "invalidRange": "Das Ende des Zeitraums darf nicht vor dem Beginn liegen.",
+      "chooseClient": "Wähle einen Kunden und einen Zeitraum, um eine Rechnung in der Vorschau anzuzeigen."
+    },
+    "exchange": {
+      "title": "Wechselkurse",
+      "description": "Der Kunde wird in {currency} abgerechnet. Gib den manuellen Wechselkurs für jede Fremdwährung dieses Kunden ein.",
+      "rateLabel": "1 {from} in {to}",
+      "date": "Kursdatum",
+      "source": "Kursquelle",
+      "sourcePlaceholder": "Zum Beispiel der EZB-Referenzkurs",
+      "required": "Gib für jede Fremdwährung einen gültigen Wechselkurs ein, um die Vorschau zu sehen.",
+      "rateInvalid": "Gib einen positiven Dezimalwechselkurs ein, zum Beispiel 1,08."
+    },
+    "actions": {
+      "save": "Rechnung speichern",
+      "saving": "Wird gespeichert…"
+    },
+    "units": {
+      "hour": "Std.",
+      "day": "Tag",
+      "km": "km",
+      "item": "Stück",
+      "lump-sum": "Pauschale"
+    },
+    "lines": {
+      "title": "Abrechenbare Positionen",
+      "description": "Positionen aus der abrechenbaren Zeit im gewählten Zeitraum.",
+      "descriptionColumn": "Beschreibung",
+      "quantity": "Menge",
+      "unitPrice": "Einzelpreis",
+      "net": "Netto",
+      "empty": "Keine abrechenbare Zeit in diesem Zeitraum."
+    },
+    "summary": {
+      "title": "Beträge",
+      "label": "Betrag",
+      "amount": "Wert",
+      "subtotal": "Zwischensumme",
+      "taxableBase": "Bemessungsgrundlage",
+      "contributions": "Beiträge",
+      "vat": "USt.",
+      "withholding": "Quellensteuer",
+      "stampDuty": "Stempelsteuer",
+      "total": "Gesamt",
+      "netPayable": "Netto zu zahlen"
+    },
+    "components": {
+      "title": "Steuerkomponenten",
+      "description": "Jede Komponente, die das Steuerpaket des Arbeitsbereichs berechnet.",
+      "label": "Komponente",
+      "base": "Basis",
+      "rate": "Satz",
+      "amount": "Betrag"
+    },
+    "vatSummary": {
+      "title": "Steuerübersicht",
+      "group": "Gruppe",
+      "reference": "Referenz",
+      "base": "Basis",
+      "tax": "Steuer"
+    },
+    "trace": {
+      "title": "Erklärungsschritte",
+      "description": "Schritt-für-Schritt-Berechnung mit den Rechtsquellen, die das Steuerpaket des Arbeitsbereichs nennt.",
+      "sources": "Quellen",
+      "verified": "Geprüft",
+      "toBeVerified": "Zu prüfen",
+      "verifiedOn": "Geprüft am"
+    },
+    "warnings": {
+      "title": "Warnungen",
+      "severity": {
+        "info": "Info",
+        "warning": "Warnung"
+      }
+    },
+    "legalNotes": {
+      "title": "Rechtliche Hinweise"
+    },
+    "disclaimer": {
+      "title": "Informationshinweis"
+    },
+    "saved": {
+      "title": "Rechnung gespeichert",
+      "number": "Rechnung {number}",
+      "status": "Status: {status}",
+      "snapshot": "Der Berechnungs-Snapshot einschließlich Paketversion und Parametern wird unveränderlich gespeichert."
+    },
+    "status": {
+      "draft": "Entwurf",
+      "issued": "Ausgestellt",
+      "void": "Storniert"
+    }
   }
 }
