@@ -1147,6 +1147,34 @@
       "draft": "Draft",
       "issued": "Issued",
       "void": "Void"
+    },
+    "fatturapa": {
+      "download": "Download FatturaPA XML",
+      "saveFirst": "Save the invoice to download its FatturaPA XML.",
+      "supplier": {
+        "title": "Issuer details",
+        "missingTitle": "Issuer details (required)",
+        "description": "Your business details for the FatturaPA document. They are kept in this browser.",
+        "vatId": "VAT number",
+        "taxCode": "Tax code",
+        "name": "Name or business name",
+        "surname": "Surname (natural persons only)",
+        "street": "Address",
+        "postalCode": "Postal code",
+        "city": "City",
+        "province": "Province (Italian addresses)",
+        "country": "Country code"
+      },
+      "errors": {
+        "unsupported-pack": "FatturaPA export is only available with the Italy tax pack.",
+        "unsupported-regime": "The Italy tax profile needs the forfettario or ordinario regime for FatturaPA.",
+        "incomplete-supplier": "Complete the issuer details before downloading.",
+        "incomplete-customer": "The client needs a VAT number or tax code and a complete Italian address.",
+        "invalid-computation": "The invoice computation could not be exported.",
+        "invalid-vat": "Enter a valid Italian VAT number for the issuer.",
+        "invalid-progressive": "The invoice progressive number is not valid for FatturaPA.",
+        "generation-failed": "The FatturaPA document could not be generated."
+      }
     }
   }
 }
