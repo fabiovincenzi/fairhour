@@ -177,7 +177,12 @@ export function buildFatturaPaDocument(args: BuildFatturaPaDocumentArgs): Fattur
   const regimeFiscale = regimeFiscaleOf(args.profile);
   if (regimeFiscale === undefined) return { ok: false, error: "unsupported-regime" };
 
-  const supplier = supplierParty(args.supplier, regimeFiscale);
+  let supplier: FatturaPaSupplier | undefined;
+  try {
+    supplier = supplierParty(args.supplier, regimeFiscale);
+  } catch {
+    return { ok: false, error: "invalid-vat" };
+  }
   if (supplier === undefined) return { ok: false, error: "incomplete-supplier" };
 
   if (args.client === undefined) return { ok: false, error: "incomplete-customer" };

@@ -13,6 +13,11 @@ export interface ParsedVatId {
 
 const COUNTRY_PREFIX = /^([A-Z]{2})([A-Z0-9]+)$/;
 const VAT_CODE = /^[A-Z0-9]+$/;
+const ITALIAN_VAT_CODE = /^\d{11}$/;
+
+function validCode(country: string, code: string): boolean {
+  return code.length >= 5 && (country !== "IT" || ITALIAN_VAT_CODE.test(code));
+}
 
 /** Split a VAT id into its country prefix and code, using `defaultCountry` when it has none. */
 export function parseVatId(vatId: string, defaultCountry = "IT"): ParsedVatId {
@@ -25,13 +30,16 @@ export function parseVatId(vatId: string, defaultCountry = "IT"): ParsedVatId {
   if (prefixed !== null) {
     const country = prefixed[1];
     const code = prefixed[2];
-    if (country === undefined || code === undefined || code.length < 5) {
+    if (country === undefined || code === undefined || !validCode(country, code)) {
       throw new RangeError("Invalid VAT id");
     }
     return { country, code };
   }
-  if (!VAT_CODE.test(compact) || compact.length < 5) throw new RangeError("Invalid VAT id");
-  return { country: defaultCountry.toUpperCase(), code: compact };
+  const country = defaultCountry.toUpperCase();
+  if (!VAT_CODE.test(compact) || !validCode(country, compact)) {
+    throw new RangeError("Invalid VAT id");
+  }
+  return { country, code: compact };
 }
 
 /** The `ProgressivoInvio` of an invoice sequence, padded to the conventional five digits. */

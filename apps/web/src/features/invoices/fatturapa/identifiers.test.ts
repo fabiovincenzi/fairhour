@@ -19,6 +19,9 @@ describe("FatturaPA identifiers", () => {
   it("rejects an empty or malformed VAT id", () => {
     expect(() => parseVatId("")).toThrow(RangeError);
     expect(() => parseVatId("IT-")).toThrow(RangeError);
+    expect(() => parseVatId("ITABCDE")).toThrow(RangeError);
+    expect(() => parseVatId("IT12345")).toThrow(RangeError);
+    expect(() => parseVatId("12345")).toThrow(RangeError);
     expect(() => italianVatCode("FR12345678901")).toThrow(RangeError);
   });
 

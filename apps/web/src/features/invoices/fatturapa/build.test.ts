@@ -143,6 +143,12 @@ describe("buildFatturaPaDocument", () => {
       ok: false,
       error: "invalid-vat",
     });
+    for (const vatId of ["12", "ABC", "IT-", "ITABCDE"]) {
+      expect(buildFatturaPaDocument({ ...base, supplier: { ...supplier, vatId } })).toEqual({
+        ok: false,
+        error: "invalid-vat",
+      });
+    }
   });
 });
 
