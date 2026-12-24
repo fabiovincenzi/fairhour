@@ -42,6 +42,7 @@ import {
   type ClientInput,
   type ExchangeRecord,
   type FormattedComputation,
+  type FormattedTraceStep,
   type InvoiceComputation,
   type InvoiceInput,
   type JsonValue,
@@ -383,17 +384,25 @@ function packForFormatting(handle: PackHandle): TaxPack<never, never, PackFacts,
   } as unknown as TaxPack<never, never, PackFacts, never>;
 }
 
+type InvoiceFormatted = FormattedComputation & {
+  readonly trace: readonly FormattedTraceStep[];
+};
+
 function formatInvoice(
   handle: PackHandle,
   computation: InvoiceComputation,
+  traceFor: (computation: InvoiceComputation, locale: LocaleTag) => readonly FormattedTraceStep[],
 ): {
-  readonly formatted: Readonly<Record<LocaleTag, FormattedComputation>>;
+  readonly formatted: Readonly<Record<LocaleTag, InvoiceFormatted>>;
   readonly json: JsonObject;
 } {
   const pack = packForFormatting(handle);
-  const formatted: Record<LocaleTag, FormattedComputation> = {};
+  const formatted: Record<LocaleTag, InvoiceFormatted> = {};
   for (const locale of handle.meta.locales) {
-    formatted[locale] = formatComputation(computation, pack, locale);
+    formatted[locale] = {
+      ...formatComputation(computation, pack, locale),
+      trace: traceFor(computation, locale),
+    };
   }
   return { formatted, json: jsonObjectSchema.parse(formatted) };
 }
@@ -479,7 +488,7 @@ async function prepareInvoice(
     documentKind === built.input.documentKind ? built.input : { ...built.input, documentKind };
   const draft: InvoiceDraft = { ...built, input: invoiceInput };
   const computation = handle.compute(profile.config, invoiceInput);
-  const formatted = formatInvoice(handle, computation);
+  const formatted = formatInvoice(handle, computation, registered.trace);
 
   return {
     client,

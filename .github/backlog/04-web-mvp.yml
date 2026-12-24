@@ -335,6 +335,7 @@ items:
     priority: P0
     size: L
     status: blocked
+    state: done
     depends_on: [WEB-003, WEB-017]
     body: |
       Pick a client and a period, preview the lines built from billable time, then see every

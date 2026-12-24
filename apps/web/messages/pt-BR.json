@@ -1137,5 +1137,117 @@
       "line": "Linha da fatura"
     },
     "emptyDescription": "Adicione um cliente com moeda e tarifa para começar a faturar o tempo."
+  },
+  "invoices": {
+    "title": "Faturas",
+    "description": "Escolha um cliente e um período, pré-visualize o tempo faturável e veja cada valor calculado pelo seu pacote fiscal.",
+    "loading": "Carregando faturas…",
+    "loadingPreview": "Calculando a fatura…",
+    "noClients": "Nenhum cliente ainda",
+    "noClientsDescription": "Adicione um cliente antes de preparar uma fatura.",
+    "saveFailed": "Não foi possível salvar a fatura.",
+    "previewFailed": "Não foi possível ler a pré-visualização.",
+    "emptyValue": "—",
+    "filters": {
+      "title": "Dados da fatura",
+      "client": "Cliente",
+      "clientPlaceholder": "Escolha um cliente…",
+      "clientOption": "{name} ({currency})",
+      "issueDate": "Data de emissão",
+      "periodFrom": "Início do período",
+      "periodTo": "Fim do período",
+      "invalidRange": "O fim do período não pode ser anterior ao início.",
+      "chooseClient": "Escolha um cliente e um período para pré-visualizar uma fatura."
+    },
+    "exchange": {
+      "title": "Taxas de câmbio",
+      "description": "O cliente é faturado em {currency}. Informe a taxa de câmbio manual para cada moeda estrangeira usada por este cliente.",
+      "rateLabel": "1 {from} em {to}",
+      "date": "Data da taxa",
+      "source": "Fonte da taxa",
+      "sourcePlaceholder": "Por exemplo a taxa de referência do BCE",
+      "required": "Informe uma taxa de câmbio válida para cada moeda estrangeira para ver a pré-visualização.",
+      "rateInvalid": "Informe uma taxa de câmbio decimal positiva, como 1,08."
+    },
+    "actions": {
+      "save": "Salvar fatura",
+      "saving": "Salvando…"
+    },
+    "units": {
+      "hour": "h",
+      "day": "dia",
+      "km": "km",
+      "item": "item",
+      "lump-sum": "valor fechado"
+    },
+    "lines": {
+      "title": "Linhas faturáveis",
+      "description": "Linhas criadas a partir do tempo faturável no período selecionado.",
+      "descriptionColumn": "Descrição",
+      "quantity": "Quantidade",
+      "unitPrice": "Preço unitário",
+      "net": "Líquido",
+      "empty": "Nenhum tempo faturável neste período."
+    },
+    "summary": {
+      "title": "Valores",
+      "label": "Valor",
+      "amount": "Valor",
+      "subtotal": "Subtotal",
+      "taxableBase": "Base tributável",
+      "contributions": "Contribuições",
+      "vat": "IVA",
+      "withholding": "Retenção",
+      "stampDuty": "Imposto de selo",
+      "total": "Total",
+      "netPayable": "Líquido a pagar"
+    },
+    "components": {
+      "title": "Componentes fiscais",
+      "description": "Cada componente calculado pelo pacote fiscal do espaço de trabalho.",
+      "label": "Componente",
+      "base": "Base",
+      "rate": "Alíquota",
+      "amount": "Valor"
+    },
+    "vatSummary": {
+      "title": "Resumo fiscal",
+      "group": "Grupo",
+      "reference": "Referência",
+      "base": "Base",
+      "tax": "Imposto"
+    },
+    "trace": {
+      "title": "Trilha de cálculo",
+      "description": "Cálculo passo a passo com as fontes legais citadas pelo pacote fiscal do espaço de trabalho.",
+      "sources": "Fontes",
+      "verified": "Verificada",
+      "toBeVerified": "A verificar",
+      "verifiedOn": "Verificada em"
+    },
+    "warnings": {
+      "title": "Avisos",
+      "severity": {
+        "info": "Info",
+        "warning": "Atenção"
+      }
+    },
+    "legalNotes": {
+      "title": "Notas legais"
+    },
+    "disclaimer": {
+      "title": "Aviso informativo"
+    },
+    "saved": {
+      "title": "Fatura salva",
+      "number": "Fatura {number}",
+      "status": "Status: {status}",
+      "snapshot": "O snapshot do cálculo, incluindo a versão do pacote e os parâmetros, é armazenado de forma imutável."
+    },
+    "status": {
+      "draft": "Rascunho",
+      "issued": "Emitida",
+      "void": "Anulada"
+    }
   }
 }

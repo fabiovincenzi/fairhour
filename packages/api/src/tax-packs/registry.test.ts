@@ -1,3 +1,4 @@
+import { parseInvoiceInput } from "@fairhour/tax-core";
 import { genericPack } from "@fairhour/tax-pack-generic";
 import { itPack } from "@fairhour/tax-pack-it";
 import { xxPack } from "@fairhour/tax-pack-template";
@@ -61,6 +62,34 @@ describe("installed tax pack registry", () => {
   it("returns undefined for an unknown pack", () => {
     expect(registry.get("de")).toBeUndefined();
     expect(registry.describe("de")).toBeUndefined();
+  });
+
+  it("formats the explanation trace of a computation with the pack's rules", () => {
+    const entry = registry.get("generic");
+    expect(entry).toBeDefined();
+    if (entry === undefined) return;
+    const computation = entry.handle.compute(
+      { taxLabel: "VAT", tax: { kind: "rate", rate: "20" } },
+      parseInvoiceInput({
+        issueDate: "2026-04-02",
+        documentKind: "invoice",
+        currency: "EUR",
+        client: { country: "IT", kind: "business", isWithholdingAgent: false },
+        lines: [
+          {
+            id: "l1",
+            kind: "service",
+            description: "Consulting",
+            quantity: "1",
+            unit: "hour",
+            unitPrice: "100",
+          },
+        ],
+      }),
+    );
+    const trace = entry.trace(computation, "en");
+    expect(trace.length).toBeGreaterThan(0);
+    expect(trace.every((step) => step.text.length > 0)).toBe(true);
   });
 });
 

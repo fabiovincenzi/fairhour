@@ -1032,5 +1032,117 @@
       "line": "Factuurregel"
     },
     "emptyDescription": "Voeg een klant toe met valuta en tarief om tijd te factureren."
+  },
+  "invoices": {
+    "title": "Facturen",
+    "description": "Kies een klant en een periode, bekijk een voorbeeld van de factureerbare tijd en zie elk bedrag dat je belastingpakket berekent.",
+    "loading": "Facturen worden geladen…",
+    "loadingPreview": "Factuur wordt berekend…",
+    "noClients": "Nog geen klanten",
+    "noClientsDescription": "Voeg een klant toe voordat je een factuur opstelt.",
+    "saveFailed": "De factuur kon niet worden opgeslagen.",
+    "previewFailed": "Het voorbeeld kon niet worden gelezen.",
+    "emptyValue": "—",
+    "filters": {
+      "title": "Factuurgegevens",
+      "client": "Klant",
+      "clientPlaceholder": "Kies een klant…",
+      "clientOption": "{name} ({currency})",
+      "issueDate": "Uitgiftedatum",
+      "periodFrom": "Periode start",
+      "periodTo": "Periode einde",
+      "invalidRange": "Het einde van de periode mag niet vóór het begin liggen.",
+      "chooseClient": "Kies een klant en een periode om een factuur in voorbeeld te bekijken."
+    },
+    "exchange": {
+      "title": "Wisselkoersen",
+      "description": "De klant wordt gefactureerd in {currency}. Voer de handmatige wisselkoers in voor elke vreemde valuta die deze klant gebruikt.",
+      "rateLabel": "1 {from} in {to}",
+      "date": "Koersdatum",
+      "source": "Koersbron",
+      "sourcePlaceholder": "Bijvoorbeeld de ECB-referentekoers",
+      "required": "Voer voor elke vreemde valuta een geldige wisselkoers in om het voorbeeld te bekijken.",
+      "rateInvalid": "Voer een positieve decimale wisselkoers in, bijvoorbeeld 1,08."
+    },
+    "actions": {
+      "save": "Factuur opslaan",
+      "saving": "Opslaan…"
+    },
+    "units": {
+      "hour": "u",
+      "day": "dag",
+      "km": "km",
+      "item": "stuk",
+      "lump-sum": "vast bedrag"
+    },
+    "lines": {
+      "title": "Factureerbare regels",
+      "description": "Regels opgebouwd uit de factureerbare tijd in de gekozen periode.",
+      "descriptionColumn": "Omschrijving",
+      "quantity": "Aantal",
+      "unitPrice": "Stuksprijs",
+      "net": "Netto",
+      "empty": "Geen factureerbare tijd in deze periode."
+    },
+    "summary": {
+      "title": "Bedragen",
+      "label": "Bedrag",
+      "amount": "Waarde",
+      "subtotal": "Subtotaal",
+      "taxableBase": "Belastbare grondslag",
+      "contributions": "Bijdragen",
+      "vat": "btw",
+      "withholding": "Inhouding",
+      "stampDuty": "Zegelrecht",
+      "total": "Totaal",
+      "netPayable": "Netto te betalen"
+    },
+    "components": {
+      "title": "Fiscale componenten",
+      "description": "Elke component berekend door het belastingpakket van de werkruimte.",
+      "label": "Component",
+      "base": "Grondslag",
+      "rate": "Tarief",
+      "amount": "Bedrag"
+    },
+    "vatSummary": {
+      "title": "Fiscaal overzicht",
+      "group": "Groep",
+      "reference": "Referentie",
+      "base": "Grondslag",
+      "tax": "Belasting"
+    },
+    "trace": {
+      "title": "Berekeningsspoor",
+      "description": "Stapsgewijze berekening met de wettelijke bronnen die het belastingpakket van de werkruimte noemt.",
+      "sources": "Bronnen",
+      "verified": "Geverifieerd",
+      "toBeVerified": "Te verifiëren",
+      "verifiedOn": "Geverifieerd op"
+    },
+    "warnings": {
+      "title": "Waarschuwingen",
+      "severity": {
+        "info": "Info",
+        "warning": "Waarschuwing"
+      }
+    },
+    "legalNotes": {
+      "title": "Juridische opmerkingen"
+    },
+    "disclaimer": {
+      "title": "Informatieve disclaimer"
+    },
+    "saved": {
+      "title": "Factuur opgeslagen",
+      "number": "Factuur {number}",
+      "status": "Status: {status}",
+      "snapshot": "De berekeningsmomentopname, inclusief pakketversie en parameters, wordt onveranderlijk opgeslagen."
+    },
+    "status": {
+      "draft": "Concept",
+      "issued": "Uitgegeven",
+      "void": "Vervallen"
+    }
   }
 }

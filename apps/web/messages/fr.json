@@ -1032,5 +1032,117 @@
       "line": "Ligne de facture"
     },
     "emptyDescription": "Ajoutez un client avec sa devise et son tarif pour commencer à facturer le temps."
+  },
+  "invoices": {
+    "title": "Factures",
+    "description": "Choisissez un client et une période, prévisualisez le temps facturable et consultez chaque montant calculé par votre pack fiscal.",
+    "loading": "Chargement des factures…",
+    "loadingPreview": "Calcul de la facture…",
+    "noClients": "Aucun client",
+    "noClientsDescription": "Ajoutez un client avant de préparer une facture.",
+    "saveFailed": "Impossible d'enregistrer la facture.",
+    "previewFailed": "Impossible de lire l'aperçu.",
+    "emptyValue": "—",
+    "filters": {
+      "title": "Détails de la facture",
+      "client": "Client",
+      "clientPlaceholder": "Choisissez un client…",
+      "clientOption": "{name} ({currency})",
+      "issueDate": "Date d'émission",
+      "periodFrom": "Début de période",
+      "periodTo": "Fin de période",
+      "invalidRange": "La fin de la période ne peut pas précéder le début.",
+      "chooseClient": "Choisissez un client et une période pour prévisualiser une facture."
+    },
+    "exchange": {
+      "title": "Taux de change",
+      "description": "Le client est facturé en {currency}. Saisissez le taux de change manuel pour chaque devise étrangère utilisée par ce client.",
+      "rateLabel": "1 {from} en {to}",
+      "date": "Date du taux",
+      "source": "Source du taux",
+      "sourcePlaceholder": "Par exemple le taux de référence de la BCE",
+      "required": "Saisissez un taux de change valide pour chaque devise étrangère afin de prévisualiser la facture.",
+      "rateInvalid": "Saisissez un taux de change décimal positif, par exemple 1,08."
+    },
+    "actions": {
+      "save": "Enregistrer la facture",
+      "saving": "Enregistrement…"
+    },
+    "units": {
+      "hour": "h",
+      "day": "jour",
+      "km": "km",
+      "item": "unité",
+      "lump-sum": "forfait"
+    },
+    "lines": {
+      "title": "Lignes facturables",
+      "description": "Lignes construites à partir du temps facturable de la période sélectionnée.",
+      "descriptionColumn": "Description",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire",
+      "net": "Net",
+      "empty": "Aucun temps facturable sur cette période."
+    },
+    "summary": {
+      "title": "Montants",
+      "label": "Montant",
+      "amount": "Valeur",
+      "subtotal": "Sous-total",
+      "taxableBase": "Base imposable",
+      "contributions": "Cotisations",
+      "vat": "TVA",
+      "withholding": "Prélèvement",
+      "stampDuty": "Droit de timbre",
+      "total": "Total",
+      "netPayable": "Net à payer"
+    },
+    "components": {
+      "title": "Composantes fiscales",
+      "description": "Chaque composante calculée par le pack fiscal de l'espace de travail.",
+      "label": "Composante",
+      "base": "Base",
+      "rate": "Taux",
+      "amount": "Montant"
+    },
+    "vatSummary": {
+      "title": "Récapitulatif fiscal",
+      "group": "Groupe",
+      "reference": "Référence",
+      "base": "Base",
+      "tax": "Taxe"
+    },
+    "trace": {
+      "title": "Trace du calcul",
+      "description": "Calcul étape par étape avec les sources juridiques citées par le pack fiscal de l'espace de travail.",
+      "sources": "Sources",
+      "verified": "Vérifiée",
+      "toBeVerified": "À vérifier",
+      "verifiedOn": "Vérifiée le"
+    },
+    "warnings": {
+      "title": "Avertissements",
+      "severity": {
+        "info": "Info",
+        "warning": "Attention"
+      }
+    },
+    "legalNotes": {
+      "title": "Mentions légales"
+    },
+    "disclaimer": {
+      "title": "Avertissement informatif"
+    },
+    "saved": {
+      "title": "Facture enregistrée",
+      "number": "Facture {number}",
+      "status": "Statut : {status}",
+      "snapshot": "L'instantané du calcul, y compris la version du pack et les paramètres, est stocké de manière immuable."
+    },
+    "status": {
+      "draft": "Brouillon",
+      "issued": "Émise",
+      "void": "Annulée"
+    }
   }
 }
