@@ -10,9 +10,9 @@
 > con il tuo commercialista prima di emetterla.
 
 - **Pack id:** `it` · **Countries:** `IT` · **Locales:** `en`, `it` · **Document locale:** `it`
-- **Status:** specification for implementation (phase 2), reviewed against the sources on 2026-10-09
+- **Status:** implemented (phase 2, TAX-004 to TAX-007), reviewed against the sources on 2026-10-09
 - **Backlog:** TAX-004 (forfettario), TAX-005 (ordinario), TAX-006 (stamp duty), TAX-007 (revenue
-  tracker), TAX-010 (docs); FatturaPA export is phase 10 (FPA-002)
+  tracker), TAX-010 (docs); FatturaPA export is implemented in phase 10 (FPA-002 to FPA-004)
 - **Engine contract:** [`docs/design/tax-engine.md`](../design/tax-engine.md)
 
 Contents:

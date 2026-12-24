@@ -1,6 +1,7 @@
 # Translating Fairhour
 
-English is the source locale of Fairhour and Italian is the first translation. Any other language
+English is the source locale of Fairhour and Italian is the first translation. The web app ships
+with English, Italian, Spanish, French, German, Dutch and Brazilian Portuguese. Any other language
 is welcome, and you do not need to be a developer to add it: a translation is a JSON file and a
 pull request (the GitHub web editor is enough).
 
@@ -10,17 +11,15 @@ pull request (the GitHub web editor is enough).
    with the locale code, so that nobody translates the same language twice and we can answer
    terminology questions early.
 2. Use a [BCP 47](https://www.rfc-editor.org/info/bcp47) code: `de`, `fr`, `pt-BR`.
-3. Remember that the message files appear together with the web app (WEB-002, release v0.4) and
-   the desktop app (release v0.9). Until then you can prepare the [glossary](#glossary) of your
-   language.
+3. Check the [glossary](#glossary) so terms stay consistent with the existing locales.
 
 ## Where the strings live
 
-| Surface       | English (source)                | Your translation                                         |
-| ------------- | ------------------------------- | -------------------------------------------------------- |
-| Web app       | `apps/web/messages/en.json`     | `apps/web/messages/<locale>.json`                        |
-| Desktop app   | `apps/desktop/messages/en.json` | `apps/desktop/messages/<locale>.json`                    |
-| Documentation | `apps/docs/src/content/docs/**` | `apps/docs/src/content/docs/<locale>/**`, the same paths |
+| Surface       | English (source)                                  | Your translation                                                         |
+| ------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
+| Web app       | `apps/web/messages/en.json`                       | `apps/web/messages/<locale>.json`                                        |
+| Desktop app   | `apps/desktop/src/i18n/messages.ts` (`en` object) | `apps/desktop/src/i18n/messages.ts` (`<locale>` object, currently en/it) |
+| Documentation | `apps/docs/src/content/docs/**`                   | `apps/docs/src/content/docs/<locale>/**`, the same paths                 |
 
 Documentation pages that are not translated fall back to the English page, with a notice. The
 site is translated page by page, starting with the home page and the introduction. A new
@@ -36,6 +35,9 @@ documentation locale also needs an entry in `locales` in `apps/docs/astro.config
    in the translation request if you cannot find it.
 6. Open a pull request. Use a Conventional Commit message such as
    `feat(i18n): add German (de) translation`, and sign off your commits with `git commit -s`.
+
+For the desktop app, add the locale object next to `en` and `it` in `apps/desktop/src/i18n/messages.ts`
+and include the code in `Locale` and `messages`.
 
 A made-up excerpt, to show what changes and what does not:
 
@@ -61,7 +63,8 @@ A made-up excerpt, to show what changes and what does not:
 
 ## What `pnpm i18n:check` verifies
 
-For every locale of every app, the check compares your file with `en.json`:
+For every locale of every app with a `messages/en.json` folder (the web app today), the check
+compares your file with `en.json`:
 
 - **Missing keys** fail the check: every English key needs a translation.
 - **Syntax errors** fail the check: every message, in every locale (English included), must be

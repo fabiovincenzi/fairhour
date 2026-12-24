@@ -71,6 +71,7 @@ ogni link di condivisione.
 | [Backup](/fairhour/it/self-hosting/backups/)                           | Dump del database, storage fuori dall'host e ripristino provato |
 | [Aggiornamenti](/fairhour/it/self-hosting/upgrades/)                   | Nuove release, migrazioni e rollback                            |
 | [Risoluzione dei problemi](/fairhour/it/self-hosting/troubleshooting/) | Log, errori 502, container non healthy, email e segreti         |
+| [Demo pubblica](/fairhour/it/self-hosting/demo/)                       | Modalità demo, dati predefiniti e reset notturno                |
 
 ## Mantenere la sicurezza
 

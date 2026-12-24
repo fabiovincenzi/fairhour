@@ -68,6 +68,7 @@ items:
     priority: P1
     size: M
     status: blocked
+    state: done
     depends_on: [HOST-005, API-005, WEB-007]
     body: |
       Read every page as a newcomer: fix gaps, broken links and outdated screenshots.

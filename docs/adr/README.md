@@ -81,4 +81,5 @@ Rules:
 | [0006](0006-data-model-and-tenancy.md)     | Data model and tenancy: UUID ids, workspace-scoped rows, gapless numbering | Accepted | 2026-11-30 |
 | [0007](0007-gdpr-erasure-and-audit-log.md) | GDPR erasure anonymizes the audit-log actor instead of deleting rows       | Accepted | 2026-12-18 |
 
-Planned: the zod to OpenAPI generator for the public REST API (phase 7, API-002).
+The public REST API and its generated OpenAPI reference are documented under
+[the API reference](/fairhour/api/) (phase 7, API-002).

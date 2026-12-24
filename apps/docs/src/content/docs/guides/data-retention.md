@@ -2,7 +2,7 @@
 title: Data export, deletion and retention
 description: What Fairhour stores, how to download a copy of everything, what deleting your account removes or anonymizes, and what tax law requires it to keep.
 sidebar:
-  order: 5
+  order: 10
 ---
 
 Fairhour is built to keep your data portable and to delete it when you ask. This page explains
@@ -108,5 +108,7 @@ You run the database, so you own the retention policy. At minimum:
   backup for as long as that backup is kept;
 - document any period longer than the default in your own privacy notice.
 
-The API implements the export format and the deletion policy; the data layer performs the
-transactional erase and keeps the invoice records.
+The API implements the export format and the deletion policy for the signed-in user; the data
+layer performs the transactional erase and keeps the invoice records. The account screen currently
+shows the profile and passkeys only, so export and deletion are reached through the account API
+(the export is the `gdpr.exportData` procedure and deletion needs the confirmation `DELETE`).

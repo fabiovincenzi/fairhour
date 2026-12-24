@@ -6,7 +6,7 @@ sidebar:
 ---
 
 This page gets a development environment running. To run Fairhour for real, see
-[self-hosting](/fairhour/self-hosting/) (coming in v0.8).
+[self-hosting](/fairhour/self-hosting/).
 
 ## Requirements
 
@@ -14,7 +14,7 @@ This page gets a development environment running. To run Fairhour for real, see
   The exact version is in `.nvmrc`.
 - **pnpm 10**, through corepack (it ships with Node): `corepack enable`.
 - **Docker**, for PostgreSQL and Mailpit.
-- Optionally **Rust** (stable), only for the desktop app (coming in v0.9).
+- Optionally **Rust** (stable), only for the desktop app.
 
 ## Set up
 
@@ -29,16 +29,19 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev
 ```
 
-:::note[What works today]
-The web app arrives in v0.4 and the database in v0.3. Until then `pnpm db:migrate` and
-`pnpm db:seed` do nothing, and `pnpm dev` starts the documentation site you are reading, at
-`http://localhost:4321/fairhour/`.
-:::
+`pnpm dev` starts every app in development mode: the web app at `http://localhost:3000`, the
+documentation site at `http://localhost:4321/fairhour/`, and the other workspace packages. Open the
+web app, enter an email address and follow the link that appears in Mailpit.
 
 `docker compose up -d` starts the local services from `docker-compose.yml`: PostgreSQL 16 (user,
 password and database are all `fairhour`; `fairhour_test` and `fairhour_e2e` are created for the
 tests) and [Mailpit](https://mailpit.axllent.org/), which catches every outgoing email, such as
 sign-in links, at `http://localhost:8025`. These credentials are for local development only.
+
+`pnpm db:seed` writes deterministic demo data: three workspaces with Italian and UK tax profiles,
+clients in several currencies, projects, budgets, expenses and months of time entries. It is safe
+to run again; `DEMO_MODE=true pnpm --filter @fairhour/db db:seed:reset` empties the application
+tables and writes the seed from scratch.
 
 ## The `.env` file
 
@@ -88,6 +91,9 @@ included, and fails on a broken or relative one.
 
 ## Next steps
 
+- Read the [user guide](/fairhour/guides/time-tracking/) for the web app and the
+  [desktop app](/fairhour/guides/desktop/).
+- Run Fairhour for real with the [self-hosting guide](/fairhour/self-hosting/).
 - Read the [contributing guide](/fairhour/contributing/guide/) for the workflow, commit
   conventions and the DCO sign-off.
 - Add your country with a [tax pack](/fairhour/tax-packs/) or your language with the
