@@ -20,6 +20,7 @@ items:
     priority: P1
     size: L
     status: blocked
+    state: done
     depends_on: [WEB-007, REP-004]
     body: |
       Sign up → client/project → track time → report → invoice computation → PDF, on desktop and
