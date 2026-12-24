@@ -5,6 +5,7 @@
     "/": 950000,
     "/clients": 1100000,
     "/entries": 1100000,
+    "/invoices": 1100000,
     "/projects": 950000,
     "/projects/[id]": 1150000,
     "/reports": 1600000
