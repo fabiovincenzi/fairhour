@@ -1072,6 +1072,11 @@
       "save": "Save invoice",
       "saving": "Saving…"
     },
+    "copy": {
+      "label": "Copy {label}",
+      "copied": "Copied",
+      "failed": "Could not copy"
+    },
     "units": {
       "hour": "h",
       "day": "day",

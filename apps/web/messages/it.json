@@ -1072,6 +1072,11 @@
       "save": "Salva fattura",
       "saving": "Salvataggio…"
     },
+    "copy": {
+      "label": "Copia {label}",
+      "copied": "Copiato",
+      "failed": "Impossibile copiare"
+    },
     "units": {
       "hour": "h",
       "day": "giorno",

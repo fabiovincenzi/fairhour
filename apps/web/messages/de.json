@@ -1072,6 +1072,11 @@
       "save": "Rechnung speichern",
       "saving": "Wird gespeichert…"
     },
+    "copy": {
+      "label": "{label} kopieren",
+      "copied": "Kopiert",
+      "failed": "Kopieren fehlgeschlagen"
+    },
     "units": {
       "hour": "Std.",
       "day": "Tag",
