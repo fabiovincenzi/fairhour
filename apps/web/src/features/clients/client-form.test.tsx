@@ -142,4 +142,16 @@ describe("ClientForm", () => {
     expect(screen.getByLabelText("Rounding step")).toBeTruthy();
     expect(screen.getByLabelText("Rounding direction")).toBeTruthy();
   });
+
+  it("previews the example amount and updates it when the currency changes", () => {
+    renderForm();
+    const preview = screen.getByRole("status", { name: "Amount preview" });
+    expect(preview.textContent).toMatch(/€\s?1,234\.50/);
+
+    fireEvent.change(screen.getByLabelText("Currency"), { target: { value: "CHF" } });
+    expect(preview.textContent).toMatch(/CHF\s1,234\.50/);
+
+    fireEvent.change(screen.getByLabelText("Currency"), { target: { value: "JPY" } });
+    expect(preview.textContent).toMatch(/¥\s?123,450/);
+  });
 });

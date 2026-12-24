@@ -992,7 +992,11 @@
     "sdiCode": "SDI code",
     "isWithholdingAgent": "Withholding agent",
     "isWithholdingAgentHint": "This client withholds tax at source.",
-    "currency": "Currency",
+    "currency": {
+      "label": "Currency",
+      "previewLabel": "Amount preview",
+      "previewHint": "How an amount in this currency will look on invoices."
+    },
     "currencyHint": "The currency used on invoices for this client.",
     "billingModeLabel": "Billing mode",
     "billingModeHint": "How the client is billed by default.",

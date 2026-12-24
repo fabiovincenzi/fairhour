@@ -19,6 +19,7 @@ import {
   type ClientFormPayload,
   type ClientFormValues,
 } from "./client-form-model";
+import { CurrencyPreview } from "./currency-preview";
 
 const selectClassName =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -309,7 +310,7 @@ export function ClientForm({ mode, initialValues, pending, onSubmit, onCancel }:
         <fieldset className="space-y-4">
           <legend className="text-base font-semibold">{t("sections.billing")}</legend>
           <FormField
-            label={t("currency")}
+            label={t("currency.label")}
             description={t("currencyHint")}
             required
             {...errorProps("currency")}
@@ -332,6 +333,8 @@ export function ClientForm({ mode, initialValues, pending, onSubmit, onCancel }:
               })}
             </select>
           </FormField>
+
+          <CurrencyPreview currency={values.currency} />
 
           <FormField
             label={t("billingModeLabel")}
