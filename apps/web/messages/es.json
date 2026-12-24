@@ -1147,6 +1147,34 @@
       "draft": "Borrador",
       "issued": "Emitida",
       "void": "Anulada"
+    },
+    "fatturapa": {
+      "download": "Descargar XML FatturaPA",
+      "saveFirst": "Guarda la factura para descargar su XML FatturaPA.",
+      "supplier": {
+        "title": "Datos del emisor",
+        "missingTitle": "Datos del emisor (obligatorios)",
+        "description": "Tus datos fiscales para el documento FatturaPA. Se guardan en este navegador.",
+        "vatId": "Número de IVA",
+        "taxCode": "Código fiscal",
+        "name": "Nombre o razón social",
+        "surname": "Apellido (solo personas físicas)",
+        "street": "Dirección",
+        "postalCode": "Código postal",
+        "city": "Ciudad",
+        "province": "Provincia (direcciones italianas)",
+        "country": "Código de país"
+      },
+      "errors": {
+        "unsupported-pack": "La exportación FatturaPA solo está disponible con el paquete fiscal de Italia.",
+        "unsupported-regime": "El perfil fiscal de Italia debe usar el régimen forfettario u ordinario para FatturaPA.",
+        "incomplete-supplier": "Completa los datos del emisor antes de descargar.",
+        "incomplete-customer": "El cliente necesita un número de IVA o código fiscal y una dirección italiana completa.",
+        "invalid-computation": "No se pudo exportar el cálculo de la factura.",
+        "invalid-vat": "Introduce un número de IVA italiano válido para el emisor.",
+        "invalid-progressive": "El número progresivo de la factura no es válido para FatturaPA.",
+        "generation-failed": "No se pudo generar el documento FatturaPA."
+      }
     }
   }
 }

@@ -1147,6 +1147,34 @@
       "draft": "Brouillon",
       "issued": "Émise",
       "void": "Annulée"
+    },
+    "fatturapa": {
+      "download": "Télécharger le XML FatturaPA",
+      "saveFirst": "Enregistrez la facture pour télécharger son XML FatturaPA.",
+      "supplier": {
+        "title": "Informations de l'émetteur",
+        "missingTitle": "Informations de l'émetteur (obligatoires)",
+        "description": "Vos informations fiscales pour le document FatturaPA. Elles restent dans ce navigateur.",
+        "vatId": "Numéro de TVA",
+        "taxCode": "Code fiscal",
+        "name": "Nom ou raison sociale",
+        "surname": "Nom de famille (personnes physiques uniquement)",
+        "street": "Adresse",
+        "postalCode": "Code postal",
+        "city": "Ville",
+        "province": "Province (adresses italiennes)",
+        "country": "Code pays"
+      },
+      "errors": {
+        "unsupported-pack": "L'export FatturaPA n'est disponible qu'avec le pack fiscal italien.",
+        "unsupported-regime": "Le profil fiscal italien doit utiliser le régime forfettario ou ordinario pour FatturaPA.",
+        "incomplete-supplier": "Complétez les informations de l'émetteur avant de télécharger.",
+        "incomplete-customer": "Le client doit avoir un numéro de TVA ou un code fiscal et une adresse italienne complète.",
+        "invalid-computation": "Le calcul de la facture n'a pas pu être exporté.",
+        "invalid-vat": "Saisissez un numéro de TVA italien valide pour l'émetteur.",
+        "invalid-progressive": "Le numéro progressif de la facture n'est pas valide pour FatturaPA.",
+        "generation-failed": "Le document FatturaPA n'a pas pu être généré."
+      }
     }
   }
 }

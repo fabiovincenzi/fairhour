@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 
 import { CardListSkeleton, FormSkeleton } from "@/components/loading-skeletons";
 import { localDateOfInstant } from "../entries/time";
+import { FatturaPaDownload } from "./fatturapa/fatturapa-download";
 import { InvoiceResults } from "./invoice-results";
 import {
   buildPreviewInput,
@@ -50,6 +51,7 @@ export function InvoiceScreen() {
   );
   const tasksQuery = useQuery(trpc.tasks.list.queryOptions({ limit: 200, includeArchived: true }));
   const ratesQuery = useQuery(trpc.rates.list.queryOptions({ limit: 200 }));
+  const taxProfileQuery = useQuery(trpc.taxProfiles.get.queryOptions({}));
 
   const clients = clientsQuery.data?.items ?? [];
   const selectedClient = clients.find((client) => client.id === form.clientId);
@@ -297,6 +299,12 @@ export function InvoiceScreen() {
                 ) : null}
               </div>
 
+              <FatturaPaDownload
+                client={selectedClient}
+                profile={taxProfileQuery.data}
+                saved={saved}
+              />
+
               {saved === null ? null : (
                 <section
                   role="status"
@@ -340,6 +348,7 @@ export function InvoiceScreen() {
           ratesQuery.error,
           previewQuery.error,
           save.error,
+          taxProfileQuery.error,
         ]}
       />
     </div>

@@ -1147,6 +1147,34 @@
       "draft": "Concept",
       "issued": "Uitgegeven",
       "void": "Vervallen"
+    },
+    "fatturapa": {
+      "download": "FatturaPA-XML downloaden",
+      "saveFirst": "Sla de factuur op om de bijbehorende FatturaPA-XML te downloaden.",
+      "supplier": {
+        "title": "Gegevens van de uitsteller",
+        "missingTitle": "Gegevens van de uitsteller (verplicht)",
+        "description": "Je zakelijke gegevens voor het FatturaPA-document. Ze blijven in deze browser.",
+        "vatId": "Btw-nummer",
+        "taxCode": "Fiscaal nummer",
+        "name": "Naam of handelsnaam",
+        "surname": "Achternaam (alleen natuurlijke personen)",
+        "street": "Adres",
+        "postalCode": "Postcode",
+        "city": "Plaats",
+        "province": "Provincie (Italiaanse adressen)",
+        "country": "Landcode"
+      },
+      "errors": {
+        "unsupported-pack": "FatturaPA-export is alleen beschikbaar met het Italiaanse belastingpakket.",
+        "unsupported-regime": "Het Italiaanse belastingprofiel heeft voor FatturaPA het regime forfettario of ordinario nodig.",
+        "incomplete-supplier": "Vul de gegevens van de uitsteller in voordat je downloadt.",
+        "incomplete-customer": "De klant heeft een btw-nummer of fiscaal nummer en een volledig Italiaans adres nodig.",
+        "invalid-computation": "De factuurberekening kon niet worden geëxporteerd.",
+        "invalid-vat": "Voer een geldig Italiaans btw-nummer in voor de uitsteller.",
+        "invalid-progressive": "Het volgnummer van de factuur is niet geldig voor FatturaPA.",
+        "generation-failed": "Het FatturaPA-document kon niet worden aangemaakt."
+      }
     }
   }
 }

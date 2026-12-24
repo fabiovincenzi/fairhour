@@ -178,6 +178,12 @@ importers:
       '@fairhour/pdf':
         specifier: workspace:*
         version: link:../../packages/pdf
+      '@fairhour/tax-core':
+        specifier: workspace:*
+        version: link:../../packages/tax-core
+      '@fairhour/tax-pack-it':
+        specifier: workspace:*
+        version: link:../../packages/tax-pack-it
       '@fairhour/ui':
         specifier: workspace:*
         version: link:../../packages/ui

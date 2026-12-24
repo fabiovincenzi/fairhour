@@ -1147,6 +1147,34 @@
       "draft": "Entwurf",
       "issued": "Ausgestellt",
       "void": "Storniert"
+    },
+    "fatturapa": {
+      "download": "FatturaPA-XML herunterladen",
+      "saveFirst": "Speichere die Rechnung, um ihre FatturaPA-XML herunterzuladen.",
+      "supplier": {
+        "title": "Angaben des Ausstellers",
+        "missingTitle": "Angaben des Ausstellers (erforderlich)",
+        "description": "Deine Geschäftsdaten für das FatturaPA-Dokument. Sie bleiben in diesem Browser.",
+        "vatId": "USt-IdNr.",
+        "taxCode": "Steuernummer",
+        "name": "Name oder Firmenname",
+        "surname": "Nachname (nur natürliche Personen)",
+        "street": "Adresse",
+        "postalCode": "Postleitzahl",
+        "city": "Ort",
+        "province": "Provinz (italienische Adressen)",
+        "country": "Ländercode"
+      },
+      "errors": {
+        "unsupported-pack": "Der FatturaPA-Export ist nur mit dem italienischen Steuerpaket verfügbar.",
+        "unsupported-regime": "Das italienische Steuerprofil benötigt für FatturaPA das Regime forfettario oder ordinario.",
+        "incomplete-supplier": "Vervollständige die Angaben des Ausstellers vor dem Herunterladen.",
+        "incomplete-customer": "Der Kunde benötigt eine USt-IdNr. oder Steuernummer und eine vollständige italienische Adresse.",
+        "invalid-computation": "Die Rechnungsberechnung konnte nicht exportiert werden.",
+        "invalid-vat": "Gib eine gültige italienische USt-IdNr. für den Aussteller ein.",
+        "invalid-progressive": "Die laufende Nummer der Rechnung ist für FatturaPA ungültig.",
+        "generation-failed": "Das FatturaPA-Dokument konnte nicht erstellt werden."
+      }
     }
   }
 }

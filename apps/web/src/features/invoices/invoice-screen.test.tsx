@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   projectsList: vi.fn<(input: unknown) => Promise<unknown>>(),
   tasksList: vi.fn<(input: unknown) => Promise<unknown>>(),
   ratesList: vi.fn<(input: unknown) => Promise<unknown>>(),
+  taxProfileGet: vi.fn<(input: unknown) => Promise<unknown>>(),
   preview: vi.fn<(input: unknown) => Promise<unknown>>(),
   save: vi.fn<(input: unknown) => Promise<unknown>>(),
 }));
@@ -34,6 +35,7 @@ vi.mock("../../lib/trpc/client", () => {
     projects: { list: query("projects.list", mocks.projectsList) },
     tasks: { list: query("tasks.list", mocks.tasksList) },
     rates: { list: query("rates.list", mocks.ratesList) },
+    taxProfiles: { get: query("taxProfiles.get", mocks.taxProfileGet) },
     invoices: {
       preview: query("invoices.preview", mocks.preview),
       save: {
@@ -181,6 +183,7 @@ const previewData = {
 const savedInvoice = {
   id: savedId,
   number: "INV-2026-0001",
+  numberSequence: 1,
   status: "issued",
   documentKind: "invoice",
   issueDate: "2026-04-02",
@@ -215,6 +218,7 @@ beforeEach(() => {
   mocks.projectsList.mockReset();
   mocks.tasksList.mockReset();
   mocks.ratesList.mockReset();
+  mocks.taxProfileGet.mockReset();
   mocks.preview.mockReset();
   mocks.save.mockReset();
 
@@ -233,6 +237,18 @@ beforeEach(() => {
   mocks.projectsList.mockResolvedValue({ items: [], nextCursor: null });
   mocks.tasksList.mockResolvedValue({ items: [], nextCursor: null });
   mocks.ratesList.mockResolvedValue([]);
+  mocks.taxProfileGet.mockResolvedValue({
+    id: "00000000-0000-4000-8000-000000000004",
+    workspaceId: "00000000-0000-4000-8000-000000000006",
+    name: "Forfettario",
+    packId: "it",
+    country: "IT",
+    config: {
+      regime: "forfettario",
+      socialSecurity: { kind: "inps-gestione-separata", rivalsa: true },
+    },
+    isDefault: true,
+  });
   mocks.preview.mockResolvedValue(previewData);
   mocks.save.mockResolvedValue(savedInvoice);
 });

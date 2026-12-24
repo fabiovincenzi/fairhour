@@ -54,6 +54,7 @@ items:
     priority: P3
     size: S
     status: blocked
+    state: done
     depends_on: [FPA-002, WEB-007]
     body: |
       Button to download the XML with the SdI file naming convention.

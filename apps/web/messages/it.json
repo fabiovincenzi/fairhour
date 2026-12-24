@@ -1147,6 +1147,34 @@
       "draft": "Bozza",
       "issued": "Emessa",
       "void": "Annullata"
+    },
+    "fatturapa": {
+      "download": "Scarica XML FatturaPA",
+      "saveFirst": "Salva la fattura per scaricare il suo XML FatturaPA.",
+      "supplier": {
+        "title": "Dati del cedente",
+        "missingTitle": "Dati del cedente (obbligatori)",
+        "description": "I tuoi dati fiscali per il documento FatturaPA. Restano in questo browser.",
+        "vatId": "Partita IVA",
+        "taxCode": "Codice fiscale",
+        "name": "Nome o ragione sociale",
+        "surname": "Cognome (solo persone fisiche)",
+        "street": "Indirizzo",
+        "postalCode": "CAP",
+        "city": "Comune",
+        "province": "Provincia (indirizzi italiani)",
+        "country": "Codice paese"
+      },
+      "errors": {
+        "unsupported-pack": "L'esportazione FatturaPA è disponibile solo con il pacchetto fiscale Italia.",
+        "unsupported-regime": "Il profilo fiscale Italia deve usare il regime forfettario o ordinario per FatturaPA.",
+        "incomplete-supplier": "Completa i dati del cedente prima di scaricare.",
+        "incomplete-customer": "Il cliente deve avere una partita IVA o codice fiscale e un indirizzo italiano completo.",
+        "invalid-computation": "Non è stato possibile esportare il calcolo della fattura.",
+        "invalid-vat": "Inserisci una partita IVA italiana valida per il cedente.",
+        "invalid-progressive": "Il numero progressivo della fattura non è valido per FatturaPA.",
+        "generation-failed": "Non è stato possibile generare il documento FatturaPA."
+      }
     }
   }
 }
