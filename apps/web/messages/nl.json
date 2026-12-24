@@ -992,7 +992,11 @@
     "sdiCode": "SDI-code",
     "isWithholdingAgent": "Bronheffingsagent",
     "isWithholdingAgentHint": "Deze klant houdt belasting in aan de bron.",
-    "currency": "Valuta",
+    "currency": {
+      "label": "Valuta",
+      "previewLabel": "Bedragvoorbeeld",
+      "previewHint": "Zo ziet een bedrag in deze valuta eruit op facturen."
+    },
     "currencyHint": "De valuta op facturen voor deze klant.",
     "billingModeLabel": "Factuurmodus",
     "billingModeHint": "Hoe de klant standaard wordt gefactureerd.",

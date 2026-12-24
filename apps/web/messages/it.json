@@ -992,7 +992,11 @@
     "sdiCode": "Codice SDI",
     "isWithholdingAgent": "Sostituto d'imposta",
     "isWithholdingAgentHint": "Questo cliente applica la ritenuta d'acconto.",
-    "currency": "Valuta",
+    "currency": {
+      "label": "Valuta",
+      "previewLabel": "Anteprima importo",
+      "previewHint": "Come apparirà un importo in questa valuta sulle fatture."
+    },
     "currencyHint": "La valuta usata nelle fatture per questo cliente.",
     "billingModeLabel": "Modalità di fatturazione",
     "billingModeHint": "Come viene fatturato il cliente per impostazione predefinita.",

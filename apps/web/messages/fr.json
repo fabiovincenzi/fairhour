@@ -992,7 +992,11 @@
     "sdiCode": "Code SDI",
     "isWithholdingAgent": "Agent de retenue à la source",
     "isWithholdingAgentHint": "Ce client retient l'impôt à la source.",
-    "currency": "Devise",
+    "currency": {
+      "label": "Devise",
+      "previewLabel": "Aperçu du montant",
+      "previewHint": "Voici à quoi ressemblera un montant dans cette devise sur les factures."
+    },
     "currencyHint": "La devise utilisée sur les factures de ce client.",
     "billingModeLabel": "Mode de facturation",
     "billingModeHint": "Comment le client est facturé par défaut.",

@@ -992,7 +992,11 @@
     "sdiCode": "SDI-Code",
     "isWithholdingAgent": "Quellensteuer-Agent",
     "isWithholdingAgentHint": "Dieser Kunde behält Steuern an der Quelle ein.",
-    "currency": "Währung",
+    "currency": {
+      "label": "Währung",
+      "previewLabel": "Betragsvorschau",
+      "previewHint": "So sieht ein Betrag in dieser Währung auf Rechnungen aus."
+    },
     "currencyHint": "Die Währung auf Rechnungen für diesen Kunden.",
     "billingModeLabel": "Abrechnungsart",
     "billingModeHint": "Wie der Kunde standardmäßig abgerechnet wird.",

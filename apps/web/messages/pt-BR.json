@@ -1097,7 +1097,11 @@
     "sdiCode": "Código SDI",
     "isWithholdingAgent": "Agente de retenção",
     "isWithholdingAgentHint": "Este cliente retém impostos na fonte.",
-    "currency": "Moeda",
+    "currency": {
+      "label": "Moeda",
+      "previewLabel": "Prévia do valor",
+      "previewHint": "Como um valor nessa moeda aparecerá nas faturas."
+    },
     "currencyHint": "A moeda usada nas faturas deste cliente.",
     "billingModeLabel": "Modo de faturamento",
     "billingModeHint": "Como o cliente é faturado por padrão.",
