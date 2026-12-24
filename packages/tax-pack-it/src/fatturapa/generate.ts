@@ -3,9 +3,8 @@
  * `InvoiceComputation` and the supplier/customer data: no clock, no I/O, no randomness.
  *
  * The computation's `exportCodes` carry every tax code, so this module makes no tax decision:
- * it only arranges the amounts the engine computed in the FatturaPA structure. XSD validation of
- * the output is FPA-003; the codes still marked to-be-verified in the pack (RF01, TD04,
- * EsigibilitaIVA) need the specification check there.
+ * it only arranges the amounts the engine computed in the FatturaPA structure. Its output is
+ * validated against the official schemas in `./xsd` (FPA-003).
  */
 import {
   add,
@@ -60,9 +59,15 @@ function rateText(rate: Decimal): string {
   return decimalToString(rescaleDecimal(normalizeDecimal(rate), 2, "halfUp"));
 }
 
-/** `Quantita` and `PrezzoUnitario` keep their significant decimals (up to eight). */
+/**
+ * `Quantita` and `PrezzoUnitario` keep their significant decimals, with the two to eight the
+ * schema requires (`20.00`, `0.125`): its patterns refuse `20`.
+ */
 function decimalText(value: Decimal): string {
-  return decimalToString(normalizeDecimal(value));
+  const normalized = normalizeDecimal(value);
+  return decimalToString(
+    normalized.scale < 2 ? rescaleDecimal(normalized, 2, "halfUp") : normalized,
+  );
 }
 
 /** FatturaPA `UnitaMisura` codes; a lump sum has no unit. */
@@ -153,7 +158,7 @@ function surchargeLines(context: DocumentContext, firstNumber: number): XmlEleme
       const children: XmlChild[] = [
         element("NumeroLinea", [String(number)]),
         element("Descrizione", [italian(component.label)]),
-        element("Quantita", ["1"]),
+        element("Quantita", ["1.00"]),
         element("PrezzoUnitario", [amountText(allocation.amount)]),
         element("PrezzoTotale", [amountText(allocation.amount)]),
         element("AliquotaIVA", [aliquotaOf(group)]),
@@ -214,7 +219,8 @@ function cassaElements(context: DocumentContext, components: readonly Component[
         element("ImponibileCassa", [amountText(allocation.base)]),
         element("AliquotaIVA", [aliquotaOf(group)]),
       ];
-      if (ritenuta !== undefined) children.push(element("Ritenuta", [ritenuta]));
+      // The schema knows only `SI`: a contribution without withholding omits the element.
+      if (ritenuta === "SI") children.push(element("Ritenuta", ["SI"]));
       const natura = naturaOf(group);
       if (natura !== undefined) children.push(element("Natura", [natura]));
       elements.push(element("DatiCassaPrevidenziale", children));

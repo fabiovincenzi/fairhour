@@ -68,7 +68,6 @@
           <ImportoContributoCassa>40.00</ImportoContributoCassa>
           <ImponibileCassa>1000.00</ImponibileCassa>
           <AliquotaIVA>0.00</AliquotaIVA>
-          <Ritenuta>NO</Ritenuta>
           <Natura>N2.2</Natura>
         </DatiCassaPrevidenziale>
         <ImportoTotaleDocumento>1042.00</ImportoTotaleDocumento>
@@ -81,9 +80,9 @@
       <DettaglioLinee>
         <NumeroLinea>1</NumeroLinea>
         <Descrizione>Consulting, 20 hours</Descrizione>
-        <Quantita>20</Quantita>
+        <Quantita>20.00</Quantita>
         <UnitaMisura>ORE</UnitaMisura>
-        <PrezzoUnitario>50</PrezzoUnitario>
+        <PrezzoUnitario>50.00</PrezzoUnitario>
         <PrezzoTotale>1000.00</PrezzoTotale>
         <AliquotaIVA>0.00</AliquotaIVA>
         <Natura>N2.2</Natura>

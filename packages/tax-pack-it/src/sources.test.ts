@@ -41,6 +41,7 @@ describe("sources", () => {
     [sources.stampDutyVatExemption, "official-summary"],
     [sources.stampDutyMixedInvoices, "official-summary"],
     [sources.splitPaymentDecision2026, "official-summary"],
+    [sources.fatturapaEsigibilita, "official-summary"],
     [sources.vatStandardRate, "secondary"],
     [sources.inpsRivalsa, "secondary"],
     [sources.generalExpenses, "secondary"],
@@ -56,7 +57,6 @@ describe("sources", () => {
     [sources.splitPaymentDecision2023, "to-be-verified"],
     [sources.brexit, "to-be-verified"],
     [sources.cassaForenseLaw, "to-be-verified"],
-    [sources.fatturapaEsigibilita, "to-be-verified"],
     [sources.fatturapaTipoCassaUnconfirmed, "to-be-verified"],
   ] as const)("%o is graded %s", (source, grade) => {
     const actual =

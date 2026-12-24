@@ -4,3 +4,5 @@
 *.ico binary
 *.woff2 binary
 pnpm-lock.yaml linguist-generated=true -diff
+# Official schemas vendored byte for byte, so their SHA-256 matches the published files.
+packages/tax-pack-it/src/fatturapa/xsd/*.xsd -text

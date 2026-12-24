@@ -44,6 +44,10 @@ const DPR_642_TARIFFA_URL =
 const FATTURAPA = "Agenzia delle Entrate, Specifiche tecniche FatturaPA, versione 1.9.1";
 const FATTURAPA_URL =
   "https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-9-1";
+const FATTURAPA_TABLE =
+  "Agenzia delle Entrate, Rappresentazione tabellare del tracciato fattura ordinaria (schema 1.2.3, valida dal 1 aprile 2025)";
+const FATTURAPA_TABLE_URL =
+  "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.4/RappresentazioneTabellareFattOrdinaria-1.xlsx";
 const CIRCOLARE_32E_2023 = "Agenzia delle Entrate, Circolare n. 32/E del 5 dicembre 2023";
 const CIRCOLARE_32E_URL =
   "https://www.dirittobancario.it/wp-content/uploads/2023/12/Circolare-Agenzia-delle-Entrate-5-dicembre-2023-n.-32-E.pdf";
@@ -477,10 +481,10 @@ export const sources = deepFreeze({
   fatturapaEsigibilita: {
     id: "it.fatturapa.esigibilita-iva",
     kind: "technical-specification",
-    title: FATTURAPA,
-    citation: "EsigibilitaIVA S (scissione dei pagamenti)",
-    url: FATTURAPA_URL,
-    verification: toBeVerified("Code not confirmed against the specification"),
+    title: FATTURAPA_TABLE,
+    citation: "2.2.2.7 EsigibilitaIVA, valori ammessi: [S] scissione dei pagamenti",
+    url: FATTURAPA_TABLE_URL,
+    verification: { status: "verified", on: isoDate("2026-12-24"), against: "official-summary" },
   },
 } satisfies Record<string, SourceRef>);
 
