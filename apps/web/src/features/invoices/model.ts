@@ -4,6 +4,7 @@ import {
   parseMoney,
   signDecimal,
   sum,
+  toDecimalString,
   zero,
   type Money,
 } from "@fairhour/money";
@@ -166,9 +167,23 @@ export const computationViewSchema = z.object({
     z.object({
       id: z.string(),
       kind: z.string(),
+      base: decimalString,
       amount: decimalString,
     }),
   ),
+  vatSummary: z.array(
+    z.object({
+      groupId: z.string(),
+      base: decimalString,
+      tax: decimalString,
+    }),
+  ),
+  subtotal: decimalString,
+  taxableBase: decimalString,
+  taxTotal: decimalString,
+  total: decimalString,
+  withholdingTotal: decimalString,
+  netPayable: decimalString,
 });
 
 export type TraceSource = z.infer<typeof traceSourceSchema>;
@@ -343,6 +358,19 @@ export function readComputation(
   if (computation === undefined) return null;
   const parsed = computationViewSchema.safeParse(computation);
   return parsed.success ? parsed.data : null;
+}
+
+/** The total of components of the given kinds as a plain decimal string. */
+export function componentTotalAmount(
+  computation: ComputationView,
+  kinds: readonly string[],
+): string {
+  const currency = assertCurrencyCode(computation.currency);
+  const amounts: Money[] = computation.components
+    .filter((component) => kinds.includes(component.kind))
+    .map((component) => parseMoney(component.amount, currency));
+  const total = amounts.length === 0 ? zero(currency) : sum(amounts, currency);
+  return toDecimalString(total);
 }
 
 /** Format the total of components of the given kinds in the invoice currency. */

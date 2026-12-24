@@ -1177,6 +1177,11 @@
       "save": "Salvar fatura",
       "saving": "Salvando…"
     },
+    "copy": {
+      "label": "Copiar {label}",
+      "copied": "Copiado",
+      "failed": "Não foi possível copiar"
+    },
     "units": {
       "hour": "h",
       "day": "dia",

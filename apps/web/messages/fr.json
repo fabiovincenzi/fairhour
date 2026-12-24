@@ -1072,6 +1072,11 @@
       "save": "Enregistrer la facture",
       "saving": "Enregistrement…"
     },
+    "copy": {
+      "label": "Copier {label}",
+      "copied": "Copié",
+      "failed": "Impossible de copier"
+    },
     "units": {
       "hour": "h",
       "day": "jour",

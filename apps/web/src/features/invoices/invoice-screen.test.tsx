@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   taxProfileGet: vi.fn<(input: unknown) => Promise<unknown>>(),
   preview: vi.fn<(input: unknown) => Promise<unknown>>(),
   save: vi.fn<(input: unknown) => Promise<unknown>>(),
+  clipboardWrite: vi.fn<(text: string) => Promise<void>>(),
 }));
 
 vi.mock("../../lib/trpc/client", () => {
@@ -96,11 +97,12 @@ const previewData = {
     ],
     subtotal: "1000.00",
     components: [
-      { id: "it.inps-rivalsa", kind: "contribution", amount: "40.00" },
-      { id: "it.vat", kind: "tax", amount: "228.80" },
-      { id: "it.withholding", kind: "withholding", amount: "208.00" },
-      { id: "it.stamp-duty", kind: "stamp-duty", amount: "2.00" },
+      { id: "it.inps-rivalsa", kind: "contribution", base: "1000.00", amount: "40.00" },
+      { id: "it.vat", kind: "tax", base: "1040.00", amount: "228.80" },
+      { id: "it.withholding", kind: "withholding", base: "1040.00", amount: "208.00" },
+      { id: "it.stamp-duty", kind: "stamp-duty", base: "0.00", amount: "2.00" },
     ],
+    vatSummary: [{ groupId: "vat-22", base: "1040.00", tax: "228.80" }],
     taxableBase: "1040.00",
     taxTotal: "228.80",
     total: "1270.80",
@@ -221,6 +223,12 @@ beforeEach(() => {
   mocks.taxProfileGet.mockReset();
   mocks.preview.mockReset();
   mocks.save.mockReset();
+  mocks.clipboardWrite.mockReset();
+  mocks.clipboardWrite.mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: mocks.clipboardWrite },
+  });
 
   mocks.clientsList.mockResolvedValue({
     items: [
@@ -286,6 +294,12 @@ describe("InvoiceScreen", () => {
     expect(within(summary).getByText("€1,270.80")).toBeTruthy();
     expect(within(summary).getByText("Net payable")).toBeTruthy();
     expect(within(summary).getByText("€1,062.80")).toBeTruthy();
+
+    fireEvent.click(within(summary).getByRole("button", { name: "Copy Total" }));
+    await waitFor(() => {
+      expect(mocks.clipboardWrite).toHaveBeenCalledWith("1270.80");
+    });
+    expect((await within(summary).findByRole("status")).textContent).toBe("Copied");
 
     expect(screen.getByText("Consulting")).toBeTruthy();
     expect(screen.getByText("10 h")).toBeTruthy();

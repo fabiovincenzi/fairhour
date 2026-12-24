@@ -1072,6 +1072,11 @@
       "save": "Factuur opslaan",
       "saving": "Opslaan…"
     },
+    "copy": {
+      "label": "{label} kopiëren",
+      "copied": "Gekopieerd",
+      "failed": "Kopiëren mislukt"
+    },
     "units": {
       "hour": "u",
       "day": "dag",

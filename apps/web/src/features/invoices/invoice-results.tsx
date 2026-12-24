@@ -4,7 +4,9 @@ import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } 
 import { useTranslations } from "next-intl";
 
 import { formatMoneyAmount, trimDecimal } from "../clients/format";
+import { CopyAmount } from "./copy-amount";
 import {
+  componentTotalAmount,
   componentTotalText,
   isKnownUnit,
   type ComputationView,
@@ -63,6 +65,29 @@ function SourceItem({
   );
 }
 
+function AmountCell({
+  display,
+  value,
+  label,
+  emphasized = false,
+}: {
+  readonly display: string;
+  readonly value: string | undefined;
+  readonly label: string;
+  readonly emphasized?: boolean;
+}) {
+  return (
+    <TableCell
+      className={emphasized ? "text-right font-semibold tabular-nums" : "text-right tabular-nums"}
+    >
+      <span className="inline-flex items-center justify-end gap-1">
+        {display}
+        {value === undefined ? null : <CopyAmount value={value} label={label} />}
+      </span>
+    </TableCell>
+  );
+}
+
 /** The computed invoice: amounts, lines, components, legal notes, trace and disclaimer. */
 export function InvoiceResults({
   formatted,
@@ -73,8 +98,14 @@ export function InvoiceResults({
 }: InvoiceResultsProps) {
   const t = useTranslations("invoices");
   const computedLines = new Map(computation.lines.map((line) => [line.id, line]));
+  const computedComponents = new Map(
+    computation.components.map((component) => [component.id, component]),
+  );
+  const computedVatGroups = new Map(computation.vatSummary.map((entry) => [entry.groupId, entry]));
   const contributions = componentTotalText(computation, ["contribution", "surcharge"], locale);
+  const contributionsAmount = componentTotalAmount(computation, ["contribution", "surcharge"]);
   const stampDuty = componentTotalText(computation, ["stamp-duty"], locale);
+  const stampDutyAmount = componentTotalAmount(computation, ["stamp-duty"]);
 
   return (
     <div className="space-y-8">
@@ -92,43 +123,69 @@ export function InvoiceResults({
           <TableBody>
             <TableRow>
               <TableCell>{t("summary.subtotal")}</TableCell>
-              <TableCell className="text-right tabular-nums">{formatted.totals.subtotal}</TableCell>
+              <AmountCell
+                display={formatted.totals.subtotal}
+                value={computation.subtotal}
+                label={t("summary.subtotal")}
+              />
             </TableRow>
             <TableRow>
               <TableCell>{t("summary.taxableBase")}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatted.totals.taxableBase}
-              </TableCell>
+              <AmountCell
+                display={formatted.totals.taxableBase}
+                value={computation.taxableBase}
+                label={t("summary.taxableBase")}
+              />
             </TableRow>
             <TableRow>
               <TableCell>{t("summary.contributions")}</TableCell>
-              <TableCell className="text-right tabular-nums">{contributions}</TableCell>
+              <AmountCell
+                display={contributions}
+                value={contributionsAmount}
+                label={t("summary.contributions")}
+              />
             </TableRow>
             <TableRow>
               <TableCell>{t("summary.vat")}</TableCell>
-              <TableCell className="text-right tabular-nums">{formatted.totals.taxTotal}</TableCell>
+              <AmountCell
+                display={formatted.totals.taxTotal}
+                value={computation.taxTotal}
+                label={t("summary.vat")}
+              />
             </TableRow>
             <TableRow>
               <TableCell>{t("summary.withholding")}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatted.totals.withholdingTotal}
-              </TableCell>
+              <AmountCell
+                display={formatted.totals.withholdingTotal}
+                value={computation.withholdingTotal}
+                label={t("summary.withholding")}
+              />
             </TableRow>
             <TableRow>
               <TableCell>{t("summary.stampDuty")}</TableCell>
-              <TableCell className="text-right tabular-nums">{stampDuty}</TableCell>
+              <AmountCell
+                display={stampDuty}
+                value={stampDutyAmount}
+                label={t("summary.stampDuty")}
+              />
             </TableRow>
             <TableRow>
               <TableCell className="font-semibold">{t("summary.total")}</TableCell>
-              <TableCell className="text-right font-semibold tabular-nums">
-                {formatted.totals.total}
-              </TableCell>
+              <AmountCell
+                display={formatted.totals.total}
+                value={computation.total}
+                label={t("summary.total")}
+                emphasized
+              />
             </TableRow>
             <TableRow>
               <TableCell className="font-semibold">{t("summary.netPayable")}</TableCell>
-              <TableCell className="text-right font-semibold tabular-nums">
-                {formatted.totals.netPayable}
-              </TableCell>
+              <AmountCell
+                display={formatted.totals.netPayable}
+                value={computation.netPayable}
+                label={t("summary.netPayable")}
+                emphasized
+              />
             </TableRow>
           </TableBody>
         </Table>
@@ -163,14 +220,20 @@ export function InvoiceResults({
                     <TableCell className="text-right tabular-nums">
                       {trimDecimal(line.quantity)} {unit}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatMoneyAmount(line.unitPrice, currency, locale)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {computed === undefined
-                        ? t("emptyValue")
-                        : formatMoneyAmount(computed.net, currency, locale)}
-                    </TableCell>
+                    <AmountCell
+                      display={formatMoneyAmount(line.unitPrice, currency, locale)}
+                      value={line.unitPrice}
+                      label={`${line.description} ${t("lines.unitPrice")}`}
+                    />
+                    <AmountCell
+                      display={
+                        computed === undefined
+                          ? t("emptyValue")
+                          : formatMoneyAmount(computed.net, currency, locale)
+                      }
+                      value={computed?.net}
+                      label={`${line.description} ${t("lines.net")}`}
+                    />
                   </TableRow>
                 );
               })}
@@ -197,16 +260,27 @@ export function InvoiceResults({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {formatted.components.map((component) => (
-                <TableRow key={component.id}>
-                  <TableCell className="font-medium">{component.label}</TableCell>
-                  <TableCell className="text-right tabular-nums">{component.base}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {component.rate ?? t("emptyValue")}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{component.amount}</TableCell>
-                </TableRow>
-              ))}
+              {formatted.components.map((component) => {
+                const raw = computedComponents.get(component.id);
+                return (
+                  <TableRow key={component.id}>
+                    <TableCell className="font-medium">{component.label}</TableCell>
+                    <AmountCell
+                      display={component.base}
+                      value={raw?.base}
+                      label={`${component.label} ${t("components.base")}`}
+                    />
+                    <TableCell className="text-right tabular-nums">
+                      {component.rate ?? t("emptyValue")}
+                    </TableCell>
+                    <AmountCell
+                      display={component.amount}
+                      value={raw?.amount}
+                      label={`${component.label} ${t("components.amount")}`}
+                    />
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </section>
@@ -227,14 +301,25 @@ export function InvoiceResults({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {formatted.vatSummary.map((entry) => (
-                <TableRow key={entry.groupId}>
-                  <TableCell className="font-medium">{entry.label}</TableCell>
-                  <TableCell>{entry.reference ?? t("emptyValue")}</TableCell>
-                  <TableCell className="text-right tabular-nums">{entry.base}</TableCell>
-                  <TableCell className="text-right tabular-nums">{entry.tax}</TableCell>
-                </TableRow>
-              ))}
+              {formatted.vatSummary.map((entry) => {
+                const raw = computedVatGroups.get(entry.groupId);
+                return (
+                  <TableRow key={entry.groupId}>
+                    <TableCell className="font-medium">{entry.label}</TableCell>
+                    <TableCell>{entry.reference ?? t("emptyValue")}</TableCell>
+                    <AmountCell
+                      display={entry.base}
+                      value={raw?.base}
+                      label={`${entry.label} ${t("vatSummary.base")}`}
+                    />
+                    <AmountCell
+                      display={entry.tax}
+                      value={raw?.tax}
+                      label={`${entry.label} ${t("vatSummary.tax")}`}
+                    />
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </section>

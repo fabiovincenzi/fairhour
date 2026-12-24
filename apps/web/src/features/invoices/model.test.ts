@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildPreviewInput,
+  componentTotalAmount,
   componentTotalText,
   defaultInvoiceForm,
   foreignCurrenciesFor,
@@ -288,14 +289,24 @@ describe("invoice model", () => {
         },
       ],
       components: [
-        { id: "it.inps-rivalsa", kind: "contribution", amount: "40.00" },
-        { id: "it.cassa", kind: "surcharge", amount: "2.00" },
-        { id: "it.stamp-duty", kind: "stamp-duty", amount: "2.00" },
-        { id: "it.vat", kind: "tax", amount: "228.80" },
+        { id: "it.inps-rivalsa", kind: "contribution", base: "1000.00", amount: "40.00" },
+        { id: "it.cassa", kind: "surcharge", base: "1000.00", amount: "2.00" },
+        { id: "it.stamp-duty", kind: "stamp-duty", base: "0.00", amount: "2.00" },
+        { id: "it.vat", kind: "tax", base: "1040.00", amount: "228.80" },
       ],
+      vatSummary: [{ groupId: "vat-22", base: "1040.00", tax: "228.80" }],
+      subtotal: "1000.00",
+      taxableBase: "1040.00",
+      taxTotal: "228.80",
+      total: "1270.80",
+      withholdingTotal: "208.00",
+      netPayable: "1062.80",
     });
     expect(computation).not.toBeNull();
     if (computation === null) throw new Error("expected computation");
+    expect(componentTotalAmount(computation, ["contribution", "surcharge"])).toBe("42.00");
+    expect(componentTotalAmount(computation, ["stamp-duty"])).toBe("2.00");
+    expect(componentTotalAmount(computation, ["contributions"])).toBe("0.00");
     expect(componentTotalText(computation, ["contribution", "surcharge"], "en")).toContain("42.00");
     expect(componentTotalText(computation, ["stamp-duty"], "en")).toContain("2.00");
     expect(componentTotalText(computation, ["contributions"], "en")).toContain("0.00");

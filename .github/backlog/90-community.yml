@@ -308,6 +308,7 @@ items:
     priority: P3
     size: S
     status: blocked
+    state: done
     labels: ["good first issue"]
     depends_on: [WEB-007]
     body: |
