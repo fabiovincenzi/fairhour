@@ -20,6 +20,7 @@ items:
     priority: P1
     size: S
     status: blocked
+    state: done
     depends_on: [WEB-007, REP-003]
     body: |
       Real screenshots (light and dark), a short GIF of the timer → invoice flow, up-to-date badges.
