@@ -14,6 +14,7 @@ import {
   clientIdByName,
   reportPath,
   seedDefaultTaxProfile,
+  seedDefaultWorkspaceRate,
 } from "./critical-flow-fixtures";
 
 // Run headless everywhere and keep a trace whenever the flow fails, even if a retry passes.
@@ -42,8 +43,9 @@ test("signs up and runs a project from time tracking to invoice computation and 
   await requestAndFollowMagicLink(page, email);
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
 
-  // The app has no create-profile path yet: seed the workspace's default tax profile.
+  // The app has no create-profile or workspace-rate path yet: seed both defaults.
   await seedDefaultTaxProfile(email);
+  await seedDefaultWorkspaceRate(email);
 
   // Create the client with its hourly rate through the UI.
   await page.goto("/clients");
@@ -70,13 +72,19 @@ test("signs up and runs a project from time tracking to invoice computation and 
   // Track 1.5 billable hours on the fixed day through the entry form.
   await page.goto("/entries");
   await expect(page.getByRole("heading", { level: 1, name: "Time entries" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Monday, March 2 – Sunday, March 8" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "New entry" }).click();
-  await expect(page.getByRole("heading", { name: "New entry" })).toBeVisible();
-  await page.getByLabel("Description", { exact: true }).fill(FLOW_ENTRY.description);
-  await page.getByLabel("Project", { exact: true }).selectOption({ label: FLOW_PROJECT.name });
-  await page.getByLabel("Start", { exact: true }).fill(FLOW_ENTRY.start);
-  await page.getByLabel("End", { exact: true }).fill(FLOW_ENTRY.end);
-  await page.getByRole("button", { name: "Create entry" }).click();
+  const entryDialog = page.getByRole("dialog");
+  await expect(entryDialog.getByRole("heading", { name: "New entry" })).toBeVisible();
+  await entryDialog.getByLabel("Description", { exact: true }).fill(FLOW_ENTRY.description);
+  await entryDialog
+    .getByLabel("Project", { exact: true })
+    .selectOption({ label: FLOW_PROJECT.name });
+  await entryDialog.getByLabel("Start", { exact: true }).fill(FLOW_ENTRY.start);
+  await entryDialog.getByLabel("End", { exact: true }).fill(FLOW_ENTRY.end);
+  await entryDialog.getByRole("button", { name: "Create entry" }).click();
   await expect(page.getByText(FLOW_ENTRY.description, { exact: true })).toBeVisible();
 
   // The report over the fixed period shows the tracked time and its billable amount.

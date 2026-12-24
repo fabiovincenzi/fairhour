@@ -65,6 +65,7 @@ export function EntriesScreen() {
   const [weekStart, setWeekStart] = useState(() =>
     startOfWeek(localDateOfInstant(new Date().toISOString(), timeZone)),
   );
+  const [hydrated, setHydrated] = useState(false);
   const [view, setView] = useState<EntriesView>("list");
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   const [dialog, setDialog] = useState<DialogState | null>(null);
@@ -72,6 +73,7 @@ export function EntriesScreen() {
   const [undoPending, setUndoPending] = useState(false);
 
   useEffect(() => {
+    setHydrated(true);
     const interval = setInterval(() => {
       setNow(new Date().toISOString());
     }, 30_000);
@@ -349,12 +351,14 @@ export function EntriesScreen() {
         >
           ›
         </Button>
-        <h2 className="text-sm font-medium">
-          {t("range", {
-            from: formatDayHeading(weekStart, locale),
-            to: formatDayHeading(addDays(weekStart, 6), locale),
-          })}
-        </h2>
+        {hydrated ? (
+          <h2 className="text-sm font-medium">
+            {t("range", {
+              from: formatDayHeading(weekStart, locale),
+              to: formatDayHeading(addDays(weekStart, 6), locale),
+            })}
+          </h2>
+        ) : null}
       </div>
 
       {overlaps.pairs.length === 0 ? null : (

@@ -79,6 +79,47 @@ export async function seedDefaultTaxProfile(email: string): Promise<void> {
   }
 }
 
+/** Seed the workspace's default hourly rate; the client's own rate overrides it on the invoice. */
+export async function seedDefaultWorkspaceRate(email: string): Promise<void> {
+  const database = createDatabaseClient(parseEnv());
+  try {
+    const [membership] = await database.sql<{ workspace_id: string; user_id: string }[]>`
+      select m.workspace_id, m.user_id
+      from memberships m
+      join users u on u.id = m.user_id
+      where u.email = ${email}
+      limit 1
+    `;
+    if (membership === undefined) throw new Error("Signed-in user has no workspace");
+
+    const [existing] = await database.sql<{ id: string }[]>`
+      select id
+      from rates
+      where workspace_id = ${membership.workspace_id}
+        and scope = 'workspace'
+        and unit = 'hour'
+        and archived_at is null
+      limit 1
+    `;
+    if (existing !== undefined) return;
+
+    await database.sql`
+      insert into rates (workspace_id, scope, unit, amount, currency, created_by, updated_by)
+      values (
+        ${membership.workspace_id},
+        'workspace',
+        'hour',
+        '100',
+        'EUR',
+        ${membership.user_id},
+        ${membership.user_id}
+      )
+    `;
+  } finally {
+    await database.close();
+  }
+}
+
 /** Look up the client the flow created through the UI, for the filtered report URL. */
 export async function clientIdByName(email: string, name: string): Promise<string> {
   const database = createDatabaseClient(parseEnv());

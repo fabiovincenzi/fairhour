@@ -56,6 +56,7 @@ const entryCreateFields = {
 export const entryListInput = z
   .object({
     ...listInputFields,
+    direction: z.enum(["forward", "backward"]).optional(),
     includeDeleted: z.boolean().optional(),
     from: z.iso.date(),
     to: z.iso.date(),
@@ -330,7 +331,7 @@ export const entriesRouter = router({
     .query(async ({ ctx, input }) => {
       const scope = workspaceScope(ctx);
       const profile = await new UserProfiles(ctx.db).get(ctx.session.userId);
-      const { from, to, includeDeleted, ...options } = input;
+      const { from, to, includeDeleted, direction: _direction, ...options } = input;
       const range = localDateRange(from, to, profile.timeZone);
       const page = await scope
         .repository(TimeEntriesRepository)
